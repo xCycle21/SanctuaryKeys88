@@ -1,0 +1,15 @@
+{
+  "appId": "com.sanctuarykeys.worship88",
+  "appName": "Sanctuary Keys 88",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https",
+    "allowNavigation": []
+  },
+  "android": {
+    "backgroundColor": "#07080c",
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false
+  }
+}

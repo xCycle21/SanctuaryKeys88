@@ -1,0 +1,28 @@
+{
+  "name": "Sanctuary Keys 88 v7.1.0",
+  "short_name": "Sanctuary 88",
+  "description": "Major v7.1.0 Stage Deck: 88-key worship synth, 12-key pads, 16-step beat engine, 165 offline songs, zero-buzz DSP & MIDI.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#07080c",
+  "theme_color": "#07080c",
+  "categories": [
+    "music",
+    "utilities"
+  ],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
