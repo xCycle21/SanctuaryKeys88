@@ -1,0 +1,39 @@
+name: SanctuaryKeys88
+options:
+  bundleIdPrefix: com.sanctuarykeys
+  deploymentTarget:
+    iOS: "16.0"
+  xcodeVersion: "16.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    SWIFT_DEFAULT_ACTOR_ISOLATION: nonisolated
+    PRODUCT_BUNDLE_IDENTIFIER: com.sanctuarykeys.worship88.native
+    MARKETING_VERSION: "6.0.7"
+    CURRENT_PROJECT_VERSION: "607"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    CODE_SIGNING_ALLOWED: "NO"
+    CODE_SIGNING_REQUIRED: "NO"
+targets:
+  SanctuaryKeys88:
+    type: application
+    platform: iOS
+    deploymentTarget: "16.0"
+    sources:
+      - path: Sources
+      - path: Resources
+        excludes:
+          - Info.plist
+    info:
+      path: Resources/Info.plist
+    settings:
+      base:
+        INFOPLIST_FILE: Resources/Info.plist
+        GENERATE_INFOPLIST_FILE: "NO"
+    frameworks:
+      - sdk: UIKit.framework
+      - sdk: AVFoundation.framework
+      - sdk: CoreMIDI.framework
+      - sdk: CoreAudioKit.framework
+      - sdk: AudioToolbox.framework

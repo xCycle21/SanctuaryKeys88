@@ -1,0 +1,137 @@
+name: "Sanctuary Keys 88 v6.0.7 — Native Swift iOS IPA"
+run-name: "Sanctuary Keys 88 v6.0.7 | Native Swift 3ms iOS IPA"
+
+env:
+  RELEASE_VERSION: "v6.0.7"
+  RELEASE_SEMVER: "6.0.7"
+  BUILD_NUMBER: "600"
+
+on:
+  push:
+    tags:
+      - "v*"
+    branches: [ main, master ]
+  workflow_dispatch:
+    inputs:
+      release_version:
+        description: "Release version tag (e.g. v6.0.7)"
+        required: true
+        default: "v6.0.7"
+        type: string
+      publish_release:
+        description: "Publish artifact to GitHub Release"
+        required: true
+        default: true
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  build-native-ipa:
+    name: "iOS Native Swift IPA (v6.0.7)"
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Show Xcode & Install XcodeGen
+        run: |
+          set -euo pipefail
+          xcodebuild -version
+          brew install xcodegen
+          xcodegen --version
+      - name: Validate Info.plist & LaunchScreen.storyboard
+        run: |
+          set -euo pipefail
+          plutil -lint Resources/Info.plist
+          ibtool --compile /tmp/SanctuaryLSCheck.storyboardc Resources/LaunchScreen.storyboard
+          rm -rf /tmp/SanctuaryLSCheck.storyboardc
+      - name: Generate Native Xcode Project
+        run: |
+          set -euo pipefail
+          xcodegen generate
+      - name: Compile Release Native Swift iOS App
+        run: |
+          set -euo pipefail
+          BUILD_OUT="$PWD/build/Release-iphoneos"
+          xcodebuild \
+            -project SanctuaryKeys88.xcodeproj \
+            -scheme SanctuaryKeys88 \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            CONFIGURATION_BUILD_DIR="$BUILD_OUT" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+          test -d "$BUILD_OUT/SanctuaryKeys88.app"
+          test -d "$BUILD_OUT/SanctuaryKeys88.app/LaunchScreen.storyboardc"
+      - name: Package Unsigned .IPA & SHA-256
+        run: |
+          set -euo pipefail
+          rm -rf Payload "SanctuaryKeys88-${{ env.RELEASE_VERSION }}-Native-3ms-unsigned.ipa"
+          mkdir -p Payload
+          cp -R "$PWD/build/Release-iphoneos/SanctuaryKeys88.app" Payload/
+          zip -qry "SanctuaryKeys88-${{ env.RELEASE_VERSION }}-Native-3ms-unsigned.ipa" Payload
+          shasum -a 256 "SanctuaryKeys88-${{ env.RELEASE_VERSION }}-Native-3ms-unsigned.ipa" > "SanctuaryKeys88-${{ env.RELEASE_VERSION }}-Native-3ms-unsigned.ipa.sha256"
+          ls -lh "SanctuaryKeys88-${{ env.RELEASE_VERSION }}-Native-3ms-unsigned.ipa"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: SanctuaryKeys88-v6.0.7-Native-3ms-IPA
+          path: |
+            SanctuaryKeys88-${{ env.RELEASE_VERSION }}-Native-3ms-unsigned.ipa
+            SanctuaryKeys88-${{ env.RELEASE_VERSION }}-Native-3ms-unsigned.ipa.sha256
+          if-no-files-found: error
+
+  publish-release:
+    name: "Auto-Publish Native-Swift-3ms-iOS-IPA (v6.0.7)"
+    needs: [ build-native-ipa ]
+    if: ${{ always() && !contains(needs.*.result, 'failure') && (github.event_name == 'push' || inputs.publish_release == true) }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Resolve Release Version Tag
+        id: ver
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "${{ github.ref_type }}" = "tag" ]; then
+            TAG="${{ github.ref_name }}"
+          elif [ -n "${{ inputs.release_version }}" ]; then
+            TAG="${{ inputs.release_version }}"
+          else
+            TAG="${{ env.RELEASE_VERSION }}"
+          fi
+          case "$TAG" in
+            v*) ;;
+            *) TAG="v$TAG" ;;
+          esac
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/download-artifact@v8
+        with:
+          path: release-assets
+
+      - name: Prefix Artifacts with Version Tag
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="${{ steps.ver.outputs.tag }}"
+          mkdir -p release-upload
+          find release-assets -type f | while read -r f; do
+            base="$(basename "$f")"
+            case "$base" in
+              "$TAG-"*) cp "$f" "release-upload/$base" ;;
+              *) cp "$f" "release-upload/${TAG}-${base}" ;;
+            esac
+          done
+
+      - uses: softprops/action-gh-release@v3
+        with:
+          tag_name: ${{ steps.ver.outputs.tag }}
+          name: "Sanctuary Keys 88 ${{ steps.ver.outputs.tag }} (Native-Swift-3ms-iOS-IPA)"
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          files: |
+            release-upload/*
