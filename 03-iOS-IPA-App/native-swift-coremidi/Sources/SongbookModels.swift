@@ -2,7 +2,7 @@ import Foundation
 import Combine
 import SwiftUI
 
-// MARK: - Themes & Multi-Language (Feature Parity with Web / Windows v6.0.1)
+// MARK: - Themes & Multi-Language (Feature Parity with Web / Windows v6.0.3)
 
 enum StudioTheme: String, CaseIterable, Identifiable, Codable {
     case gold = "gold"

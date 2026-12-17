@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-title" content="Sanctuary 88" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
-  <title>Sanctuary Keys 88 v6.0.1 — Major Stage Deck Release (PWA · EXE · iOS · APK · VST3)</title>
+  <title>Sanctuary Keys 88 v6.0.3 — Major Stage Deck Release (PWA · EXE · iOS · APK · VST3)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@400;500;600;700&family=Lora:ital,wght@0,500;0,600;0,700;1,500&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -1441,7 +1441,7 @@
 
 
     /* ========================================================================
-       v6.0.1 UNIFIED STUDIO LAYOUT, MIXER, DESKTOP BENTO & MOBILE-FIRST CSS
+       v6.0.3 UNIFIED STUDIO LAYOUT, MIXER, DESKTOP BENTO & MOBILE-FIRST CSS
        (Single source of truth — zero conflicting media queries or stretched UI)
        ======================================================================== */
     :root {
@@ -2291,7 +2291,7 @@
 
 
     /* ========================================================================
-       v6.0.1 PIANO / KEYBOARD VISUAL DESIGNS (6 SELECTABLE STYLES)
+       v6.0.3 PIANO / KEYBOARD VISUAL DESIGNS (6 SELECTABLE STYLES)
        ======================================================================== */
     /* 1. Classic Ivory (default) — crisp warm white + crimson felt rail */
     /* 2. Obsidian Dark — stage-ready matte dark keys with gold trim */
@@ -2408,7 +2408,7 @@
 
 
     /* ========================================================================
-       v6.0.1 STAGE DECK MAJOR RELEASE — OPTIMIZED RE-LAYOUT & VISUAL POLISH
+       v6.0.3 STAGE DECK MAJOR RELEASE — OPTIMIZED RE-LAYOUT & VISUAL POLISH
        ======================================================================== */
     :root {
       --v6-shadow-lg: 0 18px 46px rgba(0, 0, 0, 0.48);
@@ -2508,6 +2508,43 @@
       }
     }
 
+
+    /* ========================================================================
+       v6.0.3 KEY SIZE SCALER & VIEW-ONLY PREVIEW MODE (MOBILE & DESKTOP)
+       ======================================================================== */
+    .key-size-ctrl {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 6px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-hairline);
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      color: var(--gold-bright);
+    }
+    .key-size-ctrl input[type="range"] {
+      width: 68px;
+      accent-color: var(--gold-primary);
+      cursor: pointer;
+    }
+    body.view-only-keys .piano-key {
+      cursor: crosshair;
+    }
+    @media (max-width: 767px) {
+      .key-size-ctrl {
+        grid-column: span 2;
+        justify-content: space-between;
+        height: 32px;
+      }
+      .key-size-ctrl input[type="range"] {
+        flex: 1;
+        width: auto;
+        min-width: 56px;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -2521,7 +2558,7 @@
         </svg>
       </div>
       <div>
-        <div class="brand-title">Sanctuary <span>Keys 88</span> <span class="v4-badge">v6.0.1</span></div>
+        <div class="brand-title">Sanctuary <span>Keys 88</span> <span class="v4-badge">v6.0.3</span></div>
         <div class="brand-sub">Major Release · Stage Deck · Zero-Buzz DSP · MIDI</div>
       </div>
     </div>
@@ -2635,6 +2672,12 @@
           <button class="btn-ghost zoom-btn" data-anchor="low" type="button">Sub Bass (A0)</button>
           <button class="btn-ghost zoom-btn active" data-anchor="center" type="button">Center (Middle C4)</button>
           <button class="btn-ghost zoom-btn" data-anchor="high" type="button">High (C8)</button>
+          <div class="key-size-ctrl" title="Adjust piano key width &amp; height (smaller keys fit more octaves)">
+            <span>Key</span>
+            <input id="key-scale-slider" type="range" min="55" max="130" step="5" value="100" aria-label="Piano Key Size" />
+            <span id="key-scale-pct">100%</span>
+            <button id="view-only-keys-btn" class="mini-pill" type="button" title="View-Only Mode: inspect keys without playing sound">👁 View</button>
+          </div>
           <select id="key-design-select" class="key-design-select-compact" aria-label="Piano Keyboard Design">
             <option value="classic">Keys: Classic Ivory</option>
             <option value="obsidian">Keys: Obsidian Dark</option>
@@ -2651,7 +2694,7 @@
       </div>
     </section>
 
-        <!-- STUDIO MASTER & CHANNEL VOLUME MIXER STRIP (v6.0.1) -->
+        <!-- STUDIO MASTER & CHANNEL VOLUME MIXER STRIP (v6.0.3) -->
     <section id="studio-mixer-strip" class="mixer-strip" aria-label="Master & Channel Volume Mixer">
       <div class="mixer-master-actions" style="display:flex; align-items:center; gap:5px;">
         <button id="master-mute-btn" class="mini-pill active" type="button" title="Mute or Unmute Master Output">🔊 ON</button>
@@ -3929,6 +3972,11 @@
     }
 
     function triggerNoteOn(midi, velocity = 100) {
+      if (document.body.classList.contains("view-only-keys")) {
+        setKeyVisual(midi, true, false);
+        setTimeout(() => setKeyVisual(midi, false, false), 160);
+        return;
+      }
       if (muteInternalKeys) { setKeyVisual(midi, true, false); return; }
       if (!audioCtx) initZeroLatencyAudio();
       if (audioCtx.state !== "running") audioCtx.resume().catch(() => {});
@@ -10737,7 +10785,7 @@
 
     
     /* ==========================================================================
-       16. v6.0.1 MAJOR RELEASE LAYOUT & UX CONTROLLER
+       16. v6.0.3 MAJOR RELEASE LAYOUT & UX CONTROLLER
        ========================================================================== */
     (function initV4LayoutControls() {
       const V4_UX_KEY = "sanctuary88_v4_ux";
@@ -10859,7 +10907,7 @@
 
     
     /* ==========================================================================
-       17. v6.0.1 TOOLS MENU POPOVER CONTROLLER
+       17. v6.0.3 TOOLS MENU POPOVER CONTROLLER
        ========================================================================== */
     (function initToolsMenu() {
       const btn = document.getElementById("tools-menu-btn");
@@ -10890,7 +10938,7 @@
 
     
     /* ==========================================================================
-       18. v6.0.1 STUDIO MIXER & AUDIO/MIDI CONTROLLER HUB WIRING
+       18. v6.0.3 STUDIO MIXER & AUDIO/MIDI CONTROLLER HUB WIRING
        ========================================================================== */
     (function initMixerAndAudioMidiHub() {
       const MIXER_STORAGE = "sanctuary88_mixer_v51";
@@ -11083,7 +11131,7 @@
 
     
     /* ==========================================================================
-       19. v6.0.1 DAW FX INSERT MODE (LIVE EXTERNAL AUDIO INPUT THROUGH APP FX)
+       19. v6.0.3 DAW FX INSERT MODE (LIVE EXTERNAL AUDIO INPUT THROUGH APP FX)
        ========================================================================== */
     (function initDawFxInsertMode() {
       const quickBtn = document.getElementById("daw-fx-quick-toggle");
@@ -11202,7 +11250,7 @@
 
     
     /* ==========================================================================
-       20. v6.0.1 DYNAMIC VIEWPORT & ORIENTATION EDGE-TO-EDGE FIT CONTROLLER
+       20. v6.0.3 DYNAMIC VIEWPORT & ORIENTATION EDGE-TO-EDGE FIT CONTROLLER
        ========================================================================== */
     (function initDynamicScreenFit() {
       function syncViewportDimensions() {
@@ -11227,7 +11275,7 @@
 
     
     /* ==========================================================================
-       21. v6.0.1 PIANO / KEYBOARD DESIGN SELECTOR (6 DESIGNS, PERSISTENT)
+       21. v6.0.3 PIANO / KEYBOARD DESIGN SELECTOR (6 DESIGNS, PERSISTENT)
        ========================================================================== */
     (function initPianoKeyDesignSelector() {
       const KD_KEY = "sanctuary88_key_design_v58";
@@ -11253,6 +11301,101 @@
 
       if (toolbarSel) toolbarSel.addEventListener("change", () => applyKeyDesign(toolbarSel.value));
       if (modalSel) modalSel.addEventListener("change", () => applyKeyDesign(modalSel.value));
+    })();
+
+    
+    /* ==========================================================================
+       22. v6.0.3 DYNAMIC PIANO KEY SIZE & VIEW-ONLY MODE CONTROLLER
+       ========================================================================== */
+    (function initKeyScaleAndViewOnly() {
+      const SCALE_KEY = "sanctuary88_key_scale_v603";
+      const VIEW_KEY = "sanctuary88_view_only_v603";
+      const slider = document.getElementById("key-scale-slider");
+      const pctLbl = document.getElementById("key-scale-pct");
+      const viewBtn = document.getElementById("view-only-keys-btn");
+
+      const baseWhiteW = 27;
+      const baseWhiteH = 123;
+      const baseBlackW = 16;
+      const baseBlackH = 76;
+      const baseBedH = 128;
+      const baseBedW = 1456;
+
+      function applyKeyScale(pctVal) {
+        const clamped = Math.max(55, Math.min(130, Number(pctVal) || 100));
+        const s = clamped / 100;
+        if (slider && Number(slider.value) !== clamped) slider.value = String(clamped);
+        if (pctLbl) pctLbl.textContent = clamped + "%";
+
+        const bed = document.getElementById("piano-bed");
+        if (bed) {
+          const isMob = window.innerWidth <= 767;
+          const hScale = isMob ? Math.min(1, s * 0.95) : s;
+          bed.style.width = Math.round(baseBedW * s) + "px";
+          bed.style.minWidth = Math.round(baseBedW * s) + "px";
+          bed.style.height = Math.round(baseBedH * hScale) + "px";
+        }
+
+        document.querySelectorAll(".key-white").forEach(el => {
+          el.style.width = Math.max(14, baseWhiteW * s).toFixed(1) + "px";
+          const h = Math.max(54, (window.innerWidth <= 767 ? 112 : baseWhiteH) * s);
+          el.style.height = h.toFixed(1) + "px";
+          el.style.fontSize = Math.max(8.5, 0.56 * 16 * Math.min(1.15, Math.max(0.78, s))).toFixed(1) + "px";
+        });
+
+        document.querySelectorAll(".key-black").forEach(el => {
+          el.style.width = Math.max(9, baseBlackW * s).toFixed(1) + "px";
+          const h = Math.max(34, (window.innerWidth <= 767 ? 70 : baseBlackH) * s);
+          el.style.height = h.toFixed(1) + "px";
+          const origLeft = parseFloat(el.dataset.origLeft);
+          if (Number.isFinite(origLeft)) {
+            el.style.left = (origLeft * s).toFixed(2) + "px";
+          } else {
+            const curLeft = parseFloat(el.style.left);
+            if (Number.isFinite(curLeft)) {
+              el.dataset.origLeft = String(curLeft);
+              el.style.left = (curLeft * s).toFixed(2) + "px";
+            }
+          }
+        });
+
+        try { localStorage.setItem(SCALE_KEY, String(clamped)); } catch (_) {}
+      }
+
+      function applyViewOnly(enabled) {
+        document.body.classList.toggle("view-only-keys", Boolean(enabled));
+        if (viewBtn) {
+          viewBtn.classList.toggle("active", Boolean(enabled));
+          viewBtn.textContent = enabled ? "👁 View ON" : "👁 View";
+        }
+        try { localStorage.setItem(VIEW_KEY, enabled ? "1" : "0"); } catch (_) {}
+      }
+
+      let savedPct = window.innerWidth <= 767 ? 85 : 100;
+      let savedView = false;
+      try {
+        const sp = localStorage.getItem(SCALE_KEY);
+        if (sp) savedPct = Number(sp) || savedPct;
+        savedView = localStorage.getItem(VIEW_KEY) === "1";
+      } catch (_) {}
+
+      requestAnimationFrame(() => {
+        applyKeyScale(savedPct);
+        applyViewOnly(savedView);
+      });
+
+      if (slider) {
+        slider.addEventListener("input", () => applyKeyScale(slider.value));
+      }
+      if (viewBtn) {
+        viewBtn.addEventListener("click", () => {
+          applyViewOnly(!document.body.classList.contains("view-only-keys"));
+        });
+      }
+      window.addEventListener("resize", () => {
+        const cur = slider ? Number(slider.value) : savedPct;
+        applyKeyScale(cur);
+      }, { passive: true });
     })();
 
     try { initWebMIDI(); } catch (e) { console.error(e); }

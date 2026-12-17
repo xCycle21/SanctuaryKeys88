@@ -163,6 +163,8 @@ struct ContentView: View {
     @State private var pianoJumpTarget: Int? = 60
 
     @AppStorage("sanctuary88_key_design") private var keyDesignRaw: String = PianoKeyDesign.classicIvory.rawValue
+    @AppStorage("sanctuary88_key_scale") private var keyScale: Double = 0.85
+    @AppStorage("sanctuary88_view_only") private var viewOnlyMode: Bool = false
     @AppStorage("sanctuary88_theme") private var themeRaw: String = StudioTheme.gold.rawValue
     @AppStorage("sanctuary88_lang") private var langRaw: String = StudioLanguage.en.rawValue
     @AppStorage("sanctuary88_show_keys") private var showKeyLabels: Bool = true
@@ -188,11 +190,13 @@ struct ContentView: View {
                 let isLandscape = geo.size.width > geo.size.height
                 let isCompactWidth = geo.size.width < 520
                 let hPad: CGFloat = isCompactWidth ? 10 : 16
-                let keyBedHeight: CGFloat = isLandscape ? 94 : (geo.size.height > 820 ? 132 : 118)
+                let baseBedH: CGFloat = isLandscape ? 92 : (geo.size.height > 820 ? 128 : 114)
+                let keyBedHeight: CGFloat = max(56, min(175, baseBedH * CGFloat(keyScale)))
 
                 VStack(spacing: isLandscape ? 4 : 6) {
                     topStudioBar
                         .padding(.horizontal, hPad)
+                        .padding(.top, isLandscape ? 2 : 4)
                         .background(bgPanel.opacity(0.96).ignoresSafeArea(edges: [.top, .horizontal]))
 
                     if !focusMode {
@@ -238,8 +242,9 @@ struct ContentView: View {
 
                     piano88Section(height: keyBedHeight)
                 }
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                .frame(width: geo.size.width, height: geo.size.height, alignment: .top)
             }
+            .ignoresSafeArea(.container, edges: [.horizontal, .bottom])
         }
         .preferredColorScheme(theme.isLight ? .light : .dark)
         .sheet(isPresented: $showBLEMIDISheet) {
@@ -255,6 +260,8 @@ struct ContentView: View {
                 themeRaw: $themeRaw,
                 langRaw: $langRaw,
                 keyDesignRaw: $keyDesignRaw,
+                keyScale: $keyScale,
+                viewOnlyMode: $viewOnlyMode,
                 showKeyLabels: $showKeyLabels,
                 showScripture: $showScripture,
                 focusMode: $focusMode,
@@ -313,7 +320,7 @@ struct ContentView: View {
                         Text("Sanctuary 88")
                             .font(.system(size: 15, weight: .bold, design: .serif))
                             .foregroundColor(ivoryText)
-                        Text("v6.0.1")
+                        Text("v6.0.3")
                             .font(.system(size: 9, weight: .bold, design: .monospaced))
                             .foregroundColor(goldBright)
                             .padding(.horizontal, 5)
@@ -515,8 +522,9 @@ struct ContentView: View {
                 Text("\(Int(val.wrappedValue * 100))%").font(.system(size: 8.5, design: .monospaced)).foregroundColor(goldBright)
             }
             Slider(value: val, in: range)
+                .controlSize(.mini)
                 .tint(goldBright)
-                .frame(width: 78)
+                .frame(width: 82)
         }
     }
 
@@ -1044,9 +1052,35 @@ struct ContentView: View {
             HStack(spacing: 6) {
                 Text("88-Key Bed")
                     .font(.system(size: 11, weight: .bold, design: .serif)).foregroundColor(goldBright)
-                if audioEngine.systemVolume < 0.05 {
+                if viewOnlyMode {
+                    Text("VIEW").font(.system(size: 8.5, weight: .bold, design: .monospaced))
+                        .foregroundColor(bgObsidian).padding(.horizontal, 5).padding(.vertical, 2).background(Color.cyan).clipShape(Capsule())
+                } else if audioEngine.systemVolume < 0.05 {
                     Text("Vol 0%").font(.system(size: 9, weight: .bold, design: .monospaced))
                         .foregroundColor(.black).padding(.horizontal, 6).padding(.vertical, 2).background(Color.orange).clipShape(Capsule())
+                }
+                Button {
+                    keyScale = max(0.55, (keyScale - 0.10).rounded(toPlaces: 2))
+                } label: {
+                    Image(systemName: "minus.magnifyingglass").font(.system(size: 10.5, weight: .bold))
+                        .padding(.horizontal, 6).padding(.vertical, 4)
+                        .background(bgObsidian.opacity(0.85)).foregroundColor(ivoryText).cornerRadius(6)
+                }
+                Button {
+                    keyScale = min(1.30, (keyScale + 0.10).rounded(toPlaces: 2))
+                } label: {
+                    Image(systemName: "plus.magnifyingglass").font(.system(size: 10.5, weight: .bold))
+                        .padding(.horizontal, 6).padding(.vertical, 4)
+                        .background(bgObsidian.opacity(0.85)).foregroundColor(ivoryText).cornerRadius(6)
+                }
+                Button {
+                    viewOnlyMode.toggle()
+                } label: {
+                    Image(systemName: viewOnlyMode ? "eye.slash.fill" : "eye")
+                        .font(.system(size: 10.5, weight: .bold))
+                        .padding(.horizontal, 6).padding(.vertical, 4)
+                        .background(viewOnlyMode ? Color.cyan.opacity(0.25) : bgObsidian.opacity(0.85))
+                        .foregroundColor(viewOnlyMode ? .cyan : ivoryText).cornerRadius(6)
                 }
                 Menu {
                     ForEach(PianoKeyDesign.allCases) { design in
@@ -1081,10 +1115,16 @@ struct ContentView: View {
                 activeNotes: audioEngine.activeNotes,
                 showLabels: showKeyLabels,
                 keyHeight: keyHeight,
+                keyScale: CGFloat(keyScale),
+                viewOnly: viewOnlyMode,
                 design: keyDesign,
                 jumpTarget: $pianoJumpTarget,
-                onNoteOn: { midi in audioEngine.noteOn(midiNote: midi, velocity: 108) },
-                onNoteOff: { midi in audioEngine.noteOff(midiNote: midi) }
+                onNoteOn: { midi in
+                    if !viewOnlyMode { audioEngine.noteOn(midiNote: midi, velocity: 108) }
+                },
+                onNoteOff: { midi in
+                    if !viewOnlyMode { audioEngine.noteOff(midiNote: midi) }
+                }
             )
             .frame(height: keyHeight)
         }
@@ -1157,15 +1197,17 @@ private struct Piano88KeyboardView: View {
     let activeNotes: Set<UInt8>
     let showLabels: Bool
     let keyHeight: CGFloat
+    let keyScale: CGFloat
+    let viewOnly: Bool
     let design: PianoKeyDesign
     @Binding var jumpTarget: Int?
     let onNoteOn: (UInt8) -> Void
     let onNoteOff: (UInt8) -> Void
 
     @State private var touchedMidi: UInt8? = nil
-    private let whiteKeyWidth: CGFloat = 34
-    private var whiteKeyHeight: CGFloat { max(80, keyHeight - 4) }
-    private let blackKeyWidth: CGFloat = 22
+    private var whiteKeyWidth: CGFloat { max(16, min(52, 34 * keyScale)) }
+    private var whiteKeyHeight: CGFloat { max(52, keyHeight - 4) }
+    private var blackKeyWidth: CGFloat { max(10, whiteKeyWidth * 0.64) }
     private var blackKeyHeight: CGFloat { whiteKeyHeight * 0.62 }
 
     private static let allKeys: [PianoKeySpec] = {
@@ -1195,7 +1237,7 @@ private struct Piano88KeyboardView: View {
                 ZStack(alignment: .topLeading) {
                     HStack(spacing: 0) {
                         ForEach(whiteKeys) { k in
-                            let pressed = activeNotes.contains(k.midi)
+                            let pressed = activeNotes.contains(k.midi) || (viewOnly && touchedMidi == k.midi)
                             ZStack(alignment: .bottom) {
                                 RoundedRectangle(cornerRadius: 4)
                                     .fill(pressed ? LinearGradient(colors: [design.activeTop, design.activeBottom], startPoint: .top, endPoint: .bottom)
@@ -1214,7 +1256,7 @@ private struct Piano88KeyboardView: View {
                     }
 
                     ForEach(blackKeys) { k in
-                        let pressed = activeNotes.contains(k.midi)
+                        let pressed = activeNotes.contains(k.midi) || (viewOnly && touchedMidi == k.midi)
                         let xOffset = CGFloat(k.whiteSlot) * whiteKeyWidth - (blackKeyWidth / 2.0)
                         RoundedRectangle(cornerRadius: 3)
                             .fill(pressed ? LinearGradient(colors: [design.activeTop, design.activeBottom], startPoint: .top, endPoint: .bottom)
@@ -1272,6 +1314,8 @@ private struct StudioSettingsSheetView: View {
     @Binding var themeRaw: String
     @Binding var langRaw: String
     @Binding var keyDesignRaw: String
+    @Binding var keyScale: Double
+    @Binding var viewOnlyMode: Bool
     @Binding var showKeyLabels: Bool
     @Binding var showScripture: Bool
     @Binding var focusMode: Bool
@@ -1325,6 +1369,15 @@ private struct StudioSettingsSheetView: View {
                     Picker("Piano Key Design", selection: $keyDesignRaw) {
                         ForEach(PianoKeyDesign.allCases) { d in Text(d.rawValue).tag(d.rawValue) }
                     }
+                    VStack(alignment: .leading, spacing: 4) {
+                        HStack {
+                            Text("Key Size (Smaller / Larger)")
+                            Spacer()
+                            Text("\(Int(round(keyScale * 100)))%").font(.system(.caption, design: .monospaced)).foregroundColor(.secondary)
+                        }
+                        Slider(value: $keyScale, in: 0.55...1.30, step: 0.05)
+                    }
+                    Toggle("View-Only Mode (No Sound on Tap)", isOn: $viewOnlyMode)
                     Toggle("Show Note Names on 88 Keys", isOn: $showKeyLabels)
                     Toggle("Show Worship Scripture Banner", isOn: $showScripture)
                     Toggle("Focus Mode (Keys Only)", isOn: $focusMode)
@@ -1339,7 +1392,7 @@ private struct StudioSettingsSheetView: View {
                     Button("Import Template (.json)") { onImportTemplate() }
                 }
             }
-            .navigationTitle("Studio Hub v6.0.1")
+            .navigationTitle("Studio Hub v6.0.3")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -1421,5 +1474,12 @@ private struct LyricsChordsModalView: View {
             }
         }
         .preferredColorScheme(theme.isLight ? .light : .dark)
+    }
+}
+
+private extension Double {
+    func rounded(toPlaces places: Int) -> Double {
+        let divisor = pow(10.0, Double(places))
+        return (self * divisor).rounded() / divisor
     }
 }

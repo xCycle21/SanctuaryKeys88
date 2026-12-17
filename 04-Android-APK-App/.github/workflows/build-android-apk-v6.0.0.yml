@@ -1,9 +1,9 @@
-name: "Sanctuary Keys 88 v6.0.1 — Android APK"
-run-name: "Sanctuary Keys 88 v6.0.1 | Android APK"
+name: "Sanctuary Keys 88 v6.0.3 — Android APK"
+run-name: "Sanctuary Keys 88 v6.0.3 | Android APK"
 
 env:
-  RELEASE_VERSION: "v6.0.1"
-  RELEASE_SEMVER: "6.0.1"
+  RELEASE_VERSION: "v6.0.3"
+  RELEASE_SEMVER: "6.0.3"
   BUILD_NUMBER: "600"
 
 on:
@@ -14,9 +14,9 @@ on:
   workflow_dispatch:
     inputs:
       release_version:
-        description: "Release version tag (e.g. v6.0.1)"
+        description: "Release version tag (e.g. v6.0.3)"
         required: true
-        default: "v6.0.1"
+        default: "v6.0.3"
         type: string
       publish_release:
         description: "Publish artifact to GitHub Release"
@@ -29,7 +29,7 @@ permissions:
 
 jobs:
   build-android-apk:
-    name: "Android APK (v6.0.1)"
+    name: "Android APK (v6.0.3)"
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -73,14 +73,14 @@ jobs:
           ls -lh "../dist/SanctuaryKeys88-${{ env.RELEASE_VERSION }}-Android.apk"
       - uses: actions/upload-artifact@v7
         with:
-          name: SanctuaryKeys88-v6.0.1-Android-APK
+          name: SanctuaryKeys88-v6.0.3-Android-APK
           path: |
             dist/SanctuaryKeys88-${{ env.RELEASE_VERSION }}-Android.apk
             dist/SanctuaryKeys88-${{ env.RELEASE_VERSION }}-Android.apk.sha256
           if-no-files-found: error
 
   publish-release:
-    name: "Auto-Publish Android-APK (v6.0.1)"
+    name: "Auto-Publish Android-APK (v6.0.3)"
     needs: [ build-android-apk ]
     if: ${{ always() && !contains(needs.*.result, 'failure') && (github.event_name == 'push' || inputs.publish_release == true) }}
     runs-on: ubuntu-latest

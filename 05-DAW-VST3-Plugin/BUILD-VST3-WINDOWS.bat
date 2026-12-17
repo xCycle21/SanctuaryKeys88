@@ -1,7 +1,7 @@
 @echo off
 setlocal
 echo ==================================================================
-echo   Sanctuary Keys 88 FX v6.0.1 - Building Native Windows VST3 Plugin
+echo   Sanctuary Keys 88 FX v6.0.3 - Building Native Windows VST3 Plugin
 echo ==================================================================
 
 where cmake >nul 2>nul

@@ -1,7 +1,7 @@
 @echo off
 setlocal
 echo ==================================================================
-echo   Sanctuary Keys 88 v6.0.1 - Building Android .APK (Windows)
+echo   Sanctuary Keys 88 v6.0.3 - Building Android .APK (Windows)
 echo ==================================================================
 
 where npm >nul 2>nul
@@ -50,9 +50,9 @@ popd
 
 echo [4/4] Copying APK to output folder...
 if not exist dist mkdir dist
-copy /Y "android\app\build\outputs\apk\debug\app-debug.apk" "dist\SanctuaryKeys88-v6.0.1-Android.apk" >nul
+copy /Y "android\app\build\outputs\apk\debug\app-debug.apk" "dist\SanctuaryKeys88-v6.0.3-Android.apk" >nul
 
 echo.
-echo [SUCCESS] Built: dist\SanctuaryKeys88-v6.0.1-Android.apk
+echo [SUCCESS] Built: dist\SanctuaryKeys88-v6.0.3-Android.apk
 echo Transfer this .apk file to your Android phone/tablet and tap to install!
 pause

@@ -2,7 +2,7 @@
 set -euo pipefail
 
 echo "============================================================"
-echo "  Sanctuary Keys 88 v6.0.1 — Native Swift 3ms iOS .IPA Builder"
+echo "  Sanctuary Keys 88 v6.0.3 — Native Swift 3ms iOS .IPA Builder"
 echo "============================================================"
 
 if ! command -v xcodegen >/dev/null 2>&1; then
@@ -35,12 +35,12 @@ xcodebuild \
 test -d "$BUILD_OUT/SanctuaryKeys88.app"
 test -d "$BUILD_OUT/SanctuaryKeys88.app/LaunchScreen.storyboardc"
 
-rm -rf Payload SanctuaryKeys88-v6.0.1-Native-3ms-unsigned.ipa
+rm -rf Payload SanctuaryKeys88-v6.0.3-Native-3ms-unsigned.ipa
 mkdir -p Payload
 cp -R "$BUILD_OUT/SanctuaryKeys88.app" Payload/
-zip -qry SanctuaryKeys88-v6.0.1-Native-3ms-unsigned.ipa Payload
-shasum -a 256 SanctuaryKeys88-v6.0.1-Native-3ms-unsigned.ipa > SanctuaryKeys88-v6.0.1-Native-3ms-unsigned.ipa.sha256
+zip -qry SanctuaryKeys88-v6.0.3-Native-3ms-unsigned.ipa Payload
+shasum -a 256 SanctuaryKeys88-v6.0.3-Native-3ms-unsigned.ipa > SanctuaryKeys88-v6.0.3-Native-3ms-unsigned.ipa.sha256
 
 echo ""
-echo "[SUCCESS] Built SanctuaryKeys88-v6.0.1-Native-3ms-unsigned.ipa"
+echo "[SUCCESS] Built SanctuaryKeys88-v6.0.3-Native-3ms-unsigned.ipa"
 echo "To deploy signed via USB directly from Xcode: open SanctuaryKeys88.xcodeproj"

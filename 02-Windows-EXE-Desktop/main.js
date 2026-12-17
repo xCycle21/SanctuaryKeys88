@@ -64,7 +64,7 @@ function createWindow() {
     minWidth: 960,
     minHeight: 680,
     backgroundColor: '#07080c',
-    title: 'Sanctuary Keys 88 v6.0.1 — Stage Deck Workstation',
+    title: 'Sanctuary Keys 88 v6.0.3 — Stage Deck Workstation',
     icon: path.join(__dirname, 'build', 'icon.ico'),
     autoHideMenuBar: true,
     webPreferences: {

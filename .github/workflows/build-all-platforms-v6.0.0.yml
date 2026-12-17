@@ -1,9 +1,9 @@
-name: "Sanctuary Keys 88 v6.0.1 — Build All Platforms"
-run-name: "Sanctuary Keys 88 v6.0.1 | Target: ${{ inputs.target || 'all' }} | Auto-Release: ${{ inputs.publish_release || 'true' }}"
+name: "Sanctuary Keys 88 v6.0.3 — Build All Platforms"
+run-name: "Sanctuary Keys 88 v6.0.3 | Target: ${{ inputs.target || 'all' }} | Auto-Release: ${{ inputs.publish_release || 'true' }}"
 
 env:
-  RELEASE_VERSION: "v6.0.1"
-  RELEASE_SEMVER: "6.0.1"
+  RELEASE_VERSION: "v6.0.3"
+  RELEASE_SEMVER: "6.0.3"
   BUILD_NUMBER: "600"
 
 on:
@@ -26,9 +26,9 @@ on:
           - ios-native-swift-ipa
           - daw-vst3
       release_version:
-        description: "Version tag for GitHub Release (e.g. v6.0.1 or v6.0.1)"
+        description: "Version tag for GitHub Release (e.g. v6.0.3 or v6.0.3)"
         required: true
-        default: "v6.0.1"
+        default: "v6.0.3"
         type: string
       publish_release:
         description: "Automatically publish built artifacts to GitHub Release"
@@ -41,7 +41,7 @@ permissions:
 
 jobs:
   build-windows-exe:
-    name: "Windows EXE (v6.0.1)"
+    name: "Windows EXE (v6.0.3)"
     if: ${{ inputs.target == 'all' || inputs.target == 'windows-exe' || inputs.target == '' }}
     runs-on: windows-latest
     steps:
@@ -62,7 +62,7 @@ jobs:
           if-no-files-found: error
 
   build-android-apk:
-    name: "Android APK (v6.0.1)"
+    name: "Android APK (v6.0.3)"
     if: ${{ inputs.target == 'all' || inputs.target == 'android-apk' || inputs.target == '' }}
     runs-on: ubuntu-latest
     steps:
@@ -109,7 +109,7 @@ jobs:
           if-no-files-found: error
 
   build-ios-capacitor-ipa:
-    name: "iOS Capacitor IPA (v6.0.1)"
+    name: "iOS Capacitor IPA (v6.0.3)"
     if: ${{ inputs.target == 'all' || inputs.target == 'ios-capacitor-ipa' || inputs.target == '' }}
     runs-on: macos-latest
     steps:
@@ -149,7 +149,7 @@ jobs:
           if-no-files-found: error
 
   build-ios-native-swift-ipa:
-    name: "iOS Native Swift IPA (v6.0.1)"
+    name: "iOS Native Swift IPA (v6.0.3)"
     if: ${{ inputs.target == 'all' || inputs.target == 'ios-native-swift-ipa' || inputs.target == '' }}
     runs-on: macos-latest
     steps:
@@ -185,7 +185,7 @@ jobs:
           if-no-files-found: error
 
   build-daw-vst3-windows:
-    name: "Windows VST3 (v6.0.1)"
+    name: "Windows VST3 (v6.0.3)"
     if: ${{ inputs.target == 'all' || inputs.target == 'daw-vst3' || inputs.target == '' }}
     runs-on: windows-latest
     steps:
@@ -207,7 +207,7 @@ jobs:
           if-no-files-found: error
 
   build-daw-vst3-macos:
-    name: "macOS Universal VST3 (v6.0.1)"
+    name: "macOS Universal VST3 (v6.0.3)"
     if: ${{ inputs.target == 'all' || inputs.target == 'daw-vst3' || inputs.target == '' }}
     runs-on: macos-latest
     steps:
@@ -227,7 +227,7 @@ jobs:
           if-no-files-found: error
 
   publish-release:
-    name: "Auto-Publish GitHub Release (v6.0.1)"
+    name: "Auto-Publish GitHub Release (v6.0.3)"
     needs:
       - build-windows-exe
       - build-android-apk

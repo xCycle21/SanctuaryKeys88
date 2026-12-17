@@ -1,9 +1,9 @@
-name: "Sanctuary Keys 88 v6.0.1 — Capacitor iOS IPA"
-run-name: "Sanctuary Keys 88 v6.0.1 | Capacitor iOS IPA"
+name: "Sanctuary Keys 88 v6.0.3 — Capacitor iOS IPA"
+run-name: "Sanctuary Keys 88 v6.0.3 | Capacitor iOS IPA"
 
 env:
-  RELEASE_VERSION: "v6.0.1"
-  RELEASE_SEMVER: "6.0.1"
+  RELEASE_VERSION: "v6.0.3"
+  RELEASE_SEMVER: "6.0.3"
   BUILD_NUMBER: "600"
 
 on:
@@ -14,9 +14,9 @@ on:
   workflow_dispatch:
     inputs:
       release_version:
-        description: "Release version tag (e.g. v6.0.1)"
+        description: "Release version tag (e.g. v6.0.3)"
         required: true
-        default: "v6.0.1"
+        default: "v6.0.3"
         type: string
       publish_release:
         description: "Publish artifact to GitHub Release"
@@ -29,7 +29,7 @@ permissions:
 
 jobs:
   build-ipa:
-    name: "iOS Capacitor IPA (v6.0.1)"
+    name: "iOS Capacitor IPA (v6.0.3)"
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v7
@@ -71,14 +71,14 @@ jobs:
           shasum -a 256 "SanctuaryKeys88-${{ env.RELEASE_VERSION }}-Capacitor-unsigned.ipa" > "SanctuaryKeys88-${{ env.RELEASE_VERSION }}-Capacitor-unsigned.ipa.sha256"
       - uses: actions/upload-artifact@v7
         with:
-          name: SanctuaryKeys88-v6.0.1-iOS-Capacitor-IPA
+          name: SanctuaryKeys88-v6.0.3-iOS-Capacitor-IPA
           path: |
             ios/App/SanctuaryKeys88-${{ env.RELEASE_VERSION }}-Capacitor-unsigned.ipa
             ios/App/SanctuaryKeys88-${{ env.RELEASE_VERSION }}-Capacitor-unsigned.ipa.sha256
           if-no-files-found: error
 
   publish-release:
-    name: "Auto-Publish Capacitor-iOS-IPA (v6.0.1)"
+    name: "Auto-Publish Capacitor-iOS-IPA (v6.0.3)"
     needs: [ build-ipa ]
     if: ${{ always() && !contains(needs.*.result, 'failure') && (github.event_name == 'push' || inputs.publish_release == true) }}
     runs-on: ubuntu-latest

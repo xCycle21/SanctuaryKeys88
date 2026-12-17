@@ -2,7 +2,7 @@
 set -euo pipefail
 
 echo "=================================================================="
-echo "  Sanctuary Keys 88 v6.0.1 - Building Android .APK (macOS / Linux)"
+echo "  Sanctuary Keys 88 v6.0.3 - Building Android .APK (macOS / Linux)"
 echo "=================================================================="
 
 npm install --no-fund --no-audit
@@ -17,7 +17,7 @@ chmod +x ./gradlew
 popd >/dev/null
 
 mkdir -p dist
-cp android/app/build/outputs/apk/debug/app-debug.apk dist/SanctuaryKeys88-v6.0.1-Android.apk
-shasum -a 256 dist/SanctuaryKeys88-v6.0.1-Android.apk > dist/SanctuaryKeys88-v6.0.1-Android.apk.sha256 2>/dev/null || sha256sum dist/SanctuaryKeys88-v6.0.1-Android.apk > dist/SanctuaryKeys88-v6.0.1-Android.apk.sha256
+cp android/app/build/outputs/apk/debug/app-debug.apk dist/SanctuaryKeys88-v6.0.3-Android.apk
+shasum -a 256 dist/SanctuaryKeys88-v6.0.3-Android.apk > dist/SanctuaryKeys88-v6.0.3-Android.apk.sha256 2>/dev/null || sha256sum dist/SanctuaryKeys88-v6.0.3-Android.apk > dist/SanctuaryKeys88-v6.0.3-Android.apk.sha256
 
-echo "[SUCCESS] Built dist/SanctuaryKeys88-v6.0.1-Android.apk"
+echo "[SUCCESS] Built dist/SanctuaryKeys88-v6.0.3-Android.apk"

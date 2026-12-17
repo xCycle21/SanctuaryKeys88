@@ -2,7 +2,7 @@
 set -euo pipefail
 
 echo "============================================================"
-echo "  Sanctuary Keys 88 v6.0.1 — Local macOS iOS .IPA Builder"
+echo "  Sanctuary Keys 88 v6.0.3 — Local macOS iOS .IPA Builder"
 echo "============================================================"
 
 if ! command -v node >/dev/null 2>&1; then
@@ -41,13 +41,13 @@ else
     CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
 fi
 
-rm -rf Payload ../../SanctuaryKeys88-v6.0.1-unsigned.ipa
+rm -rf Payload ../../SanctuaryKeys88-v6.0.3-unsigned.ipa
 mkdir -p Payload
 cp -R "$BUILD_OUT/App.app" Payload/
-zip -qry ../../SanctuaryKeys88-v6.0.1-unsigned.ipa Payload
+zip -qry ../../SanctuaryKeys88-v6.0.3-unsigned.ipa Payload
 popd >/dev/null
 
-shasum -a 256 SanctuaryKeys88-v6.0.1-unsigned.ipa > SanctuaryKeys88-v6.0.1-unsigned.ipa.sha256
+shasum -a 256 SanctuaryKeys88-v6.0.3-unsigned.ipa > SanctuaryKeys88-v6.0.3-unsigned.ipa.sha256
 echo ""
-echo "[SUCCESS] Built: SanctuaryKeys88-v6.0.1-unsigned.ipa"
+echo "[SUCCESS] Built: SanctuaryKeys88-v6.0.3-unsigned.ipa"
 echo "Install via AltStore, SideStore, Sideloadly, or open ios/App/App.xcodeproj in Xcode to sign and deploy directly to iPhone/iPad."
