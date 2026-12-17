@@ -1,0 +1,12 @@
+node_modules/
+build/
+dist/
+Payload/
+*.xcodeproj/
+*.xcworkspace/
+*.ipa
+*.apk
+*.exe
+*.zip
+.DS_Store
+Thumbs.db

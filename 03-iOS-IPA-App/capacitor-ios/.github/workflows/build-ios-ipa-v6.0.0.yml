@@ -1,0 +1,131 @@
+name: "Sanctuary Keys 88 v6.0.1 — Capacitor iOS IPA"
+run-name: "Sanctuary Keys 88 v6.0.1 | Capacitor iOS IPA"
+
+env:
+  RELEASE_VERSION: "v6.0.1"
+  RELEASE_SEMVER: "6.0.1"
+  BUILD_NUMBER: "600"
+
+on:
+  push:
+    tags:
+      - "v*"
+    branches: [ main, master ]
+  workflow_dispatch:
+    inputs:
+      release_version:
+        description: "Release version tag (e.g. v6.0.1)"
+        required: true
+        default: "v6.0.1"
+        type: string
+      publish_release:
+        description: "Publish artifact to GitHub Release"
+        required: true
+        default: true
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  build-ipa:
+    name: "iOS Capacitor IPA (v6.0.1)"
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Install Capacitor & Generate iOS Project
+        run: |
+          set -euo pipefail
+          xcodebuild -version
+          npm install --no-fund
+          npm audit --omit=dev --audit-level=high || true
+          npx cap add ios
+          npx cap sync ios
+      - name: Apply iOS Info.plist & Speaker Audio Session Overrides
+        run: |
+          set -euo pipefail
+          /usr/libexec/PlistBuddy -c "Merge ios-overrides/Info.plist" ios/App/App/Info.plist
+          python3 ios-overrides/patch-appdelegate-audio.py
+      - name: Build Unsigned .IPA Archive (Xcode Release)
+        working-directory: ios/App
+        run: |
+          set -euo pipefail
+          BUILD_OUT="$PWD/build/Release-iphoneos"
+          if [ -d "App.xcworkspace" ]; then
+            xcodebuild -workspace App.xcworkspace -scheme App -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' \
+              CONFIGURATION_BUILD_DIR="$BUILD_OUT" \
+              CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+          else
+            xcodebuild -project App.xcodeproj -scheme App -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' \
+              CONFIGURATION_BUILD_DIR="$BUILD_OUT" \
+              CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+          fi
+          rm -rf Payload "SanctuaryKeys88-${{ env.RELEASE_VERSION }}-Capacitor-unsigned.ipa"
+          mkdir -p Payload
+          cp -R "$BUILD_OUT/App.app" Payload/
+          zip -qry "SanctuaryKeys88-${{ env.RELEASE_VERSION }}-Capacitor-unsigned.ipa" Payload
+          shasum -a 256 "SanctuaryKeys88-${{ env.RELEASE_VERSION }}-Capacitor-unsigned.ipa" > "SanctuaryKeys88-${{ env.RELEASE_VERSION }}-Capacitor-unsigned.ipa.sha256"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: SanctuaryKeys88-v6.0.1-iOS-Capacitor-IPA
+          path: |
+            ios/App/SanctuaryKeys88-${{ env.RELEASE_VERSION }}-Capacitor-unsigned.ipa
+            ios/App/SanctuaryKeys88-${{ env.RELEASE_VERSION }}-Capacitor-unsigned.ipa.sha256
+          if-no-files-found: error
+
+  publish-release:
+    name: "Auto-Publish Capacitor-iOS-IPA (v6.0.1)"
+    needs: [ build-ipa ]
+    if: ${{ always() && !contains(needs.*.result, 'failure') && (github.event_name == 'push' || inputs.publish_release == true) }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Resolve Release Version Tag
+        id: ver
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "${{ github.ref_type }}" = "tag" ]; then
+            TAG="${{ github.ref_name }}"
+          elif [ -n "${{ inputs.release_version }}" ]; then
+            TAG="${{ inputs.release_version }}"
+          else
+            TAG="${{ env.RELEASE_VERSION }}"
+          fi
+          case "$TAG" in
+            v*) ;;
+            *) TAG="v$TAG" ;;
+          esac
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/download-artifact@v8
+        with:
+          path: release-assets
+
+      - name: Prefix Artifacts with Version Tag
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="${{ steps.ver.outputs.tag }}"
+          mkdir -p release-upload
+          find release-assets -type f | while read -r f; do
+            base="$(basename "$f")"
+            case "$base" in
+              "$TAG-"*) cp "$f" "release-upload/$base" ;;
+              *) cp "$f" "release-upload/${TAG}-${base}" ;;
+            esac
+          done
+
+      - uses: softprops/action-gh-release@v3
+        with:
+          tag_name: ${{ steps.ver.outputs.tag }}
+          name: "Sanctuary Keys 88 ${{ steps.ver.outputs.tag }} (Capacitor-iOS-IPA)"
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          files: |
+            release-upload/*
