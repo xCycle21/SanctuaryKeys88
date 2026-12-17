@@ -1,0 +1,133 @@
+name: "Sanctuary Keys 88 v6.0.5 — Android APK"
+run-name: "Sanctuary Keys 88 v6.0.5 | Android APK"
+
+env:
+  RELEASE_VERSION: "v6.0.5"
+  RELEASE_SEMVER: "6.0.5"
+  BUILD_NUMBER: "600"
+
+on:
+  push:
+    tags:
+      - "v*"
+    branches: [ main, master ]
+  workflow_dispatch:
+    inputs:
+      release_version:
+        description: "Release version tag (e.g. v6.0.5)"
+        required: true
+        default: "v6.0.5"
+        type: string
+      publish_release:
+        description: "Publish artifact to GitHub Release"
+        required: true
+        default: true
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  build-android-apk:
+    name: "Android APK (v6.0.5)"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+      - name: Install Capacitor & Sync Android Project
+        run: |
+          set -euo pipefail
+          npm install --no-fund --no-audit
+          npx cap add android
+          npx cap sync android
+      - name: Enable Audio / Microphone / USB MIDI Permissions in AndroidManifest
+        run: |
+          python3 -c '
+          p = "android/app/src/main/AndroidManifest.xml"
+          s = open(p).read()
+          perms = """    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+              <uses-permission android:name="android.permission.RECORD_AUDIO" />
+              <uses-feature android:name="android.hardware.audio.low_latency" android:required="false" />
+              <uses-feature android:name="android.hardware.midi" android:required="false" />
+          """
+          if "MODIFY_AUDIO_SETTINGS" not in s:
+              s = s.replace("<application", perms + "\n    <application", 1)
+              open(p, "w").write(s)
+          '
+      - name: Build Installable Android APK
+        working-directory: android
+        run: |
+          set -euo pipefail
+          chmod +x ./gradlew
+          ./gradlew assembleDebug
+          mkdir -p ../dist
+          cp app/build/outputs/apk/debug/app-debug.apk "../dist/SanctuaryKeys88-${{ env.RELEASE_VERSION }}-Android.apk"
+          sha256sum "../dist/SanctuaryKeys88-${{ env.RELEASE_VERSION }}-Android.apk" > "../dist/SanctuaryKeys88-${{ env.RELEASE_VERSION }}-Android.apk.sha256"
+          ls -lh "../dist/SanctuaryKeys88-${{ env.RELEASE_VERSION }}-Android.apk"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: SanctuaryKeys88-v6.0.5-Android-APK
+          path: |
+            dist/SanctuaryKeys88-${{ env.RELEASE_VERSION }}-Android.apk
+            dist/SanctuaryKeys88-${{ env.RELEASE_VERSION }}-Android.apk.sha256
+          if-no-files-found: error
+
+  publish-release:
+    name: "Auto-Publish Android-APK (v6.0.5)"
+    needs: [ build-android-apk ]
+    if: ${{ always() && !contains(needs.*.result, 'failure') && (github.event_name == 'push' || inputs.publish_release == true) }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Resolve Release Version Tag
+        id: ver
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "${{ github.ref_type }}" = "tag" ]; then
+            TAG="${{ github.ref_name }}"
+          elif [ -n "${{ inputs.release_version }}" ]; then
+            TAG="${{ inputs.release_version }}"
+          else
+            TAG="${{ env.RELEASE_VERSION }}"
+          fi
+          case "$TAG" in
+            v*) ;;
+            *) TAG="v$TAG" ;;
+          esac
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/download-artifact@v8
+        with:
+          path: release-assets
+
+      - name: Prefix Artifacts with Version Tag
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="${{ steps.ver.outputs.tag }}"
+          mkdir -p release-upload
+          find release-assets -type f | while read -r f; do
+            base="$(basename "$f")"
+            case "$base" in
+              "$TAG-"*) cp "$f" "release-upload/$base" ;;
+              *) cp "$f" "release-upload/${TAG}-${base}" ;;
+            esac
+          done
+
+      - uses: softprops/action-gh-release@v3
+        with:
+          tag_name: ${{ steps.ver.outputs.tag }}
+          name: "Sanctuary Keys 88 ${{ steps.ver.outputs.tag }} (Android-APK)"
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          files: |
+            release-upload/*

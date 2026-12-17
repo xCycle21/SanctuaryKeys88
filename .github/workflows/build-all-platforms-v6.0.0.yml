@@ -1,0 +1,290 @@
+name: "Sanctuary Keys 88 v6.0.5 — Build All Platforms"
+run-name: "Sanctuary Keys 88 v6.0.5 | Target: ${{ inputs.target || 'all' }} | Auto-Release: ${{ inputs.publish_release || 'true' }}"
+
+env:
+  RELEASE_VERSION: "v6.0.5"
+  RELEASE_SEMVER: "6.0.5"
+  BUILD_NUMBER: "600"
+
+on:
+  push:
+    branches: [ main, master ]
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "Platform to build"
+        required: true
+        default: "all"
+        type: choice
+        options:
+          - all
+          - windows-exe
+          - android-apk
+          - ios-capacitor-ipa
+          - ios-native-swift-ipa
+          - daw-vst3
+      release_version:
+        description: "Version tag for GitHub Release (e.g. v6.0.5 or v6.0.5)"
+        required: true
+        default: "v6.0.5"
+        type: string
+      publish_release:
+        description: "Automatically publish built artifacts to GitHub Release"
+        required: true
+        default: true
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows-exe:
+    name: "Windows EXE (v6.0.5)"
+    if: ${{ inputs.target == 'all' || inputs.target == 'windows-exe' || inputs.target == '' }}
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Install & Package Windows Installer + Portable EXE
+        working-directory: 02-Windows-EXE-Desktop
+        run: |
+          npm install --no-fund --no-audit
+          npm run dist:win
+      - uses: actions/upload-artifact@v7
+        with:
+          name: SanctuaryKeys88-${{ env.RELEASE_VERSION }}-Windows-EXE
+          path: 02-Windows-EXE-Desktop/dist/*.exe
+          if-no-files-found: error
+
+  build-android-apk:
+    name: "Android APK (v6.0.5)"
+    if: ${{ inputs.target == 'all' || inputs.target == 'android-apk' || inputs.target == '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+      - name: Build Android APK
+        working-directory: 04-Android-APK-App
+        run: |
+          set -euo pipefail
+          npm install --no-fund --no-audit
+          npx cap add android
+          npx cap sync android
+          python3 -c '
+          p = "android/app/src/main/AndroidManifest.xml"
+          s = open(p).read()
+          perms = """    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+              <uses-permission android:name="android.permission.RECORD_AUDIO" />
+              <uses-feature android:name="android.hardware.audio.low_latency" android:required="false" />
+              <uses-feature android:name="android.hardware.midi" android:required="false" />
+          """
+          if "MODIFY_AUDIO_SETTINGS" not in s:
+              s = s.replace("<application", perms + "\n    <application", 1)
+              open(p, "w").write(s)
+          '
+          cd android
+          chmod +x ./gradlew
+          ./gradlew assembleDebug
+          mkdir -p ../dist
+          cp app/build/outputs/apk/debug/app-debug.apk "../dist/SanctuaryKeys88-${{ env.RELEASE_VERSION }}-Android.apk"
+          sha256sum "../dist/SanctuaryKeys88-${{ env.RELEASE_VERSION }}-Android.apk" > "../dist/SanctuaryKeys88-${{ env.RELEASE_VERSION }}-Android.apk.sha256"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: SanctuaryKeys88-${{ env.RELEASE_VERSION }}-Android-APK
+          path: |
+            04-Android-APK-App/dist/SanctuaryKeys88-${{ env.RELEASE_VERSION }}-Android.apk
+            04-Android-APK-App/dist/SanctuaryKeys88-${{ env.RELEASE_VERSION }}-Android.apk.sha256
+          if-no-files-found: error
+
+  build-ios-capacitor-ipa:
+    name: "iOS Capacitor IPA (v6.0.5)"
+    if: ${{ inputs.target == 'all' || inputs.target == 'ios-capacitor-ipa' || inputs.target == '' }}
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Build Capacitor iOS IPA
+        working-directory: 03-iOS-IPA-App/capacitor-ios
+        run: |
+          set -euo pipefail
+          xcodebuild -version
+          npm install --no-fund --no-audit
+          npx cap add ios
+          npx cap sync ios
+          /usr/libexec/PlistBuddy -c "Merge ios-overrides/Info.plist" ios/App/App/Info.plist
+          python3 ios-overrides/patch-appdelegate-audio.py
+          cd ios/App
+          BUILD_OUT="$PWD/build/Release-iphoneos"
+          if [ -d "App.xcworkspace" ]; then
+            xcodebuild -workspace App.xcworkspace -scheme App -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' CONFIGURATION_BUILD_DIR="$BUILD_OUT" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+          else
+            xcodebuild -project App.xcodeproj -scheme App -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' CONFIGURATION_BUILD_DIR="$BUILD_OUT" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+          fi
+          rm -rf Payload "SanctuaryKeys88-${{ env.RELEASE_VERSION }}-Capacitor-unsigned.ipa"
+          mkdir -p Payload
+          cp -R "$BUILD_OUT/App.app" Payload/
+          zip -qry "SanctuaryKeys88-${{ env.RELEASE_VERSION }}-Capacitor-unsigned.ipa" Payload
+          shasum -a 256 "SanctuaryKeys88-${{ env.RELEASE_VERSION }}-Capacitor-unsigned.ipa" > "SanctuaryKeys88-${{ env.RELEASE_VERSION }}-Capacitor-unsigned.ipa.sha256"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: SanctuaryKeys88-${{ env.RELEASE_VERSION }}-iOS-Capacitor-IPA
+          path: |
+            03-iOS-IPA-App/capacitor-ios/ios/App/SanctuaryKeys88-${{ env.RELEASE_VERSION }}-Capacitor-unsigned.ipa
+            03-iOS-IPA-App/capacitor-ios/ios/App/SanctuaryKeys88-${{ env.RELEASE_VERSION }}-Capacitor-unsigned.ipa.sha256
+          if-no-files-found: error
+
+  build-ios-native-swift-ipa:
+    name: "iOS Native Swift IPA (v6.0.5)"
+    if: ${{ inputs.target == 'all' || inputs.target == 'ios-native-swift-ipa' || inputs.target == '' }}
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build Native Swift 3ms CoreMIDI iOS IPA
+        working-directory: 03-iOS-IPA-App/native-swift-coremidi
+        run: |
+          set -euo pipefail
+          xcodebuild -version
+          if ! command -v xcodegen >/dev/null 2>&1; then
+            brew install xcodegen
+          fi
+          xcodegen --version
+          plutil -lint Resources/Info.plist
+          ibtool --compile /tmp/SanctuaryLSCheck.storyboardc Resources/LaunchScreen.storyboard
+          rm -rf /tmp/SanctuaryLSCheck.storyboardc
+          xcodegen generate
+          BUILD_OUT="$PWD/build/Release-iphoneos"
+          xcodebuild -project SanctuaryKeys88.xcodeproj -scheme SanctuaryKeys88 -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' CONFIGURATION_BUILD_DIR="$BUILD_OUT" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+          test -d "$BUILD_OUT/SanctuaryKeys88.app"
+          test -d "$BUILD_OUT/SanctuaryKeys88.app/LaunchScreen.storyboardc"
+          rm -rf Payload "SanctuaryKeys88-${{ env.RELEASE_VERSION }}-Native-3ms-unsigned.ipa"
+          mkdir -p Payload
+          cp -R "$BUILD_OUT/SanctuaryKeys88.app" Payload/
+          zip -qry "SanctuaryKeys88-${{ env.RELEASE_VERSION }}-Native-3ms-unsigned.ipa" Payload
+          shasum -a 256 "SanctuaryKeys88-${{ env.RELEASE_VERSION }}-Native-3ms-unsigned.ipa" > "SanctuaryKeys88-${{ env.RELEASE_VERSION }}-Native-3ms-unsigned.ipa.sha256"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: SanctuaryKeys88-${{ env.RELEASE_VERSION }}-Native-3ms-IPA
+          path: |
+            03-iOS-IPA-App/native-swift-coremidi/SanctuaryKeys88-${{ env.RELEASE_VERSION }}-Native-3ms-unsigned.ipa
+            03-iOS-IPA-App/native-swift-coremidi/SanctuaryKeys88-${{ env.RELEASE_VERSION }}-Native-3ms-unsigned.ipa.sha256
+          if-no-files-found: error
+
+  build-daw-vst3-windows:
+    name: "Windows VST3 (v6.0.5)"
+    if: ${{ inputs.target == 'all' || inputs.target == 'daw-vst3' || inputs.target == '' }}
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build Windows VST3 Plugin (JUCE 8.0.18-security)
+        working-directory: 05-DAW-VST3-Plugin
+        run: |
+          cmake -B build -A x64 -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --config Release --target SanctuaryKeys88FX_VST3 --parallel
+      - name: Zip Windows VST3
+        working-directory: 05-DAW-VST3-Plugin
+        shell: pwsh
+        run: |
+          Compress-Archive -Path "build/SanctuaryKeys88FX_artefacts/Release/VST3/Sanctuary Keys 88 FX.vst3" -DestinationPath "SanctuaryKeys88FX-${{ env.RELEASE_VERSION }}-Windows-x64-VST3.zip" -Force
+      - uses: actions/upload-artifact@v7
+        with:
+          name: SanctuaryKeys88FX-${{ env.RELEASE_VERSION }}-Windows-VST3
+          path: 05-DAW-VST3-Plugin/SanctuaryKeys88FX-${{ env.RELEASE_VERSION }}-Windows-x64-VST3.zip
+          if-no-files-found: error
+
+  build-daw-vst3-macos:
+    name: "macOS Universal VST3 (v6.0.5)"
+    if: ${{ inputs.target == 'all' || inputs.target == 'daw-vst3' || inputs.target == '' }}
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build macOS Universal VST3 Plugin (JUCE 8.0.18-security)
+        working-directory: 05-DAW-VST3-Plugin
+        run: |
+          set -euo pipefail
+          cmake -B build -DCMAKE_BUILD_TYPE=Release "-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64"
+          cmake --build build --config Release --target SanctuaryKeys88FX_VST3 --parallel
+          cd build/SanctuaryKeys88FX_artefacts/Release/VST3
+          zip -qry "../../../../SanctuaryKeys88FX-${{ env.RELEASE_VERSION }}-macOS-Universal-VST3.zip" "Sanctuary Keys 88 FX.vst3"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: SanctuaryKeys88FX-${{ env.RELEASE_VERSION }}-macOS-VST3
+          path: 05-DAW-VST3-Plugin/SanctuaryKeys88FX-${{ env.RELEASE_VERSION }}-macOS-Universal-VST3.zip
+          if-no-files-found: error
+
+  publish-release:
+    name: "Auto-Publish GitHub Release (v6.0.5)"
+    needs:
+      - build-windows-exe
+      - build-android-apk
+      - build-ios-capacitor-ipa
+      - build-ios-native-swift-ipa
+      - build-daw-vst3-windows
+      - build-daw-vst3-macos
+    if: ${{ always() && !contains(needs.*.result, 'failure') && (github.event_name == 'push' || inputs.publish_release == true) }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Resolve Release Version Tag
+        id: ver
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "${{ github.ref_type }}" = "tag" ]; then
+            TAG="${{ github.ref_name }}"
+          elif [ -n "${{ inputs.release_version }}" ]; then
+            TAG="${{ inputs.release_version }}"
+          else
+            TAG="$RELEASE_VERSION"
+          fi
+          case "$TAG" in
+            v*) ;;
+            *) TAG="v$TAG" ;;
+          esac
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "Publishing release tag: $TAG"
+
+      - name: Download built artifacts from this run
+        uses: actions/download-artifact@v8
+        with:
+          path: release-assets
+
+      - name: Flatten & Prefix Artifacts with Version Tag
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="${{ steps.ver.outputs.tag }}"
+          mkdir -p release-upload
+          find release-assets -type f | while read -r f; do
+            base="$(basename "$f")"
+            case "$base" in
+              "$TAG-"*) cp "$f" "release-upload/$base" ;;
+              *) cp "$f" "release-upload/${TAG}-${base}" ;;
+            esac
+          done
+          ls -lh release-upload
+
+      - name: Create or update versioned GitHub Release
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: ${{ steps.ver.outputs.tag }}
+          name: "Sanctuary Keys 88 ${{ steps.ver.outputs.tag }} — Stage Deck Major Release"
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          files: |
+            release-upload/*

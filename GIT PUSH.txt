@@ -1,0 +1,6 @@
+git init
+git add .
+git commit -m "Sanctuary Keys 88 v6.0.5"
+git branch -M main
+git remote add origin https://github.com/xCycle21/SanctuaryKeys88.git
+git push -u origin main
