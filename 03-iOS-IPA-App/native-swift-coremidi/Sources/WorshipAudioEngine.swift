@@ -853,7 +853,7 @@ private final class SanctuaryDSPKernel: @unchecked Sendable {
         let polyScale: Float = 1.0 / max(1.0, sqrtf(activeKeyCount) * 1.15)
 
         if looperState == 1 || looperState == 2 {
-            let blockDur = Double(frameCount) * invSR
+            let blockDur = Double(frameCount) * Double(invSR)
             let prevT = looperElapsedSec
             var nextT = prevT + blockDur
             _ = prevT

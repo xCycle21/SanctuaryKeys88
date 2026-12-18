@@ -2,9 +2,9 @@ name: "Sanctuary Keys 88 v7.8.0 — Capacitor iOS IPA"
 run-name: "Sanctuary Keys 88 v7.8.0 | Capacitor iOS IPA"
 
 env:
-  RELEASE_VERSION: "v7.8.3"
-  RELEASE_SEMVER: "7.8.3"
-  BUILD_NUMBER: "783"
+  RELEASE_VERSION: "v7.8.4"
+  RELEASE_SEMVER: "7.8.4"
+  BUILD_NUMBER: "784"
 
 on:
   push:
@@ -16,7 +16,7 @@ on:
       release_version:
         description: "Release version tag (e.g. v7.8.0)"
         required: true
-        default: "v7.8.3"
+        default: "v7.8.4"
         type: string
       macos_runner:
         description: "Hosted macOS runner image (switch if a pool is queued)"

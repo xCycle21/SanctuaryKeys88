@@ -658,7 +658,7 @@ final class OnlineMidiSearchService: ObservableObject {
         let rawQ = "(\(query)) AND (format:MIDI OR mediatype:audio)"
         let enc = rawQ.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? query
         guard let url = URL(string: "https://archive.org/advancedsearch.php?q=\(enc)&fl[]=identifier&fl[]=title&fl[]=creator&rows=12&page=1&output=json") else { return [] }
-        let (data, _) = try await URLSession.shared.data(for: url)
+        let (data, _) = try await URLSession.shared.data(from: url)
         guard let obj = try JSONSerialization.jsonObject(with: data) as? [String: Any],
               let resp = obj["response"] as? [String: Any],
               let docs = resp["docs"] as? [[String: Any]] else { return [] }
@@ -683,7 +683,7 @@ final class OnlineMidiSearchService: ObservableObject {
     private func searchWorshipSongsITunes(query: String) async throws -> [OnlineWorshipSearchResult] {
         let enc = (query + " worship").addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? query
         guard let url = URL(string: "https://itunes.apple.com/search?term=\(enc)&entity=song&limit=14") else { return [] }
-        let (data, _) = try await URLSession.shared.data(for: url)
+        let (data, _) = try await URLSession.shared.data(from: url)
         guard let obj = try JSONSerialization.jsonObject(with: data) as? [String: Any],
               let items = obj["results"] as? [[String: Any]] else { return [] }
 

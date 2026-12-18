@@ -687,179 +687,197 @@ struct ContentView: View {
 
     private var dawStudioDeckPanel: some View {
         VStack(alignment: .leading, spacing: 10) {
-            VStack(alignment: .leading, spacing: 8) {
-                HStack {
-                    Label("DAW Transport & Metronome", systemImage: "metronome.fill")
-                        .font(.system(size: 13.5, weight: .bold, design: .serif))
-                        .foregroundColor(goldBright)
-                    Spacer()
-                    Text("\(audioEngine.bpm) BPM · \(audioEngine.metronomeBeatsPerBar)/4")
-                        .font(.system(size: 10, weight: .bold, design: .monospaced))
-                        .foregroundColor(ivoryText)
-                }
-
-                HStack(spacing: 6) {
-                    Button("-") {
-                        audioEngine.bpm = max(45, audioEngine.bpm - 1)
-                        audioEngine.syncMetronomeToKernel()
-                        syncPracticeToCurrentSong()
-                    }
-                    .font(.system(size: 12, weight: .bold, design: .monospaced))
-                    .padding(.horizontal, 10).padding(.vertical, 6)
-                    .background(bgObsidian.opacity(0.9)).foregroundColor(ivoryText).cornerRadius(8)
-
-                    Button("+") {
-                        audioEngine.bpm = min(180, audioEngine.bpm + 1)
-                        audioEngine.syncMetronomeToKernel()
-                        syncPracticeToCurrentSong()
-                    }
-                    .font(.system(size: 12, weight: .bold, design: .monospaced))
-                    .padding(.horizontal, 10).padding(.vertical, 6)
-                    .background(bgObsidian.opacity(0.9)).foregroundColor(ivoryText).cornerRadius(8)
-
-                    Button("TAP TEMPO") {
-                        audioEngine.tapTempo()
-                        syncPracticeToCurrentSong()
-                    }
-                    .font(.system(size: 10, weight: .bold, design: .monospaced))
-                    .padding(.horizontal, 9).padding(.vertical, 7)
-                    .background(goldPrimary.opacity(0.22)).foregroundColor(goldBright).cornerRadius(8)
-
-                    Button {
-                        audioEngine.toggleMetronome()
-                    } label: {
-                        Text(audioEngine.metronomeEnabled ? "CLICK ON (B\(audioEngine.metronomeCurrentBeat))" : "CLICK OFF")
-                            .font(.system(size: 10, weight: .bold, design: .monospaced))
-                            .padding(.horizontal, 10).padding(.vertical, 7)
-                            .background(audioEngine.metronomeEnabled ? goldBright : bgObsidian.opacity(0.9))
-                            .foregroundColor(audioEngine.metronomeEnabled ? bgObsidian : ivoryText)
-                            .cornerRadius(8)
-                    }
-
-                    Menu {
-                        ForEach([2, 3, 4, 6, 8], id: \.self) { b in
-                            Button("\(b)/4 Time") { audioEngine.setMetronomeBeatsPerBar(b) }
-                        }
-                    } label: {
-                        Text("\(audioEngine.metronomeBeatsPerBar)/4")
-                            .font(.system(size: 10, weight: .bold, design: .monospaced))
-                            .padding(.horizontal, 8).padding(.vertical, 7)
-                            .background(bgObsidian.opacity(0.9)).foregroundColor(goldBright).cornerRadius(8)
-                    }
-                    Spacer(minLength: 0)
-                }
-
-                HStack(spacing: 8) {
-                    Text("Click Vol").font(.system(size: 10, weight: .semibold)).foregroundColor(stoneText)
-                    Slider(value: Binding(get: { audioEngine.metronomeVolume }, set: { audioEngine.setMetronomeVolumeLevel($0) }), in: 0...1)
-                        .controlSize(.mini).tint(goldBright)
-                    Text("\(Int(round(audioEngine.metronomeVolume * 100)))%")
-                        .font(.system(size: 10, design: .monospaced)).foregroundColor(goldBright)
-                }
-            }
-            .padding(11)
-            .background(bgPanel.opacity(0.94))
-            .overlay(RoundedRectangle(cornerRadius: 12).stroke(goldPrimary.opacity(0.24), lineWidth: 1))
-            .cornerRadius(12)
-
-            VStack(alignment: .leading, spacing: 8) {
-                HStack {
-                    Circle()
-                        .fill(audioEngine.looperModeText == "Rec" ? Color.red : (audioEngine.looperModeText == "Loop" ? Color.cyan : goldBright))
-                        .frame(width: 8, height: 8)
-                    Text("LOOP GROUP · \(audioEngine.bpm) BPM · \(audioEngine.looperBars)B · \(audioEngine.looperModeText.uppercased())")
-                        .font(.system(size: 10.5, weight: .bold, design: .monospaced))
-                        .foregroundColor(goldBright)
-                    Spacer()
-                    Text("\(Int(round(audioEngine.loopCycleProgress * 100)))% · \(audioEngine.looperEventCount) ev")
-                        .font(.system(size: 9.5, design: .monospaced))
-                        .foregroundColor(stoneText)
-                }
-
-                GeometryReader { pGeo in
-                    ZStack(alignment: .leading) {
-                        RoundedRectangle(cornerRadius: 4)
-                            .fill(Color.white.opacity(0.08))
-                            .frame(height: 10)
-
-                // Live DAW Loop & Audio Peak Strip
-                HStack(alignment: .center, spacing: 2) {
-                    ForEach(0..<28, id: \.self) { idx in
-                        let isHot = !audioEngine.activeNotes.isEmpty || audioEngine.isRecordingAudio || audioEngine.looperModeText == "Loop"
-                        let waveFactor = isHot ? CGFloat(0.25 + 0.75 * abs(sin(Double(idx) * 0.55 + audioEngine.loopCycleProgress * 12.0))) : 0.14
-                        RoundedRectangle(cornerRadius: 1.5)
-                            .fill(audioEngine.looperModeText == "Rec" ? Color.red : (isHot ? goldBright : Color.cyan.opacity(0.45)))
-                            .frame(maxWidth: .infinity, minHeight: 4, maxHeight: max(4, 24 * waveFactor))
-                    }
-                }
-                .frame(height: 26)
-                .padding(.horizontal, 6)
-                .background(Color.black.opacity(0.45))
-                .cornerRadius(7)
-                        RoundedRectangle(cornerRadius: 4)
-                            .fill(audioEngine.looperModeText == "Rec" ? Color.red : goldBright)
-                            .frame(width: max(4, pGeo.size.width * CGFloat(audioEngine.loopCycleProgress)), height: 10)
-                        HStack(spacing: 0) {
-                            ForEach(0..<4, id: \.self) { idx in
-                                Rectangle()
-                                    .fill(Color.black.opacity(idx == 0 ? 0 : 0.45))
-                                    .frame(width: 1, height: 10)
-                                Spacer()
-                            }
-                        }
-                    }
-                }
-                .frame(height: 10)
-
-                HStack(spacing: 6) {
-                    ForEach([1, 2, 4, 8], id: \.self) { b in
-                        Button("\(b)B") { audioEngine.setLooperBarsCount(b) }
-                            .font(.system(size: 10, weight: .bold, design: .monospaced))
-                            .padding(.horizontal, 8).padding(.vertical, 5)
-                            .background(audioEngine.looperBars == b ? goldBright : bgObsidian.opacity(0.85))
-                            .foregroundColor(audioEngine.looperBars == b ? bgObsidian : stoneText)
-                            .cornerRadius(7)
-                    }
-                    Button(audioEngine.looperOverdub ? "OVD ON" : "OVD OFF") {
-                        audioEngine.toggleLooperOverdub()
-                    }
-                    .font(.system(size: 9.5, weight: .bold, design: .monospaced))
-                    .padding(.horizontal, 7).padding(.vertical, 5)
-                    .background(audioEngine.looperOverdub ? Color.cyan.opacity(0.22) : bgObsidian.opacity(0.85))
-                    .foregroundColor(audioEngine.looperOverdub ? .cyan : stoneText)
-                    .cornerRadius(7)
-                    Spacer()
-                    Button("Clear") { audioEngine.clearLooperSequence() }
-                        .font(.system(size: 10, weight: .bold)).foregroundColor(.red)
-                }
-
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 5) {
-                        if audioEngine.loopTimelineSummary.isEmpty {
-                            Text("Tap LOOP below and play keys or drums to build a DAW loop clip...")
-                                .font(.system(size: 10.5)).foregroundColor(stoneText)
-                        } else {
-                            ForEach(Array(audioEngine.loopTimelineSummary.enumerated()), id: \.offset) { _, tok in
-                                Text(tok)
-                                    .font(.system(size: 10, weight: .bold, design: .monospaced))
-                                    .foregroundColor(.cyan)
-                                    .padding(.horizontal, 7).padding(.vertical, 3.5)
-                                    .background(Color.cyan.opacity(0.14))
-                                    .overlay(RoundedRectangle(cornerRadius: 6).stroke(Color.cyan.opacity(0.32), lineWidth: 1))
-                            }
-                        }
-                    }
-                }
-
-                compactMixerBar
-            }
-            .padding(11)
-            .background(bgPanel.opacity(0.94))
-            .overlay(RoundedRectangle(cornerRadius: 12).stroke(goldPrimary.opacity(0.24), lineWidth: 1))
-            .cornerRadius(12)
-
+            dawMetronomeCard
+            dawLoopGroupCard
             beatsPanel
         }
+    }
+
+    private var dawMetronomeCard: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Label("DAW Transport & Metronome", systemImage: "metronome.fill")
+                    .font(.system(size: 13.5, weight: .bold, design: .serif))
+                    .foregroundColor(goldBright)
+                Spacer()
+                Text("\(audioEngine.bpm) BPM · \(audioEngine.metronomeBeatsPerBar)/4")
+                    .font(.system(size: 10, weight: .bold, design: .monospaced))
+                    .foregroundColor(ivoryText)
+            }
+
+            HStack(spacing: 6) {
+                Button("-") {
+                    audioEngine.bpm = max(45, audioEngine.bpm - 1)
+                    audioEngine.syncMetronomeToKernel()
+                    syncPracticeToCurrentSong()
+                }
+                .font(.system(size: 12, weight: .bold, design: .monospaced))
+                .padding(.horizontal, 10).padding(.vertical, 6)
+                .background(bgObsidian.opacity(0.9)).foregroundColor(ivoryText).cornerRadius(8)
+
+                Button("+") {
+                    audioEngine.bpm = min(180, audioEngine.bpm + 1)
+                    audioEngine.syncMetronomeToKernel()
+                    syncPracticeToCurrentSong()
+                }
+                .font(.system(size: 12, weight: .bold, design: .monospaced))
+                .padding(.horizontal, 10).padding(.vertical, 6)
+                .background(bgObsidian.opacity(0.9)).foregroundColor(ivoryText).cornerRadius(8)
+
+                Button("TAP TEMPO") {
+                    audioEngine.tapTempo()
+                    syncPracticeToCurrentSong()
+                }
+                .font(.system(size: 10, weight: .bold, design: .monospaced))
+                .padding(.horizontal, 9).padding(.vertical, 7)
+                .background(goldPrimary.opacity(0.22)).foregroundColor(goldBright).cornerRadius(8)
+
+                Button {
+                    audioEngine.toggleMetronome()
+                } label: {
+                    Text(audioEngine.metronomeEnabled ? "CLICK ON (B\(audioEngine.metronomeCurrentBeat))" : "CLICK OFF")
+                        .font(.system(size: 10, weight: .bold, design: .monospaced))
+                        .padding(.horizontal, 10).padding(.vertical, 7)
+                        .background(audioEngine.metronomeEnabled ? goldBright : bgObsidian.opacity(0.9))
+                        .foregroundColor(audioEngine.metronomeEnabled ? bgObsidian : ivoryText)
+                        .cornerRadius(8)
+                }
+
+                Menu {
+                    ForEach([2, 3, 4, 6, 8], id: \.self) { b in
+                        Button("\(b)/4 Time") { audioEngine.setMetronomeBeatsPerBar(b) }
+                    }
+                } label: {
+                    Text("\(audioEngine.metronomeBeatsPerBar)/4")
+                        .font(.system(size: 10, weight: .bold, design: .monospaced))
+                        .padding(.horizontal, 8).padding(.vertical, 7)
+                        .background(bgObsidian.opacity(0.9)).foregroundColor(goldBright).cornerRadius(8)
+                }
+                Spacer(minLength: 0)
+            }
+
+            HStack(spacing: 8) {
+                Text("Click Vol").font(.system(size: 10, weight: .semibold)).foregroundColor(stoneText)
+                Slider(value: Binding(get: { audioEngine.metronomeVolume }, set: { audioEngine.setMetronomeVolumeLevel($0) }), in: 0...1)
+                    .controlSize(.mini).tint(goldBright)
+                Text("\(Int(round(audioEngine.metronomeVolume * 100)))%")
+                    .font(.system(size: 10, design: .monospaced)).foregroundColor(goldBright)
+            }
+        }
+        .padding(11)
+        .background(bgPanel.opacity(0.94))
+        .overlay(RoundedRectangle(cornerRadius: 12).stroke(goldPrimary.opacity(0.24), lineWidth: 1))
+        .cornerRadius(12)
+    }
+
+    private var dawLoopPeakMeter: some View {
+        let isHot = !audioEngine.activeNotes.isEmpty || audioEngine.isRecordingAudio || audioEngine.looperModeText == "Loop"
+        let barColor: Color = audioEngine.looperModeText == "Rec" ? Color.red : (isHot ? goldBright : Color.cyan.opacity(0.45))
+        return HStack(alignment: .center, spacing: 2) {
+            ForEach(0..<28, id: \.self) { idx in
+                let phase = Double(idx) * 0.55 + audioEngine.loopCycleProgress * 12.0
+                let waveFactor: CGFloat = isHot ? CGFloat(0.25 + 0.75 * abs(sin(phase))) : 0.14
+                let h = max(4.0, 24.0 * waveFactor)
+                RoundedRectangle(cornerRadius: 1.5)
+                    .fill(barColor)
+                    .frame(maxWidth: .infinity, minHeight: 4, maxHeight: h)
+            }
+        }
+        .frame(height: 26)
+        .padding(.horizontal, 6)
+        .background(Color.black.opacity(0.45))
+        .cornerRadius(7)
+    }
+
+    private var dawLoopProgressBar: some View {
+        let fillColor: Color = audioEngine.looperModeText == "Rec" ? Color.red : goldBright
+        let progress = CGFloat(audioEngine.loopCycleProgress)
+        return GeometryReader { pGeo in
+            ZStack(alignment: .leading) {
+                RoundedRectangle(cornerRadius: 4)
+                    .fill(Color.white.opacity(0.08))
+                    .frame(height: 10)
+                RoundedRectangle(cornerRadius: 4)
+                    .fill(fillColor)
+                    .frame(width: max(4, pGeo.size.width * progress), height: 10)
+                HStack(spacing: 0) {
+                    ForEach(0..<4, id: \.self) { idx in
+                        Rectangle()
+                            .fill(Color.black.opacity(idx == 0 ? 0 : 0.45))
+                            .frame(width: 1, height: 10)
+                        Spacer()
+                    }
+                }
+            }
+        }
+        .frame(height: 10)
+    }
+
+    private var dawLoopGroupCard: some View {
+        let dotColor: Color = audioEngine.looperModeText == "Rec" ? Color.red : (audioEngine.looperModeText == "Loop" ? Color.cyan : goldBright)
+        return VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Circle()
+                    .fill(dotColor)
+                    .frame(width: 8, height: 8)
+                Text("LOOP GROUP · \(audioEngine.bpm) BPM · \(audioEngine.looperBars)B · \(audioEngine.looperModeText.uppercased())")
+                    .font(.system(size: 10.5, weight: .bold, design: .monospaced))
+                    .foregroundColor(goldBright)
+                Spacer()
+                Text("\(Int(round(audioEngine.loopCycleProgress * 100)))% · \(audioEngine.looperEventCount) ev")
+                    .font(.system(size: 9.5, design: .monospaced))
+                    .foregroundColor(stoneText)
+            }
+
+            dawLoopPeakMeter
+            dawLoopProgressBar
+
+            HStack(spacing: 6) {
+                ForEach([1, 2, 4, 8], id: \.self) { b in
+                    Button("\(b)B") { audioEngine.setLooperBarsCount(b) }
+                        .font(.system(size: 10, weight: .bold, design: .monospaced))
+                        .padding(.horizontal, 8).padding(.vertical, 5)
+                        .background(audioEngine.looperBars == b ? goldBright : bgObsidian.opacity(0.85))
+                        .foregroundColor(audioEngine.looperBars == b ? bgObsidian : stoneText)
+                        .cornerRadius(7)
+                }
+                Button(audioEngine.looperOverdub ? "OVD ON" : "OVD OFF") {
+                    audioEngine.toggleLooperOverdub()
+                }
+                .font(.system(size: 9.5, weight: .bold, design: .monospaced))
+                .padding(.horizontal, 7).padding(.vertical, 5)
+                .background(audioEngine.looperOverdub ? Color.cyan.opacity(0.22) : bgObsidian.opacity(0.85))
+                .foregroundColor(audioEngine.looperOverdub ? .cyan : stoneText)
+                .cornerRadius(7)
+                Spacer()
+                Button("Clear") { audioEngine.clearLooperSequence() }
+                    .font(.system(size: 10, weight: .bold)).foregroundColor(.red)
+            }
+
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 5) {
+                    if audioEngine.loopTimelineSummary.isEmpty {
+                        Text("Tap LOOP below and play keys or drums to build a DAW loop clip...")
+                            .font(.system(size: 10.5)).foregroundColor(stoneText)
+                    } else {
+                        ForEach(Array(audioEngine.loopTimelineSummary.enumerated()), id: \.offset) { _, tok in
+                            Text(tok)
+                                .font(.system(size: 10, weight: .bold, design: .monospaced))
+                                .foregroundColor(.cyan)
+                                .padding(.horizontal, 7).padding(.vertical, 3.5)
+                                .background(Color.cyan.opacity(0.14))
+                                .overlay(RoundedRectangle(cornerRadius: 6).stroke(Color.cyan.opacity(0.32), lineWidth: 1))
+                        }
+                    }
+                }
+            }
+
+            compactMixerBar
+        }
+        .padding(11)
+        .background(bgPanel.opacity(0.94))
+        .overlay(RoundedRectangle(cornerRadius: 12).stroke(goldPrimary.opacity(0.24), lineWidth: 1))
+        .cornerRadius(12)
     }
 
     private var synthesiaPracticeStudioPanel: some View {

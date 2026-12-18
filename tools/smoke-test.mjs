@@ -369,19 +369,22 @@ try {
   const sweepExc = runtimeExceptions.length - excBeforeSweep;
   record('7.click_sweep', sweepExc === 0 && sweepRes.clicked > 10, `clicked=${sweepRes.clicked} exceptions=${sweepExc}`);
 
-  // 8. Mobile viewport check & screenshot
+  // 8. Mobile viewport check & screenshots (fresh default mobile layout = full-view tabs on Keys)
+  await evalJs(`try { localStorage.removeItem('sanctuary88_view_layout_v2'); } catch (_) {}`);
   await send('Emulation.setDeviceMetricsOverride', {
     width: 390,
     height: 844,
     deviceScaleFactor: 1,
     mobile: true,
   });
-  await send('Page.navigate', { url: fileUrl });
+  await send('Page.reload', { ignoreCache: true });
   await sleep(3000);
   const mobMetrics = await evalJs(`({
     pianoTop: Math.round(document.getElementById('piano-scroll')?.getBoundingClientRect().top ?? 9999),
     scrollWidth: document.documentElement.scrollWidth,
-    bodyHeight: Math.min(4000, Math.max(844, document.documentElement.scrollHeight))
+    bodyHeight: Math.min(4000, Math.max(844, document.documentElement.scrollHeight)),
+    viewMode: document.body.dataset.viewMode,
+    activeTab: document.body.dataset.activeTab
   })`);
   record('3b.mobile_keyboard_visible', mobMetrics.pianoTop < 844 * 1.6, `pianoTop=${mobMetrics.pianoTop}px (< ${Math.round(844 * 1.6)})`);
   record('8.mobile_no_overflow', mobMetrics.scrollWidth <= 391, `scrollWidth=${mobMetrics.scrollWidth}`);
@@ -393,35 +396,93 @@ try {
   });
   fs.writeFileSync(path.join(outDir, 'mobile.png'), Buffer.from(mobShot.data, 'base64'));
 
-  // 9. Small phone (375px) overflow check
+  // 12a. Mobile full-view tab switching + All in 1 toggle
+  const mobTabsRes = await evalJs(`(async () => {
+    const isShown = (sel) => {
+      const el = document.querySelector(sel);
+      return Boolean(el && getComputedStyle(el).display !== 'none');
+    };
+    const defaultKeysOk = document.body.dataset.viewMode === 'tabs'
+      && document.body.dataset.activeTab === 'keys'
+      && isShown('.piano-centerpiece')
+      && !isShown('.pad-card')
+      && !isShown('#studio-mixer-strip');
+
+    document.querySelector('.mobile-tab-btn[data-target="pads"]')?.click();
+    await new Promise(r => setTimeout(r, 120));
+    const padTop = Math.round(document.querySelector('.pad-card')?.getBoundingClientRect().top ?? 9999);
+    const padsFullViewOk = !isShown('.piano-centerpiece') && isShown('.pad-card') && !isShown('.voice-card') && padTop < 480;
+
+    return { defaultKeysOk, padsFullViewOk, padTop };
+  })()`);
+  const mobPadsHeight = await evalJs(`Math.min(4000, Math.max(844, document.documentElement.scrollHeight))`);
+  const mobPadsShot = await send('Page.captureScreenshot', {
+    format: 'png',
+    captureBeyondViewport: true,
+    clip: { x: 0, y: 0, width: 390, height: mobPadsHeight, scale: 1 },
+  });
+  fs.writeFileSync(path.join(outDir, 'mobile-pads.png'), Buffer.from(mobPadsShot.data, 'base64'));
+
+  const mobAllRes = await evalJs(`(async () => {
+    const isShown = (sel) => {
+      const el = document.querySelector(sel);
+      return Boolean(el && getComputedStyle(el).display !== 'none');
+    };
+    document.querySelector('.mobile-tab-btn[data-target="fx"]')?.click();
+    await new Promise(r => setTimeout(r, 80));
+    const fxViewOk = isShown('#studio-mixer-strip') && isShown('.fx-card') && !isShown('.pad-card') && !isShown('.piano-centerpiece');
+
+    document.querySelector('.mobile-tab-btn[data-target="studio"]')?.click();
+    await new Promise(r => setTimeout(r, 80));
+    const studioViewOk = isShown('#v71-synthesia-studio') && isShown('#v73-loop-group') && !isShown('.workspace') && !isShown('.piano-centerpiece');
+
+    document.getElementById('view-all-btn')?.click();
+    await new Promise(r => setTimeout(r, 120));
+    const allInOneOk = document.body.dataset.viewMode === 'all'
+      && isShown('.piano-centerpiece')
+      && isShown('.pad-card')
+      && isShown('.voice-card')
+      && isShown('.beats-card')
+      && isShown('.fx-card')
+      && isShown('#studio-mixer-strip')
+      && document.documentElement.scrollWidth <= 391;
+
+    return { fxViewOk, studioViewOk, allInOneOk, allScrollWidth: document.documentElement.scrollWidth };
+  })()`);
+
+  // 9. Small phone (375px) overflow check (in both All-in-1 and Tab view)
   await send('Emulation.setDeviceMetricsOverride', {
     width: 375,
     height: 812,
     deviceScaleFactor: 1,
     mobile: true,
   });
-  await sleep(300);
+  await sleep(250);
   const smallMobMetrics = await evalJs(`({
     scrollWidth: document.documentElement.scrollWidth,
-    svgIcons: document.querySelectorAll('.primary-actions svg.btn-ico').length
+    svgIcons: document.querySelectorAll('.primary-actions svg.btn-ico').length,
+    mobileTabs: document.querySelectorAll('.mobile-tab-btn').length
   })`);
-  record('9.small_phone_375_no_overflow', smallMobMetrics.scrollWidth <= 376 && smallMobMetrics.svgIcons >= 5, JSON.stringify(smallMobMetrics));
+  record('9.small_phone_375_no_overflow', smallMobMetrics.scrollWidth <= 376 && smallMobMetrics.svgIcons >= 5 && smallMobMetrics.mobileTabs === 5, JSON.stringify(smallMobMetrics));
 
-  // 10. Tablet (768px) 2-column workspace check & screenshot
+  // 10. Tablet / iPad (768px) All-in-1 2-column workspace + focused single-tab toggle
+  await evalJs(`try { localStorage.removeItem('sanctuary88_view_layout_v2'); } catch (_) {}`);
   await send('Emulation.setDeviceMetricsOverride', {
     width: 768,
     height: 1024,
     deviceScaleFactor: 1,
     mobile: false,
   });
-  await send('Page.navigate', { url: fileUrl });
+  await send('Page.reload', { ignoreCache: true });
   await sleep(2500);
   const tabMetrics = await evalJs(`({
     scrollWidth: document.documentElement.scrollWidth,
     cols: getComputedStyle(document.querySelector('main.workspace')).gridTemplateColumns.split(' ').length,
-    bodyHeight: Math.min(4000, Math.max(1024, document.documentElement.scrollHeight))
+    bodyHeight: Math.min(4000, Math.max(1024, document.documentElement.scrollHeight)),
+    viewMode: document.body.dataset.viewMode,
+    activeSegs: Array.from(document.querySelectorAll('.view-seg-btn.active')).map(b => b.textContent.trim())
   })`);
-  record('10.tablet_768_layout', tabMetrics.scrollWidth <= 769 && tabMetrics.cols === 2, JSON.stringify(tabMetrics));
+  record('10.tablet_768_layout', tabMetrics.scrollWidth <= 769 && tabMetrics.cols === 2 && tabMetrics.viewMode === 'all' && tabMetrics.activeSegs.length === 1 && tabMetrics.activeSegs[0] === 'All in 1', JSON.stringify(tabMetrics));
 
   const tabShot = await send('Page.captureScreenshot', {
     format: 'png',
@@ -429,6 +490,253 @@ try {
     clip: { x: 0, y: 0, width: 768, height: tabMetrics.bodyHeight, scale: 1 },
   });
   fs.writeFileSync(path.join(outDir, 'tablet.png'), Buffer.from(tabShot.data, 'base64'));
+
+  // 12b. Tablet focused tab toggle + return to All in 1
+  const tabFocusRes = await evalJs(`(async () => {
+    const isShown = (sel) => {
+      const el = document.querySelector(sel);
+      return Boolean(el && getComputedStyle(el).display !== 'none');
+    };
+    document.querySelector('.view-seg-btn[data-view-tab="pads"]')?.click();
+    await new Promise(r => setTimeout(r, 120));
+    const focusedPadsOk = document.body.dataset.viewMode === 'tabs'
+      && isShown('.pad-card')
+      && !isShown('.piano-centerpiece')
+      && !isShown('.voice-card');
+    return { focusedPadsOk, focusedHeight: Math.min(4000, Math.max(1024, document.documentElement.scrollHeight)) };
+  })()`);
+  const tabFocusShot = await send('Page.captureScreenshot', {
+    format: 'png',
+    captureBeyondViewport: true,
+    clip: { x: 0, y: 0, width: 768, height: tabFocusRes.focusedHeight, scale: 1 },
+  });
+  fs.writeFileSync(path.join(outDir, 'tablet-focused.png'), Buffer.from(tabFocusShot.data, 'base64'));
+
+  const tabRestoreAllOk = await evalJs(`(async () => {
+    document.getElementById('view-all-btn')?.click();
+    await new Promise(r => setTimeout(r, 100));
+    return document.body.dataset.viewMode === 'all'
+      && getComputedStyle(document.querySelector('main.workspace')).gridTemplateColumns.split(' ').length === 2;
+  })()`);
+
+  const respOk = Boolean(
+    mobTabsRes.defaultKeysOk && mobTabsRes.padsFullViewOk &&
+    mobAllRes.fxViewOk && mobAllRes.studioViewOk && mobAllRes.allInOneOk &&
+    tabFocusRes.focusedPadsOk && tabRestoreAllOk
+  );
+  record('12.responsive_view_tabs_and_all_toggle', respOk, JSON.stringify({ ...mobTabsRes, ...mobAllRes, focusedPadsOk: tabFocusRes.focusedPadsOk, tabRestoreAllOk }));
+
+  // 13. Deduplication, Synthesia Key Changer, Interactive Loop Studio & Anti-Pop Audio Engine
+  await send('Emulation.setDeviceMetricsOverride', {
+    width: 1440,
+    height: 900,
+    deviceScaleFactor: 1,
+    mobile: false,
+  });
+  await sleep(250);
+  const excBeforeStudio = runtimeExceptions.length;
+  const studioTest = await evalJs(`(async () => {
+    document.querySelector('.view-seg-btn[data-view-tab="studio"]')?.click();
+    await new Promise(r => setTimeout(r, 150));
+
+    const noLegacyWorkbench = !document.getElementById('v76-daw-workbench') && !document.getElementById('v72-daw-rack');
+    const noDupMixerRec = !document.querySelector('.mixer-rec-group');
+    const singleSynthesia = document.querySelectorAll('#v71-synthesia-studio').length === 1;
+    const singleLoopStudio = document.querySelectorAll('#v73-loop-group').length === 1;
+
+    // Synthesia key changer test
+    const labelBefore = document.getElementById('v7-synth-guide-label')?.textContent || '';
+    const badgeBefore = document.getElementById('v71-prac-key-badge')?.textContent || '';
+    document.getElementById('v71-prac-key-up')?.click();
+    await new Promise(r => setTimeout(r, 60));
+    const labelAfterUp = document.getElementById('v7-synth-guide-label')?.textContent || '';
+    const badgeAfterUp = document.getElementById('v71-prac-key-badge')?.textContent || '';
+
+    const keySel = document.getElementById('v71-prac-key-select');
+    if (keySel) {
+      keySel.value = 'D';
+      keySel.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    await new Promise(r => setTimeout(r, 60));
+    const badgeKeyD = document.getElementById('v71-prac-key-badge')?.textContent || '';
+    const keyChangedOk = (labelBefore !== labelAfterUp || badgeBefore !== badgeAfterUp) && badgeKeyD.includes('Key: D');
+
+    // Interactive Loop Studio test (bar pill -> rec -> play notes -> stop -> overdub -> undo -> clear)
+    document.querySelector('.loop-bar-pill[data-bars="2"]')?.click();
+    await new Promise(r => setTimeout(r, 40));
+    document.getElementById('v73-loop-rec-toggle')?.click();
+    await new Promise(r => setTimeout(r, 40));
+    const recStatus = document.getElementById('v73-loop-status-badge')?.textContent || '';
+
+    // Trigger notes & drum hit to verify anti-pop paths and loop capture
+    if (typeof triggerNoteOn === 'function') {
+      triggerNoteOn(60, 100);
+      await new Promise(r => setTimeout(r, 50));
+      triggerNoteOff(60);
+      triggerNoteOn(64, 96);
+      await new Promise(r => setTimeout(r, 50));
+      triggerNoteOff(64);
+    }
+    if (typeof triggerDrumHit === 'function') {
+      triggerDrumHit('kick');
+      triggerDrumHit('snare');
+      triggerDrumHit('hat');
+    }
+
+    document.getElementById('v73-loop-rec-toggle')?.click(); // stops rec -> auto plays
+    await new Promise(r => setTimeout(r, 60));
+    const playStatus = document.getElementById('v73-loop-status-badge')?.textContent || '';
+
+    document.getElementById('v73-loop-overdub-btn')?.click();
+    await new Promise(r => setTimeout(r, 40));
+    const overdubStatus = document.getElementById('v73-loop-status-badge')?.textContent || '';
+    if (typeof triggerNoteOn === 'function') {
+      triggerNoteOn(67, 92);
+      await new Promise(r => setTimeout(r, 40));
+      triggerNoteOff(67);
+    }
+    document.getElementById('v73-loop-overdub-btn')?.click();
+    await new Promise(r => setTimeout(r, 50));
+    const afterOverdubMeta = document.getElementById('v73-loop-meta')?.textContent || '';
+
+    document.getElementById('v73-loop-undo-btn')?.click();
+    await new Promise(r => setTimeout(r, 40));
+    const afterUndoMeta = document.getElementById('v73-loop-meta')?.textContent || '';
+
+    document.getElementById('v73-loop-clear-btn')?.click();
+    await new Promise(r => setTimeout(r, 40));
+    const afterClearStatus = document.getElementById('v73-loop-status-badge')?.textContent || '';
+
+    const hasAnalyser = Boolean(window.__skMasterAnalyser && typeof window.__skMasterAnalyser.getByteTimeDomainData === 'function');
+    const studioHeight = Math.min(2400, Math.max(900, document.documentElement.scrollHeight));
+
+    return {
+      noLegacyWorkbench, noDupMixerRec, singleSynthesia, singleLoopStudio,
+      keyChangedOk, badgeBefore, badgeAfterUp, badgeKeyD,
+      recOk: recStatus.includes('Recording') && recStatus.includes('2 bars'),
+      playOk: playStatus.includes('Playing'),
+      overdubOk: overdubStatus.includes('Overdubbing') && afterOverdubMeta.includes('2 layers'),
+      undoOk: afterUndoMeta.includes('1 layer'),
+      clearOk: afterClearStatus.includes('Ready'),
+      hasAnalyser,
+      studioHeight
+    };
+  })()`);
+  const studioExc = runtimeExceptions.length - excBeforeStudio;
+  const studioShot = await send('Page.captureScreenshot', {
+    format: 'png',
+    captureBeyondViewport: true,
+    clip: { x: 0, y: 0, width: 1440, height: studioTest.studioHeight, scale: 1 },
+  });
+  fs.writeFileSync(path.join(outDir, 'desktop-studio.png'), Buffer.from(studioShot.data, 'base64'));
+  const studioPass = Boolean(
+    studioExc === 0 &&
+    studioTest.noLegacyWorkbench &&
+    studioTest.noDupMixerRec &&
+    studioTest.singleSynthesia &&
+    studioTest.singleLoopStudio &&
+    studioTest.keyChangedOk &&
+    studioTest.recOk &&
+    studioTest.playOk &&
+    studioTest.overdubOk &&
+    studioTest.undoOk &&
+    studioTest.clearOk &&
+    studioTest.hasAnalyser
+  );
+  record('13.dedup_synthesia_key_and_loop_studio', studioPass, JSON.stringify({ ...studioTest, exc: studioExc }));
+
+  // 14. Compact Piano + Essentials mode vs Detailed mode switch (Desktop + Mobile)
+  const excBeforeCompact = runtimeExceptions.length;
+  const compactDesk = await evalJs(`(async () => {
+    const isShown = (sel) => {
+      const el = document.querySelector(sel);
+      return Boolean(el && getComputedStyle(el).display !== 'none');
+    };
+    document.getElementById('view-compact-btn')?.click();
+    await new Promise(r => setTimeout(r, 140));
+    const compactOnOk = document.body.dataset.viewMode === 'compact'
+      && isShown('.piano-centerpiece')
+      && isShown('#song-ribbon')
+      && isShown('#compact-essentials-bar')
+      && !isShown('.workspace')
+      && !isShown('#studio-mixer-strip')
+      && !isShown('#studio-tools');
+
+    // Sync test: change quick voice & pad & sustain inside Compact bar
+    const cv = document.getElementById('compact-voice-select');
+    const va = document.getElementById('voice-a-select');
+    let voiceSyncOk = false;
+    if (cv && va && cv.options.length > 1) {
+      cv.selectedIndex = 1;
+      cv.dispatchEvent(new Event('change', { bubbles: true }));
+      voiceSyncOk = va.value === cv.value;
+    }
+    const cSus = document.getElementById('compact-sustain-btn');
+    cSus?.click();
+    await new Promise(r => setTimeout(r, 40));
+    const susSyncOk = Boolean(document.getElementById('sustain-hold-btn')?.classList.contains('active'));
+    cSus?.click();
+    await new Promise(r => setTimeout(r, 40));
+
+    const compactHeight = Math.min(1200, Math.max(600, document.documentElement.scrollHeight));
+    return { compactOnOk, voiceSyncOk, susSyncOk, compactHeight, scrollWidth: document.documentElement.scrollWidth };
+  })()`);
+  const compactDeskShot = await send('Page.captureScreenshot', {
+    format: 'png',
+    captureBeyondViewport: true,
+    clip: { x: 0, y: 0, width: 1440, height: compactDesk.compactHeight, scale: 1 },
+  });
+  fs.writeFileSync(path.join(outDir, 'desktop-compact.png'), Buffer.from(compactDeskShot.data, 'base64'));
+
+  // Switch back to Detailed view via compact-expand-btn
+  const backDetailedOk = await evalJs(`(async () => {
+    document.getElementById('compact-expand-btn')?.click();
+    await new Promise(r => setTimeout(r, 120));
+    return document.body.dataset.viewMode !== 'compact' && getComputedStyle(document.querySelector('.workspace')).display !== 'none';
+  })()`);
+
+  // Mobile 390px Compact mode check & screenshot
+  await send('Emulation.setDeviceMetricsOverride', {
+    width: 390,
+    height: 844,
+    deviceScaleFactor: 1,
+    mobile: true,
+  });
+  await sleep(160);
+  const compactMob = await evalJs(`(async () => {
+    const isShown = (sel) => {
+      const el = document.querySelector(sel);
+      return Boolean(el && getComputedStyle(el).display !== 'none');
+    };
+    document.getElementById('view-compact-btn')?.click();
+    await new Promise(r => setTimeout(r, 140));
+    const ok = document.body.dataset.viewMode === 'compact'
+      && isShown('.piano-centerpiece')
+      && isShown('#compact-essentials-bar')
+      && !isShown('.mobile-tabs')
+      && !isShown('.workspace')
+      && document.documentElement.scrollWidth <= 391;
+    const h = Math.min(1400, Math.max(844, document.documentElement.scrollHeight));
+    return { ok, h, scrollWidth: document.documentElement.scrollWidth };
+  })()`);
+  const compactMobShot = await send('Page.captureScreenshot', {
+    format: 'png',
+    captureBeyondViewport: true,
+    clip: { x: 0, y: 0, width: 390, height: compactMob.h, scale: 1 },
+  });
+  fs.writeFileSync(path.join(outDir, 'mobile-compact.png'), Buffer.from(compactMobShot.data, 'base64'));
+
+  const compactExc = runtimeExceptions.length - excBeforeCompact;
+  const compactPass = Boolean(
+    compactExc === 0 &&
+    compactDesk.compactOnOk &&
+    compactDesk.voiceSyncOk &&
+    compactDesk.susSyncOk &&
+    compactDesk.scrollWidth <= 1441 &&
+    backDetailedOk &&
+    compactMob.ok
+  );
+  record('14.compact_piano_and_detailed_switch', compactPass, JSON.stringify({ ...compactDesk, backDetailedOk, mobOk: compactMob.ok, mobSw: compactMob.scrollWidth, exc: compactExc }));
 } finally {
   if (ws) try { ws.close(); } catch (_) {}
   try { proc.kill(); } catch (_) {}

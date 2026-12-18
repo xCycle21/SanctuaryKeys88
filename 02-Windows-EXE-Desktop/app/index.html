@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-title" content="Sanctuary 88" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
-  <title>Sanctuary Keys 88 v7.8.3 — Worship Keys Workstation</title>
+  <title>Sanctuary Keys 88 v7.8.4 — Worship Keys Workstation</title>
   <style>
     :root {
       --bg-obsidian: #06070a;
@@ -2597,18 +2597,15 @@
        v7.7.1 CLEAN DAW STUDIO REDESIGN, SYNTHESIA CANVAS & ONLINE SEARCH HUB
        ======================================================================== */
     .v71-synthesia-studio {
-      display: none;
+      display: flex;
       flex-direction: column;
-      gap: 8px;
-      padding: 10px 12px;
-      margin-bottom: 8px;
+      gap: 10px;
+      padding: 12px 14px;
+      margin-bottom: 0;
       border-radius: 14px;
       background: linear-gradient(180deg, rgba(11, 16, 26, 0.96), rgba(15, 19, 28, 0.98));
       border: 1px solid rgba(56, 189, 248, 0.35);
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
-    }
-    body.v7-practice-active .v71-synthesia-studio {
-      display: flex;
     }
     .v71-synth-header {
       display: flex;
@@ -3872,9 +3869,278 @@
       }
     }
     @media (min-width: 768px) {
-      html[data-ui="studio"] .workspace .card {
+      html[data-ui="studio"] body[data-view-mode="all"] .workspace .card,
+      html[data-ui="studio"] body:not([data-view-mode]) .workspace .card {
         display: flex !important;
       }
+    }
+    html[data-ui="studio"] body[data-view-mode="all"] .workspace .card {
+      display: flex !important;
+    }
+
+    /* Unified responsive view-mode switcher bar (Phone, iPad/Tablet & Desktop) */
+    html[data-ui="studio"] .view-mode-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 6px 12px;
+      background: var(--surface) !important;
+      border: 1px solid var(--border) !important;
+      border-radius: var(--radius-lg) !important;
+      box-shadow: var(--shadow) !important;
+    }
+    html[data-ui="studio"] .view-mode-heading {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+    }
+    html[data-ui="studio"] .view-mode-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--accent-bright);
+      flex-shrink: 0;
+    }
+    html[data-ui="studio"] .view-seg-group {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+      padding: 3px;
+      border-radius: var(--radius);
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+    html[data-ui="studio"] .view-seg-btn {
+      height: 28px;
+      padding: 0 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      white-space: nowrap;
+      transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+    }
+    html[data-ui="studio"] .view-seg-btn:hover {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+    html[data-ui="studio"] .view-seg-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-bright);
+    }
+    html[data-ui="studio"] .view-seg-divider {
+      width: 1px;
+      height: 16px;
+      background: var(--border-strong);
+      margin: 0 2px;
+    }
+    @media (min-width: 768px) {
+      html[data-ui="studio"] #mobile-mode-tabs-btn {
+        display: none !important;
+      }
+    }
+
+    /* Full-view focused tab switching (Phone, iPad, and Desktop when a specific tab is selected) */
+    html[data-ui="studio"] body[data-view-mode="tabs"] .workspace,
+    html[data-ui="studio"] body[data-view-mode="tabs"].compact-4col .workspace {
+      grid-template-columns: 1fr !important;
+    }
+    html[data-ui="studio"] body[data-view-mode="tabs"] .workspace .card {
+      display: none !important;
+    }
+
+    /* Compact Piano + Essentials mode (distraction-free live playing on Desktop, iPad & Mobile) */
+    html[data-ui="studio"] .compact-essentials-bar {
+      display: none;
+    }
+    html[data-ui="studio"] body[data-view-mode="compact"] .compact-essentials-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 14px;
+      padding: 12px 14px;
+      background: var(--surface) !important;
+      border: 1px solid var(--border) !important;
+      border-radius: var(--radius-lg) !important;
+      box-shadow: var(--shadow) !important;
+    }
+    html[data-ui="studio"] body[data-view-mode="compact"] #studio-mixer-strip,
+    html[data-ui="studio"] body[data-view-mode="compact"] .workspace,
+    html[data-ui="studio"] body[data-view-mode="compact"] #studio-tools,
+    html[data-ui="studio"] body[data-view-mode="compact"] .scripture-banner,
+    html[data-ui="studio"] body[data-view-mode="compact"] .mobile-tabs {
+      display: none !important;
+    }
+    html[data-ui="studio"] body[data-view-mode="compact"] .stage-shell {
+      padding-bottom: 18px !important;
+    }
+    html[data-ui="studio"] body[data-view-mode="compact"] .piano-centerpiece {
+      border-color: var(--border-strong) !important;
+    }
+    html[data-ui="studio"] .compact-ess-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+    html[data-ui="studio"] .compact-ess-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      white-space: nowrap;
+      letter-spacing: 0.01em;
+    }
+    html[data-ui="studio"] .compact-ess-select {
+      flex: 1 1 154px;
+      min-width: 146px;
+      max-width: 210px;
+      height: 32px;
+      padding: 0 26px 0 10px;
+      font-size: 12px;
+      border-radius: var(--radius-sm);
+      text-overflow: ellipsis;
+    }
+    html[data-ui="studio"] #compact-pad-select {
+      flex: 0 0 auto;
+      min-width: 102px;
+      max-width: 120px;
+    }
+    html[data-ui="studio"] .compact-vol-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1 1 170px;
+      max-width: 240px;
+      min-width: 160px;
+    }
+    html[data-ui="studio"] .compact-vol-group input[type="range"] {
+      flex: 1 1 82px;
+      min-width: 64px;
+    }
+    html[data-ui="studio"] .compact-vol-val {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+      min-width: 34px;
+      text-align: right;
+    }
+    html[data-ui="studio"] .compact-ess-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+      flex-wrap: nowrap;
+      margin-left: auto;
+    }
+    /* Impeccable polish: consistent focus rings & optical alignment across controls */
+    html[data-ui="studio"] button:focus-visible,
+    html[data-ui="studio"] select:focus-visible,
+    html[data-ui="studio"] input:focus-visible {
+      outline: 2px solid var(--accent-bright);
+      outline-offset: 2px;
+    }
+    @media (max-width: 767px) {
+      html[data-ui="studio"] .view-mode-bar {
+        padding: 6px 10px;
+        gap: 6px;
+      }
+      html[data-ui="studio"] .view-seg-btn {
+        padding: 0 8px;
+        font-size: 11.5px;
+      }
+      html[data-ui="studio"] body[data-view-mode="compact"] .compact-essentials-bar {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 10px 12px;
+      }
+      html[data-ui="studio"] .compact-ess-select {
+        min-width: 0;
+        max-width: none;
+        flex: 1 1 130px;
+      }
+      html[data-ui="studio"] .compact-vol-group {
+        flex: 0 0 auto;
+        max-width: none;
+        width: 100%;
+      }
+      html[data-ui="studio"] .compact-ess-actions {
+        justify-content: flex-start;
+        flex-wrap: wrap;
+        margin-left: 0;
+      }
+    }
+
+    /* Tab 1: Keys & Synth */
+    html[data-ui="studio"] body[data-view-mode="tabs"][data-active-tab="keys"] #studio-mixer-strip,
+    html[data-ui="studio"] body[data-view-mode="tabs"][data-active-tab="keys"] #studio-tools,
+    html[data-ui="studio"] body[data-view-mode="tabs"][data-active-tab="keys"] .scripture-banner {
+      display: none !important;
+    }
+    html[data-ui="studio"] body[data-view-mode="tabs"][data-active-tab="keys"] .workspace .voice-card {
+      display: flex !important;
+    }
+
+    /* Tab 2: Pads & Chords */
+    html[data-ui="studio"] body[data-view-mode="tabs"][data-active-tab="pads"] .piano-centerpiece,
+    html[data-ui="studio"] body[data-view-mode="tabs"][data-active-tab="pads"] #studio-mixer-strip,
+    html[data-ui="studio"] body[data-view-mode="tabs"][data-active-tab="pads"] #studio-tools {
+      display: none !important;
+    }
+    html[data-ui="studio"] body[data-view-mode="tabs"][data-active-tab="pads"] .workspace .pad-card {
+      display: flex !important;
+    }
+
+    /* Tab 3: Beats & Groove */
+    html[data-ui="studio"] body[data-view-mode="tabs"][data-active-tab="beats"] #song-ribbon,
+    html[data-ui="studio"] body[data-view-mode="tabs"][data-active-tab="beats"] #setlist-ribbon,
+    html[data-ui="studio"] body[data-view-mode="tabs"][data-active-tab="beats"] .piano-centerpiece,
+    html[data-ui="studio"] body[data-view-mode="tabs"][data-active-tab="beats"] #studio-mixer-strip,
+    html[data-ui="studio"] body[data-view-mode="tabs"][data-active-tab="beats"] #v71-synthesia-studio,
+    html[data-ui="studio"] body[data-view-mode="tabs"][data-active-tab="beats"] #v73-loop-group,
+    html[data-ui="studio"] body[data-view-mode="tabs"][data-active-tab="beats"] .scripture-banner {
+      display: none !important;
+    }
+    html[data-ui="studio"] body[data-view-mode="tabs"][data-active-tab="beats"] .workspace .beats-card {
+      display: flex !important;
+    }
+
+    /* Tab 4: Mixer & FX */
+    html[data-ui="studio"] body[data-view-mode="tabs"][data-active-tab="fx"] #song-ribbon,
+    html[data-ui="studio"] body[data-view-mode="tabs"][data-active-tab="fx"] #setlist-ribbon,
+    html[data-ui="studio"] body[data-view-mode="tabs"][data-active-tab="fx"] .piano-centerpiece,
+    html[data-ui="studio"] body[data-view-mode="tabs"][data-active-tab="fx"] #studio-tools,
+    html[data-ui="studio"] body[data-view-mode="tabs"][data-active-tab="fx"] .scripture-banner {
+      display: none !important;
+    }
+    html[data-ui="studio"] body[data-view-mode="tabs"][data-active-tab="fx"] .workspace .fx-card {
+      display: flex !important;
+    }
+
+    /* Tab 5: Studio, Practice & Loops */
+    html[data-ui="studio"] body[data-view-mode="tabs"][data-active-tab="studio"] #song-ribbon,
+    html[data-ui="studio"] body[data-view-mode="tabs"][data-active-tab="studio"] #setlist-ribbon,
+    html[data-ui="studio"] body[data-view-mode="tabs"][data-active-tab="studio"] .piano-centerpiece,
+    html[data-ui="studio"] body[data-view-mode="tabs"][data-active-tab="studio"] #studio-mixer-strip,
+    html[data-ui="studio"] body[data-view-mode="tabs"][data-active-tab="studio"] .workspace,
+    html[data-ui="studio"] body[data-view-mode="tabs"][data-active-tab="studio"] .scripture-banner {
+      display: none !important;
     }
     @media (max-width: 767px) {
       html[data-ui="studio"] .workspace,
@@ -4093,6 +4359,151 @@
     html[data-ui="studio"] #v73-bpm-display {
       color: var(--text);
       font-family: var(--font-mono);
+      min-width: 58px;
+      text-align: center;
+    }
+    /* Synthesia Key Changer & Unified Interactive Loop Studio */
+    html[data-ui="studio"] .synth-key-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 4px;
+      border-radius: 9px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+    html[data-ui="studio"] .synth-key-group .key-lbl {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding: 0 4px;
+    }
+    html[data-ui="studio"] .synth-key-group .mini-pill {
+      min-height: 26px;
+      padding: 2px 8px;
+    }
+    html[data-ui="studio"] #v71-prac-key-badge {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent-bright);
+      border: 1px solid var(--accent-border);
+      white-space: nowrap;
+    }
+    html[data-ui="studio"] .v73-loop-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    html[data-ui="studio"] .loop-bar-pills {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 3px;
+      border-radius: 9px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+    html[data-ui="studio"] .loop-bar-pill {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
+    }
+    html[data-ui="studio"] .loop-bar-pill:hover {
+      color: var(--text);
+      background: var(--surface-3);
+    }
+    html[data-ui="studio"] .loop-bar-pill.active {
+      background: var(--accent-soft);
+      color: var(--accent-bright);
+      border-color: var(--accent-border);
+    }
+    html[data-ui="studio"] .loop-beat-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+    html[data-ui="studio"] .loop-beat-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--border-strong);
+      transition: transform 110ms ease, background 110ms ease, box-shadow 110ms ease;
+    }
+    html[data-ui="studio"] .loop-beat-dot.active {
+      background: var(--accent);
+      transform: scale(1.25);
+      box-shadow: 0 0 8px var(--accent);
+    }
+    html[data-ui="studio"] .loop-beat-dot.accent-beat.active {
+      background: var(--signal);
+      box-shadow: 0 0 8px var(--signal);
+    }
+    html[data-ui="studio"] .v73-wave-wrap {
+      position: relative;
+      height: 86px;
+      cursor: pointer;
+      overflow: hidden;
+    }
+    html[data-ui="studio"] #v73-loop-waveform-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    html[data-ui="studio"] .v73-loop-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    html[data-ui="studio"] .loop-meta-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    html[data-ui="studio"] #v73-loop-rec-toggle.rec-btn-active,
+    html[data-ui="studio"] #v73-audio-rec-btn.rec-btn-active {
+      background: rgba(239, 68, 68, 0.2) !important;
+      border-color: #ef4444 !important;
+      color: #fca5a5 !important;
+    }
+    html[data-ui="studio"] body[data-theme="ivory"] #v73-loop-rec-toggle.rec-btn-active,
+    html[data-ui="studio"] body[data-theme="ivory"] #v73-audio-rec-btn.rec-btn-active {
+      background: rgba(220, 38, 38, 0.14) !important;
+      border-color: #dc2626 !important;
+      color: #b91c1c !important;
+    }
+    html[data-ui="studio"] #v73-loop-overdub-btn.active {
+      background: rgba(245, 158, 11, 0.2) !important;
+      border-color: #f59e0b !important;
+      color: #fcd34d !important;
+    }
+    html[data-ui="studio"] body[data-theme="ivory"] #v73-loop-overdub-btn.active {
+      background: rgba(217, 119, 6, 0.15) !important;
+      border-color: #d97706 !important;
+      color: #92400e !important;
     }
 
     /* Scripture banner */
@@ -4332,18 +4743,18 @@
       }
       html[data-ui="studio"] .mobile-tabs {
         display: grid !important;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 8px;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 4px;
         position: fixed !important;
         left: 0;
         right: 0;
         bottom: 0;
         z-index: 50;
-        min-height: 58px;
+        min-height: 60px;
         background: var(--surface) !important;
         border-top: 1px solid var(--border-strong) !important;
         border-radius: 0 !important;
-        padding: 6px 10px calc(6px + env(safe-area-inset-bottom, 0px)) !important;
+        padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px)) !important;
         box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.32) !important;
       }
       html[data-ui="studio"] .mobile-tab-btn {
@@ -4352,14 +4763,72 @@
         color: var(--text-muted);
         border-radius: var(--radius-sm);
         min-height: 48px;
+        padding: 4px 2px;
         font-size: 11px;
         font-weight: 600;
         gap: 3px;
+        min-width: 0;
       }
       html[data-ui="studio"] .mobile-tab-btn.active {
         background: var(--accent-soft);
         border-color: var(--accent);
         color: var(--accent-bright);
+      }
+      html[data-ui="studio"] .view-mode-bar {
+        padding: 6px 10px;
+        gap: 6px 8px;
+        flex-wrap: wrap;
+      }
+      html[data-ui="studio"] .view-seg-btn[data-view-tab],
+      html[data-ui="studio"] .view-seg-divider {
+        display: none !important;
+      }
+      html[data-ui="studio"] .view-seg-btn {
+        min-height: 34px;
+        height: 34px;
+        padding: 0 9px;
+      }
+      @media (max-width: 420px) {
+        html[data-ui="studio"] .view-seg-btn .btn-ico-sm {
+          display: none;
+        }
+      }
+      html[data-ui="studio"] .brand-sub {
+        display: none;
+      }
+      html[data-ui="studio"] .topbar {
+        padding: calc(6px + env(safe-area-inset-top, 0px)) 10px 6px;
+        gap: 6px;
+      }
+      html[data-ui="studio"] .primary-actions > button,
+      html[data-ui="studio"] .primary-actions > .tools-menu-wrap,
+      html[data-ui="studio"] .primary-actions > .tools-menu-wrap > button {
+        min-height: 40px;
+        height: 40px;
+      }
+      html[data-ui="studio"] .song-ribbon {
+        padding: 8px 10px;
+        gap: 6px;
+      }
+      html[data-ui="studio"] body[data-view-mode="tabs"][data-active-tab="keys"] #song-ribbon .song-lyric-line {
+        display: none;
+      }
+      html[data-ui="studio"] .piano-title-group .muted-meta {
+        display: none;
+      }
+      html[data-ui="studio"] .piano-centerpiece {
+        gap: 8px;
+      }
+      html[data-ui="studio"] .key-size-ctrl {
+        height: auto;
+        min-height: 40px;
+        width: 100%;
+        padding: 4px 10px;
+        justify-content: space-between;
+      }
+      html[data-ui="studio"] .key-size-ctrl #view-only-keys-btn {
+        min-height: 30px;
+        height: 30px;
       }
       html[data-ui="studio"] .song-lyric-line {
         white-space: normal;
@@ -4463,7 +4932,7 @@
         </svg>
       </div>
       <div>
-        <div class="brand-title">Sanctuary Keys 88 <span class="v4-badge">v7.8.3</span></div>
+        <div class="brand-title">Sanctuary Keys 88 <span class="v4-badge">v7.8.4</span></div>
         <div class="brand-sub">Worship keys workstation</div>
       </div>
     </div>
@@ -4527,6 +4996,31 @@
   </header>
 
   <div class="stage-shell">
+
+    <!-- UNIFIED RESPONSIVE VIEW SWITCHER (COMPACT PIANO vs DETAILED ALL-IN-1 / FOCUSED TABS) -->
+    <section id="view-mode-bar" class="view-mode-bar" aria-label="Workspace view switcher">
+      <div class="view-mode-heading">
+        <span class="view-mode-dot" aria-hidden="true"></span>
+        <span id="view-mode-caption">All panels</span>
+      </div>
+      <div class="view-seg-group" role="group" aria-label="Switch between Compact piano, All in 1, or a specific studio view">
+        <button id="view-compact-btn" class="view-seg-btn" type="button" data-view-action="compact" aria-pressed="false" title="Show only the 88-key piano and essential live controls">
+          <svg class="btn-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M7 5v8M12 5v8M17 5v8"/></svg>
+          <span>Compact</span>
+        </button>
+        <button id="mobile-mode-tabs-btn" class="view-seg-btn" type="button" aria-pressed="false" title="Show one full-screen tab at a time">Tabs</button>
+        <button id="view-all-btn" class="view-seg-btn active" type="button" data-view-action="all" aria-pressed="true" title="Show all detailed studio panels on one page">
+          <svg class="btn-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          <span>All in 1</span>
+        </button>
+        <span class="view-seg-divider" aria-hidden="true"></span>
+        <button class="view-seg-btn" type="button" data-view-tab="keys" aria-pressed="false">Keys</button>
+        <button class="view-seg-btn" type="button" data-view-tab="pads" aria-pressed="false">Pads</button>
+        <button class="view-seg-btn" type="button" data-view-tab="beats" aria-pressed="false">Beats</button>
+        <button class="view-seg-btn" type="button" data-view-tab="fx" aria-pressed="false">Mix &amp; FX</button>
+        <button class="view-seg-btn" type="button" data-view-tab="studio" aria-pressed="false">Studio</button>
+      </div>
+    </section>
 
     <!-- LIVE SONG PRESET & CHORD CHART RIBBON -->
     <section id="song-ribbon" class="song-ribbon" aria-live="polite">
@@ -4624,6 +5118,52 @@
       </div>
     </section>
 
+    <!-- COMPACT MODE: ESSENTIAL LIVE CONTROLS BAR (SHOWN ONLY IN COMPACT VIEW) -->
+    <section id="compact-essentials-bar" class="compact-essentials-bar" aria-label="Essential live piano controls">
+      <div class="compact-ess-group">
+        <span class="compact-ess-label">Voice</span>
+        <select id="compact-voice-select" class="select-dark compact-ess-select" aria-label="Quick Primary Piano Voice"></select>
+        <select id="compact-layer-select" class="select-dark compact-ess-select" aria-label="Quick Secondary Layer Voice"></select>
+      </div>
+
+      <div class="compact-ess-group">
+        <span class="compact-ess-label">Pad</span>
+        <select id="compact-pad-select" class="select-dark compact-ess-select" aria-label="Quick Worship Pad Key">
+          <option value="">Pad: Off</option>
+          <option value="C">Pad: C</option>
+          <option value="C#">Pad: C#</option>
+          <option value="D">Pad: D</option>
+          <option value="Eb">Pad: Eb</option>
+          <option value="E">Pad: E</option>
+          <option value="F">Pad: F</option>
+          <option value="F#">Pad: F#</option>
+          <option value="G">Pad: G</option>
+          <option value="Ab">Pad: Ab</option>
+          <option value="A">Pad: A</option>
+          <option value="Bb">Pad: Bb</option>
+          <option value="B">Pad: B</option>
+        </select>
+        <button id="compact-pad-fade-btn" class="mini-pill" type="button" title="Fade out active worship pad">Fade</button>
+        <button id="compact-sustain-btn" class="mini-pill" type="button" aria-pressed="false" title="Toggle Sustain pedal (CC64)">CC64: Off</button>
+      </div>
+
+      <div class="compact-vol-group">
+        <button id="compact-mute-btn" class="mini-pill active" type="button" aria-pressed="true" title="Mute or unmute master audio">Audio on</button>
+        <input id="compact-master-vol" type="range" min="0" max="100" value="85" aria-label="Quick Master Volume" />
+        <strong id="compact-master-vol-val" class="compact-vol-val">85%</strong>
+      </div>
+
+      <div class="compact-ess-actions">
+        <button id="compact-monitor-btn" class="mini-pill" type="button" aria-pressed="false" title="Toggle 0-delay live monitoring">Live mon: Off</button>
+        <button id="compact-beat-btn" class="mini-pill" type="button" title="Start or stop beat groove">Beat</button>
+        <button id="compact-metro-btn" class="mini-pill" type="button" title="Toggle metronome click">Metro</button>
+        <button id="compact-expand-btn" class="btn-gold" type="button" title="Switch back to full Detailed workstation">
+          <svg class="btn-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          <span class="btn-label">Detailed view</span>
+        </button>
+      </div>
+    </section>
+
     <!-- STUDIO MASTER & CHANNEL VOLUME MIXER STRIP -->
     <section id="studio-mixer-strip" class="mixer-strip" aria-label="Master and channel volume mixer">
       <div class="mixer-master-actions row-tight">
@@ -4670,34 +5210,20 @@
           <button id="direct-dry-toggle" class="mini-pill" type="button" aria-pressed="false" title="Bypass FX bus for 0ms dry keys response">Direct dry: Off</button>
           <button id="daw-fx-quick-toggle" class="mini-pill" type="button" aria-pressed="false" title="Route external audio input live through Sanctuary FX or direct dry pass-through">Live in: Off</button>
         </div>
-
-        <div class="mixer-rec-group" role="group" aria-label="Loop and audio recording">
-          <select id="loop-bars-select" class="mini-pill" aria-label="Loop Bar Length" title="Select loop bar count (1, 2, 4, or 8 bars)">
-            <option value="1">1 bar</option>
-            <option value="2">2 bars</option>
-            <option value="4" selected>4 bars</option>
-            <option value="8">8 bars</option>
-          </select>
-          <button id="phrase-loop-btn" class="mini-pill" type="button" title="Record and loop played notes">Loop rec</button>
-          <button id="phrase-loop-play-btn" class="mini-pill" type="button" title="Play or stop recorded loop">Play loop</button>
-          <button id="audio-rec-btn" class="mini-pill" type="button" title="Record live studio audio">Rec audio</button>
-          <select id="v72-mp3-bitrate" class="mini-pill" aria-label="MP3 Bitrate (kbps)" title="Choose MP3 bitrate (kbps)">
-            <option value="128">128 kbps</option>
-            <option value="192" selected>192 kbps</option>
-            <option value="256">256 kbps</option>
-            <option value="320">320 kbps</option>
-          </select>
-          <button id="audio-save-btn" class="mini-pill" type="button" title="Save recorded audio as MP3">Save MP3</button>
-          <span id="loop-track-strip" class="mini-pill loop-track-strip" title="Loop track monitor">Track: Idle</span>
-          <span class="v71-daw-ticks" title="Loop cycle progress">
-            <span id="loop-cycle-progress-fill" class="loop-progress-fill" style="width:0%;"></span>
-          </span>
-        </div>
       </div>
     </section>
 
     <nav class="mobile-tabs" aria-label="Workstation Views">
-      <button class="mobile-tab-btn active" data-target="pads" type="button">
+      <button class="mobile-tab-btn active" data-target="keys" type="button" aria-pressed="true">
+        <span class="mt-ico" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="4" width="20" height="16" rx="2"/>
+            <path d="M7 4v9M12 4v9M17 4v9"/>
+          </svg>
+        </span>
+        <span>Keys</span>
+      </button>
+      <button class="mobile-tab-btn" data-target="pads" type="button" aria-pressed="false">
         <span class="mt-ico" aria-hidden="true">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
             <rect x="3" y="3" width="8" height="8" rx="1.5"/>
@@ -4708,16 +5234,7 @@
         </span>
         <span>Pads</span>
       </button>
-      <button class="mobile-tab-btn" data-target="keys" type="button">
-        <span class="mt-ico" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="2" y="4" width="20" height="16" rx="2"/>
-            <path d="M7 4v9M12 4v9M17 4v9"/>
-          </svg>
-        </span>
-        <span>Keys</span>
-      </button>
-      <button class="mobile-tab-btn" data-target="beats" type="button">
+      <button class="mobile-tab-btn" data-target="beats" type="button" aria-pressed="false">
         <span class="mt-ico" aria-hidden="true">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="14" r="6"/>
@@ -4726,7 +5243,7 @@
         </span>
         <span>Beats</span>
       </button>
-      <button class="mobile-tab-btn" data-target="fx" type="button">
+      <button class="mobile-tab-btn" data-target="fx" type="button" aria-pressed="false">
         <span class="mt-ico" aria-hidden="true">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
             <path d="M4 6h16M4 12h16M4 18h16"/>
@@ -4735,7 +5252,15 @@
             <circle cx="10" cy="18" r="2"/>
           </svg>
         </span>
-        <span>FX</span>
+        <span>Mix/FX</span>
+      </button>
+      <button class="mobile-tab-btn" data-target="studio" type="button" aria-pressed="false">
+        <span class="mt-ico" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 12h3l2-6 4 12 3-8 2 2h6"/>
+          </svg>
+        </span>
+        <span>Studio</span>
       </button>
     </nav>
 
@@ -5102,7 +5627,7 @@
           </select>
           <input id="v71-metro-vol" type="range" min="0" max="100" value="55" class="metro-vol-slider" title="Metronome Volume" aria-label="Metronome Volume" />
           <button id="v7-tap-btn" class="mini-pill" type="button" title="Tap tempo to set BPM">Tap BPM</button>
-          <button id="v7-practice-btn" class="mini-pill" type="button" title="Toggle Synthesia falling-notes practice studio">Synthesia practice</button>
+          <button id="v7-practice-btn" class="mini-pill" type="button" title="Highlight Synthesia target keys on the 88-key piano">Key guides</button>
           <button id="v71-open-midi-search-btn" class="mini-pill" type="button" title="Search open-source MIDI and worship songs online">Search MIDI online</button>
         </div>
         <div class="row">
@@ -5111,119 +5636,37 @@
         </div>
       </div>
 
-      <section id="v76-daw-workbench" class="v76-studio-grid" aria-label="Studio workbench">
-        <!-- TOP-LEFT: SYNTHESIA PRACTICE STUDIO -->
-        <div class="v76-panel">
-          <div class="v76-panel-hdr">
-            <div>
-              <div class="v76-panel-title">Synthesia practice</div>
-              <div id="v76-synth-subtitle" class="v76-panel-sub">Ready · Auto-advance &amp; wait mode</div>
-            </div>
-            <div class="row-tight">
-              <button id="v76-wait-toggle" class="mini-pill" type="button">Wait mode</button>
-              <button id="v76-auto-toggle" class="mini-pill active" type="button">Auto-advance</button>
-              <button id="v76-speed-cycle" class="mini-pill" type="button">Speed: 100%</button>
-              <button id="v76-songbook-open" class="mini-pill" type="button">Songbook select</button>
-            </div>
-          </div>
-          <div class="v76-synth-stage">
-            <canvas id="v76-preview-canvas" class="full-canvas"></canvas>
-          </div>
-        </div>
-
-        <!-- TOP-RIGHT: STUDIO CHANNEL RACK (4 TRACKS) -->
-        <div class="v76-panel">
-          <div class="v76-panel-hdr">
-            <div class="v76-panel-title">Studio channel rack</div>
-            <div class="v76-panel-sub">4-bus mixer · Mute &amp; level</div>
-          </div>
-          <div class="v76-tracks-4col">
-            <div class="v76-trk-card">
-              <div class="trk-name">Trk 1 · Keys</div>
-              <div class="v76-panel-sub">88-key synth / grand</div>
-              <input id="v76-trk-keys-vol" type="range" min="0" max="100" value="88" aria-label="Track 1 Keys Volume" class="full-range" />
-              <button id="v76-trk-keys-mute" class="mini-pill" type="button">Mute</button>
-            </div>
-            <div class="v76-trk-card trk-pad">
-              <div class="trk-name">Trk 2 · Pad</div>
-              <div class="v76-panel-sub">Ambient swell pad</div>
-              <input id="v76-trk-pad-vol" type="range" min="0" max="100" value="65" aria-label="Track 2 Pad Volume" class="full-range" />
-              <button id="v76-trk-pad-mute" class="mini-pill" type="button">Mute</button>
-            </div>
-            <div class="v76-trk-card trk-beat">
-              <div class="trk-name">Trk 3 · Beat</div>
-              <div class="v76-panel-sub">Groove &amp; metronome</div>
-              <input id="v76-trk-beat-vol" type="range" min="0" max="100" value="70" aria-label="Track 3 Beat Volume" class="full-range" />
-              <button id="v76-trk-beat-mute" class="mini-pill" type="button">Mute</button>
-            </div>
-            <div class="v76-trk-card trk-loop">
-              <div class="trk-name">Trk 4 · Loop</div>
-              <div class="v76-panel-sub">Phrase &amp; MP3 bus</div>
-              <input id="v76-trk-loop-vol" type="range" min="0" max="100" value="75" aria-label="Track 4 Loop Volume" class="full-range" />
-              <button id="v76-trk-loop-mute" class="mini-pill" type="button">Mute</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- BOTTOM-LEFT: LOOP GROUP WAVEFORM, TEMPO & MP3 -->
-        <div class="v76-panel">
-          <div class="v76-panel-hdr">
-            <div class="v76-panel-title">Loop waveform &amp; export</div>
-            <div id="v76-loop-mode-lbl" class="mono-meta status-ok">Ready</div>
-          </div>
-          <div class="v76-synth-stage v76-wave-box">
-            <canvas id="v76-wave-preview" class="full-canvas"></canvas>
-          </div>
-          <div class="row-between">
-            <div class="row-tight">
-              <button id="v76-rec-loop-btn" class="mini-pill" type="button">Rec loop</button>
-              <button id="v76-play-loop-btn" class="mini-pill" type="button">Play loop</button>
-              <button id="v76-clear-loop-btn" class="mini-pill" type="button">Clear loop</button>
-            </div>
-            <div class="row-tight">
-              <button id="v76-rec-mp3-btn" class="mini-pill" type="button">Rec audio</button>
-              <select id="v76-mp3-kbps-sel" class="mini-pill" aria-label="MP3 Bitrate">
-                <option value="128">128 kbps</option>
-                <option value="192" selected>192 kbps</option>
-                <option value="256">256 kbps</option>
-                <option value="320">320 kbps</option>
-              </select>
-              <button id="v76-save-mp3-btn" class="mini-pill active" type="button">Save MP3</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- BOTTOM-RIGHT: WORSHIP PAD MATRIX -->
-        <div class="v76-panel">
-          <div class="v76-panel-hdr">
-            <div>
-              <div class="v76-panel-title">Pad matrix</div>
-              <div class="v76-panel-sub">Quick chord pad triggers</div>
-            </div>
-          </div>
-          <div id="v76-pad-grid" class="v76-pad-matrix">
-            <button class="v76-pad-tile" type="button" data-pad-note="C">C</button>
-            <button class="v76-pad-tile" type="button" data-pad-note="D">D</button>
-            <button class="v76-pad-tile" type="button" data-pad-note="Em">Em</button>
-            <button class="v76-pad-tile" type="button" data-pad-note="F">F</button>
-            <button class="v76-pad-tile" type="button" data-pad-note="G">G</button>
-            <button class="v76-pad-tile" type="button" data-pad-note="Am">Am</button>
-            <button class="v76-pad-tile" type="button" data-pad-note="Bm">Bm</button>
-            <button class="v76-pad-tile" type="button" data-pad-note="G/B">G/B</button>
-          </div>
-        </div>
-      </section>
-
       <section id="v71-synthesia-studio" class="v71-synthesia-studio" aria-label="Synthesia falling-notes practice studio">
         <div class="v71-synth-header">
           <div class="row">
             <strong class="panel-heading">Synthesia studio</strong>
+            <span id="v71-prac-key-badge" title="Active Synthesia practice key">Key: Sync</span>
             <span id="v7-synth-guide-label" class="mono-accent">Worship chord track ready</span>
           </div>
           <div class="row-tight">
+            <div class="synth-key-group" role="group" aria-label="Synthesia song key transpose">
+              <span class="key-lbl">Key</span>
+              <button id="v71-prac-key-down" class="mini-pill" type="button" title="Transpose Synthesia song down 1 semitone">-1</button>
+              <select id="v71-prac-key-select" class="mini-pill" aria-label="Synthesia Song Key" title="Change Synthesia song key">
+                <option value="sync" selected>Song key (Sync)</option>
+                <option value="C">Key of C</option>
+                <option value="C#">Key of C# / Db</option>
+                <option value="D">Key of D</option>
+                <option value="Eb">Key of Eb / D#</option>
+                <option value="E">Key of E</option>
+                <option value="F">Key of F</option>
+                <option value="F#">Key of F# / Gb</option>
+                <option value="G">Key of G</option>
+                <option value="Ab">Key of Ab / G#</option>
+                <option value="A">Key of A</option>
+                <option value="Bb">Key of Bb / A#</option>
+                <option value="B">Key of B</option>
+              </select>
+              <button id="v71-prac-key-up" class="mini-pill" type="button" title="Transpose Synthesia song up 1 semitone">+1</button>
+            </div>
             <select id="v71-prac-mode" class="mini-pill" aria-label="Practice Advance Mode">
-              <option value="auto" selected>Auto-advance chords</option>
-              <option value="manual">Manual chord step</option>
+              <option value="auto" selected>Auto-advance</option>
+              <option value="manual">Manual step</option>
             </select>
             <button id="v71-prac-wait-btn" class="mini-pill" type="button" title="Pause falling notes until you play the target chord">Wait: Off</button>
             <select id="v71-prac-bars" class="mini-pill" aria-label="Bars per Chord">
@@ -5257,6 +5700,7 @@
             <button id="v71-prac-guide-btn" class="mini-pill active" type="button">Audio guide</button>
           </div>
           <div class="row-tight">
+            <button id="v71-open-songbook-btn" class="mini-pill" type="button">Songbook</button>
             <button id="v71-import-midi-btn" class="mini-pill" type="button">Load .mid file</button>
             <input id="v71-midi-file-input" type="file" accept=".mid,.midi,audio/midi" style="display:none;" />
             <button id="v71-use-song-chords-btn" class="mini-pill" type="button">Use song chords</button>
@@ -5264,64 +5708,68 @@
         </div>
       </section>
 
-      <section id="v73-loop-group" class="v73-loop-group" aria-label="Loop group with live waveform and tempo">
+      <section id="v73-loop-group" class="v73-loop-group" aria-label="Interactive loop and recording studio">
         <div class="v73-loop-hdr">
           <div class="v73-loop-title">
             <span id="v73-loop-state-dot" class="loop-state-dot"></span>
-            <span>Loop group</span>
-            <span id="v73-loop-status-badge" class="mono-accent">Idle</span>
+            <span>Loop studio</span>
+            <span id="v73-loop-status-badge" class="mono-accent">Ready · 4 bars</span>
           </div>
-          <div class="v73-bpm-box">
-            <span>Tempo</span>
-            <button id="v73-bpm-minus" class="mini-pill" type="button" title="Decrease BPM">-</button>
-            <strong id="v73-bpm-display">76 BPM</strong>
-            <button id="v73-bpm-plus" class="mini-pill" type="button" title="Increase BPM">+</button>
-            <button id="v73-tap-bpm-btn" class="mini-pill" type="button" title="Tap tempo">Tap</button>
-            <span id="v73-beat-pulse" class="mono-accent">B1</span>
+
+          <div class="row-tight">
+            <div class="loop-bar-pills" role="group" aria-label="Loop bar length">
+              <button class="loop-bar-pill" data-bars="1" type="button">1 bar</button>
+              <button class="loop-bar-pill" data-bars="2" type="button">2 bars</button>
+              <button class="loop-bar-pill active" data-bars="4" type="button">4 bars</button>
+              <button class="loop-bar-pill" data-bars="8" type="button">8 bars</button>
+            </div>
+
+            <div id="v73-beat-dots" class="loop-beat-dots" aria-label="Live beat indicator">
+              <span class="loop-beat-dot accent-beat active" data-beat="1"></span>
+              <span class="loop-beat-dot" data-beat="2"></span>
+              <span class="loop-beat-dot" data-beat="3"></span>
+              <span class="loop-beat-dot" data-beat="4"></span>
+            </div>
+
+            <div class="v73-bpm-box">
+              <button id="v73-bpm-minus" class="mini-pill" type="button" title="Decrease BPM">-</button>
+              <strong id="v73-bpm-display">76 BPM</strong>
+              <button id="v73-bpm-plus" class="mini-pill" type="button" title="Increase BPM">+</button>
+              <button id="v73-tap-bpm-btn" class="mini-pill" type="button" title="Tap tempo">Tap</button>
+              <span id="v73-beat-pulse" class="mono-accent">B1</span>
+            </div>
           </div>
         </div>
 
-        <div class="v73-wave-wrap">
+        <div class="v73-wave-wrap" title="Click timeline to start or seek loop playback">
           <canvas id="v73-loop-waveform-canvas"></canvas>
+        </div>
+
+        <div class="loop-meta-bar">
+          <span id="v73-loop-meta">0 layers · 0 notes · Tap Rec and play keys, or click timeline to jump bars</span>
+          <span id="v73-audio-meta" class="mono-meta">Audio capture: Ready</span>
         </div>
 
         <div class="v73-loop-footer">
           <div class="row-tight">
-            <button id="v73-loop-rec-toggle" class="mini-pill" type="button">Rec loop</button>
-            <button id="v73-loop-play-toggle" class="mini-pill" type="button">Play loop</button>
-            <button id="v73-loop-clear-btn" class="mini-pill" type="button">Clear</button>
+            <button id="v73-loop-rec-toggle" class="btn-gold" type="button" title="Record a MIDI phrase loop (auto-loops at bar end)">Rec loop</button>
+            <button id="v73-loop-play-toggle" class="mini-pill" type="button" title="Play or stop your recorded loop">Play</button>
+            <button id="v73-loop-overdub-btn" class="mini-pill" type="button" title="Layer new notes onto the running loop without erasing previous takes">Overdub</button>
+            <button id="v73-loop-undo-btn" class="mini-pill" type="button" title="Remove the last recorded loop layer">Undo</button>
+            <button id="v73-loop-clear-btn" class="mini-pill" type="button" title="Clear all loop layers">Clear</button>
           </div>
           <div class="row-tight">
-            <button id="v73-audio-rec-btn" class="mini-pill" type="button">Rec audio</button>
+            <button id="v73-audio-rec-btn" class="mini-pill" type="button" title="Capture live master audio (keys, pads, beats, loops)">Rec audio</button>
             <select id="v73-mp3-kbps" class="mini-pill" aria-label="MP3 Bitrate">
               <option value="128">128 kbps</option>
               <option value="192" selected>192 kbps</option>
               <option value="256">256 kbps</option>
               <option value="320">320 kbps</option>
             </select>
-            <button id="v73-save-mp3-btn" class="mini-pill active" type="button">Save MP3</button>
+            <button id="v73-save-mp3-btn" class="mini-pill active" type="button" title="Download captured studio audio as MP3">Save MP3</button>
           </div>
         </div>
       </section>
-
-      <div id="v72-daw-rack" class="v72-daw-rack" aria-label="Studio track channels" hidden>
-        <div class="v72-daw-ch">
-          <div class="v72-daw-ch-hdr"><span>Trk 1 · Keys</span><span>CH 1</span></div>
-          <div class="v72-daw-meter"><i style="width:76%;"></i></div>
-        </div>
-        <div class="v72-daw-ch">
-          <div class="v72-daw-ch-hdr"><span>Trk 2 · Pad</span><span>AMB</span></div>
-          <div class="v72-daw-meter"><i style="width:62%;"></i></div>
-        </div>
-        <div class="v72-daw-ch">
-          <div class="v72-daw-ch-hdr"><span>Trk 3 · Beat</span><span>DRM</span></div>
-          <div class="v72-daw-meter"><i style="width:70%;"></i></div>
-        </div>
-        <div class="v72-daw-ch">
-          <div class="v72-daw-ch-hdr"><span>Trk 4 · Loop</span><span>DAW</span></div>
-          <div class="v72-daw-meter"><i style="width:58%;"></i></div>
-        </div>
-      </div>
     </section>
 
     <section id="scripture-banner" class="scripture-banner" aria-live="polite">
@@ -5598,8 +6046,8 @@
         <div class="slider-group">
           <label class="slider-label"><span>Buffer / latency profile</span></label>
           <select id="v71-buffer-mode-select" class="select-dark">
-            <option value="0" selected>Ultra-low (0 ms hardware minimum)</option>
-            <option value="interactive">Interactive (low latency)</option>
+            <option value="interactive" selected>Interactive (low latency, pop-free)</option>
+            <option value="0">Ultra-low (0 ms hardware minimum)</option>
             <option value="balanced">Balanced (clean polyphony)</option>
             <option value="playback">Playback (max stability)</option>
           </select>
@@ -6048,14 +6496,15 @@
       } catch (_) {}
 
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      // Request lowest hardware buffer quantum (0 = minimum hardware render size)
+      // Default to "interactive" for pop-free low-latency playback (honors explicit user buffer selection)
+      const preferredHint = window.__skPreferredLatency !== undefined ? window.__skPreferredLatency : "interactive";
       try {
-        audioCtx = new AudioCtx({ latencyHint: (window.__skPreferredLatency !== undefined ? window.__skPreferredLatency : 0), sampleRate: (window.__skPreferredSR || 48000) });
+        audioCtx = new AudioCtx({ latencyHint: preferredHint, sampleRate: (window.__skPreferredSR || 48000) });
       } catch (_) {
         try {
-          audioCtx = new AudioCtx({ latencyHint: 0 });
-        } catch (__) {
           audioCtx = new AudioCtx({ latencyHint: "interactive" });
+        } catch (__) {
+          audioCtx = new AudioCtx();
         }
       }
 
@@ -6079,7 +6528,7 @@
 
       driveNode = audioCtx.createWaveShaper();
       driveNode.curve = null;
-      driveNode.oversample = "2x";
+      driveNode.oversample = "none";
 
       eqLow = audioCtx.createBiquadFilter();
       eqLow.type = "lowshelf";
@@ -6145,7 +6594,20 @@
         }
       }
       limiterNode.curve = ceilingCurve;
-      limiterNode.oversample = "2x";
+      limiterNode.oversample = "none";
+
+      // Anti-pop DC blocker (24 Hz highpass) + transparent studio bus compressor before ceiling limiter
+      const dcBlocker = audioCtx.createBiquadFilter();
+      dcBlocker.type = "highpass";
+      dcBlocker.frequency.value = 24;
+      dcBlocker.Q.value = 0.707;
+
+      const masterComp = audioCtx.createDynamicsCompressor();
+      masterComp.threshold.value = -6;
+      masterComp.knee.value = 12;
+      masterComp.ratio.value = 4;
+      masterComp.attack.value = 0.003;
+      masterComp.release.value = 0.12;
 
       finalMasterGain = audioCtx.createGain();
       const initMasterVol = (Number(document.getElementById("master-vol-slider")?.value ?? 85) / 100);
@@ -6171,11 +6633,11 @@
       beatMasterGain.gain.value = (Number(document.getElementById("beat-vol")?.value ?? 75) / 100);
       beatMasterGain.connect(driveNode);
 
-      // Keys route either through Studio FX chain OR raw 0ms Direct Dry bypass
+      // Keys route either through Studio FX chain OR raw Direct Dry bypass (both protected by DC blocker + soft limiter)
       masterBus.connect(fxBusInputGain);
       fxBusInputGain.connect(swellFilter);
       masterBus.connect(directDryGain);
-      directDryGain.connect(finalMasterGain);
+      directDryGain.connect(dcBlocker);
 
       swellFilter.connect(driveNode);
       driveNode.connect(eqLow);
@@ -6185,7 +6647,7 @@
       eqDryPassGain = audioCtx.createGain();
       eqDryPassGain.gain.value = dawWetOnly ? 0.0 : 1.0;
       eqHigh.connect(eqDryPassGain);
-      eqDryPassGain.connect(limiterNode);
+      eqDryPassGain.connect(dcBlocker);
       eqHigh.connect(chorusDelay);
       chorusDelay.connect(chorusWet);
       chorusWet.connect(fxSendMasterGain);
@@ -6197,9 +6659,20 @@
       reverbNode.connect(reverbWet);
       reverbWet.connect(fxSendMasterGain);
 
-      fxSendMasterGain.connect(limiterNode);
+      fxSendMasterGain.connect(dcBlocker);
+      dcBlocker.connect(masterComp);
+      masterComp.connect(limiterNode);
       limiterNode.connect(finalMasterGain);
       finalMasterGain.connect(audioCtx.destination);
+
+      // Zero-overhead hardware AnalyserNode for live waveform metering (replaces always-on ScriptProcessorNode)
+      try {
+        const masterAnalyser = audioCtx.createAnalyser();
+        masterAnalyser.fftSize = 512;
+        masterAnalyser.smoothingTimeConstant = 0.82;
+        finalMasterGain.connect(masterAnalyser);
+        window.__skMasterAnalyser = masterAnalyser;
+      } catch (_) {}
 
       const bootBtn = document.getElementById("boot-audio-btn");
       if (bootBtn) {
@@ -6245,6 +6718,8 @@
           _lastVoiceCount = sz;
           const el = document.getElementById("voice-count");
           if (el) el.textContent = `${sz}/${MAX_VOICES}`;
+          const stripEl = document.getElementById("v76-voice-num");
+          if (stripEl) stripEl.textContent = String(sz);
         }
       }
     }
@@ -6337,7 +6812,7 @@
         activeVoices.delete(oldestKey);
       }
 
-      const now = audioCtx.currentTime;
+      const now = audioCtx.currentTime + 0.003;
       const rawVel = (Number(velocity) > 0 && Number(velocity) <= 1.0) ? Number(velocity) * 127 : (Number(velocity) || 100);
       const velNorm = Math.max(0.02, Math.min(1.0, rawVel * 0.007874015748));
       const velGain = velNorm * Math.sqrt(velNorm);
@@ -6348,12 +6823,12 @@
       const polyScale = 1 / Math.max(1, Math.sqrt(activeVoices.size) * 1.18);
       const gainA = Math.max(0.001, p.gainAMult * velGain * polyScale);
       const gainB = Math.max(0.0005, p.gainBMult * velGain * polyScale);
-      const attackFloor = (liveMonitorEnabled || directDryMode) ? 0.002 : 0.010;
-      const attackSec = Math.max(attackFloor, p.attackSec); // 2 ms in 0-delay live monitor, 10 ms standard pop-free attack
+      const attackFloor = (liveMonitorEnabled || directDryMode) ? 0.006 : 0.012;
+      const attackSec = Math.max(attackFloor, p.attackSec); // 6 ms live-monitor / 12 ms standard click-free attack
       const releaseSec = p.releaseSec;
 
       const noteGain = audioCtx.createGain();
-      noteGain.gain.setValueAtTime(0.0001, now);
+      noteGain.gain.setValueAtTime(0.0, now);
       noteGain.gain.linearRampToValueAtTime(1.0, now + attackSec);
       noteGain.connect(masterBus);
 
@@ -6493,8 +6968,8 @@
           lpB.Q.value = voiceB === "choirAahs" ? 1.4 : 0.6;
           lpB.frequency.setValueAtTime(voiceB === "shimmerPad" ? 2100 : voiceB === "choirAahs" ? 780 : 1150, now);
 
-          gB.gain.setValueAtTime(0.0001, now);
-          gB.gain.linearRampToValueAtTime(gainB, now + (voiceB === "warmOrgan" || voiceB === "subOctave" ? 0.012 : 0.14));
+          gB.gain.setValueAtTime(0.0, now);
+          gB.gain.linearRampToValueAtTime(gainB, now + (voiceB === "warmOrgan" || voiceB === "subOctave" ? 0.014 : 0.14));
 
           oscB1.connect(lpB);
           oscB2.connect(lpB);
@@ -6512,27 +6987,23 @@
       const stopFn = (fastSteal = false) => {
         if (stopped) return;
         stopped = true;
-        const t = audioCtx.currentTime;
-        const rel = fastSteal ? 0.04 : Math.max(0.095, releaseSec);
+        const t = audioCtx.currentTime + 0.002;
+        const rel = fastSteal ? 0.035 : Math.max(0.095, releaseSec);
         try {
-          if (typeof noteGain.gain.cancelAndHoldAtTime === "function") {
-            noteGain.gain.cancelAndHoldAtTime(t);
-          } else {
-            noteGain.gain.cancelScheduledValues(t);
-            const curV = Math.max(0.0002, Math.min(1.0, noteGain.gain.value || 0.5));
-            noteGain.gain.setValueAtTime(curV, t);
-          }
-          noteGain.gain.setTargetAtTime(0.0001, t, rel * 0.28);
-          noteGain.gain.linearRampToValueAtTime(0.00005, t + rel);
+          const curV = Math.max(0.0001, Math.min(1.0, noteGain.gain.value || 0.0001));
+          noteGain.gain.cancelScheduledValues(t);
+          noteGain.gain.setValueAtTime(curV, t);
+          noteGain.gain.exponentialRampToValueAtTime(0.0001, t + rel);
+          noteGain.gain.linearRampToValueAtTime(0.0, t + rel + 0.012);
         } catch (_) {}
         for (let i = 0; i < sources.length; i++) {
-          try { sources[i].stop(t + rel + 0.03); } catch (e) {}
+          try { sources[i].stop(t + rel + 0.035); } catch (e) {}
         }
         setTimeout(() => {
           for (let i = 0; i < toDisconnect.length; i++) {
             try { toDisconnect[i].disconnect(); } catch (e) {}
           }
-        }, (rel + 0.12) * 1000);
+        }, (rel + 0.14) * 1000);
       };
 
       activeVoices.set(midi, { stop: stopFn });
@@ -6627,22 +7098,22 @@
       const old = activePadNodes;
       activePadNodes = null;
       const safeFade = Math.max(0.08, Number(fadeSec) || 1.2);
-      const now = audioCtx.currentTime;
-      if (typeof old.master.gain.cancelAndHoldAtTime === "function") {
-        old.master.gain.cancelAndHoldAtTime(now);
-      } else {
+      const now = audioCtx.currentTime + 0.003;
+      try {
+        const curV = Math.max(0.0001, Math.min(1.0, old.master.gain.value || 0.0001));
         old.master.gain.cancelScheduledValues(now);
-        old.master.gain.setValueAtTime(Math.max(0.0001, old.master.gain.value), now);
-      }
-      old.master.gain.exponentialRampToValueAtTime(0.0001, now + safeFade);
-      old.oscs.forEach(o => { try { o.stop(now + safeFade + 0.05); } catch (e) {} });
+        old.master.gain.setValueAtTime(curV, now);
+        old.master.gain.exponentialRampToValueAtTime(0.0001, now + safeFade);
+        old.master.gain.linearRampToValueAtTime(0.0, now + safeFade + 0.015);
+      } catch (_) {}
+      old.oscs.forEach(o => { try { o.stop(now + safeFade + 0.045); } catch (e) {} });
       setTimeout(() => {
         old.oscs.forEach(o => { try { o.disconnect(); } catch (e) {} });
         if (Array.isArray(old.extraNodes)) {
           old.extraNodes.forEach(n => { try { n.disconnect(); } catch (e) {} });
         }
         try { old.master.disconnect(); } catch (e) {}
-      }, (safeFade + 0.16) * 1000);
+      }, (safeFade + 0.18) * 1000);
     }
 
     function startWorshipPad(keyObj) {
@@ -6685,10 +7156,12 @@
         const adjusted = intervals.map(iv => (!isMajor && (iv % 12 === 4)) ? iv - 1 : iv);
         if (activePadNodes) fadeOutCurrentPad(Math.min(fadeSec, 2.2));
 
-        const now = audioCtx.currentTime;
+        const now = audioCtx.currentTime + 0.004;
         const padGain = audioCtx.createGain();
-        padGain.gain.setValueAtTime(0.0001, now);
-        padGain.gain.exponentialRampToValueAtTime(0.38, now + Math.max(0.08, Math.min(fadeSec, 2.0)));
+        const padFadeIn = Math.max(0.08, Math.min(fadeSec, 2.0));
+        padGain.gain.setValueAtTime(0.0, now);
+        padGain.gain.linearRampToValueAtTime(0.002, now + 0.02);
+        padGain.gain.exponentialRampToValueAtTime(0.38, now + padFadeIn);
         padGain.connect(padMasterGain);
 
         const oscs = [];
@@ -6883,14 +7356,15 @@
     function triggerDrumHit(track, when = null) {
       if (!audioCtx) initZeroLatencyAudio();
       if (audioCtx.state !== "running") audioCtx.resume().catch(() => {});
-      const now = when !== null ? when : audioCtx.currentTime;
+      const now = Math.max(when !== null ? when : 0, audioCtx.currentTime + 0.003);
       const kit = (document.getElementById("drum-kit-select") || {}).value;
 
       if (kit === "custom" && customDrumBuffers[track]) {
         const src = audioCtx.createBufferSource();
         src.buffer = customDrumBuffers[track];
         const g = audioCtx.createGain();
-        g.gain.value = 0.9;
+        g.gain.setValueAtTime(0.0, now);
+        g.gain.linearRampToValueAtTime(0.9, now + 0.002);
         src.connect(g);
         g.connect(beatMasterGain);
         src.start(now);
@@ -6907,8 +7381,10 @@
         const dur = kit === "tr808" ? 0.55 : 0.28;
         osc.frequency.setValueAtTime(startF, now);
         osc.frequency.exponentialRampToValueAtTime(endF, now + 0.09);
-        g.gain.setValueAtTime(0.95, now);
-        g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        g.gain.setValueAtTime(0.0, now);
+        g.gain.linearRampToValueAtTime(0.92, now + 0.0025);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+        g.gain.linearRampToValueAtTime(0.0, now + dur + 0.008);
         osc.connect(g);
         g.connect(beatMasterGain);
         osc.start(now);
@@ -6920,12 +7396,14 @@
         osc.type = "triangle";
         osc.frequency.setValueAtTime(kit === "lofi" ? 160 : 195, now);
         osc.frequency.exponentialRampToValueAtTime(75, now + 0.12);
-        og.gain.setValueAtTime(0.5, now);
-        og.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+        og.gain.setValueAtTime(0.0, now);
+        og.gain.linearRampToValueAtTime(0.5, now + 0.0025);
+        og.gain.exponentialRampToValueAtTime(0.0001, now + 0.15);
+        og.gain.linearRampToValueAtTime(0.0, now + 0.158);
         osc.connect(og);
         og.connect(beatMasterGain);
         osc.start(now);
-        osc.stop(now + 0.16);
+        osc.stop(now + 0.17);
 
         const noise = audioCtx.createBufferSource();
         noise.buffer = snareNoiseBuffer;
@@ -6933,13 +7411,15 @@
         hp.type = kit === "lofi" ? "bandpass" : "highpass";
         hp.frequency.value = kit === "lofi" ? 1100 : 1400;
         const ng = audioCtx.createGain();
-        ng.gain.setValueAtTime(0.55, now);
-        ng.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+        ng.gain.setValueAtTime(0.0, now);
+        ng.gain.linearRampToValueAtTime(0.54, now + 0.0025);
+        ng.gain.exponentialRampToValueAtTime(0.0001, now + 0.2);
+        ng.gain.linearRampToValueAtTime(0.0, now + 0.208);
         noise.connect(hp);
         hp.connect(ng);
         ng.connect(beatMasterGain);
         noise.start(now);
-        noise.stop(now + 0.21);
+        noise.stop(now + 0.22);
         osc.onended = () => { try { osc.disconnect(); og.disconnect(); } catch (_) {} };
         noise.onended = () => { try { noise.disconnect(); hp.disconnect(); ng.disconnect(); } catch (_) {} };
       } else if (track === "hat") {
@@ -6949,13 +7429,15 @@
         hp.type = "highpass";
         hp.frequency.value = kit === "lofi" ? 4500 : 7200;
         const ng = audioCtx.createGain();
-        ng.gain.setValueAtTime(0.32, now);
-        ng.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
+        ng.gain.setValueAtTime(0.0, now);
+        ng.gain.linearRampToValueAtTime(0.32, now + 0.002);
+        ng.gain.exponentialRampToValueAtTime(0.0001, now + 0.065);
+        ng.gain.linearRampToValueAtTime(0.0, now + 0.072);
         noise.connect(hp);
         hp.connect(ng);
         ng.connect(beatMasterGain);
         noise.start(now);
-        noise.stop(now + 0.07);
+        noise.stop(now + 0.082);
         noise.onended = () => { try { noise.disconnect(); hp.disconnect(); ng.disconnect(); } catch (_) {} };
       } else if (track === "perc") {
         const osc = audioCtx.createOscillator();
@@ -6963,12 +7445,14 @@
         osc.type = "sine";
         osc.frequency.setValueAtTime(kit === "tr808" ? 540 : 280, now);
         osc.frequency.exponentialRampToValueAtTime(110, now + 0.14);
-        g.gain.setValueAtTime(0.5, now);
-        g.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+        g.gain.setValueAtTime(0.0, now);
+        g.gain.linearRampToValueAtTime(0.5, now + 0.0025);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
+        g.gain.linearRampToValueAtTime(0.0, now + 0.168);
         osc.connect(g);
         g.connect(beatMasterGain);
         osc.start(now);
-        osc.stop(now + 0.17);
+        osc.stop(now + 0.18);
         osc.onended = () => { try { osc.disconnect(); g.disconnect(); } catch (_) {} };
       }
     }
@@ -8235,16 +8719,356 @@
       });
     });
 
-    document.querySelectorAll(".mobile-tab-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".mobile-tab-btn").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        const target = btn.dataset.target;
+    (function initResponsiveViewController() {
+      const STORAGE_KEY = "sanctuary88_view_layout_v2";
+      const VALID_TABS = new Set(["keys", "pads", "beats", "fx", "studio"]);
+      const TAB_LABELS = {
+        keys: "Keys & synth",
+        pads: "Pads & chords",
+        beats: "Beats & groove",
+        fx: "Mixer & FX",
+        studio: "Studio & loops"
+      };
+
+      const state = {
+        mobileMode: "tabs",
+        tabletMode: "all",
+        desktopMode: "all",
+        lastDetailedMobile: "tabs",
+        lastDetailedTablet: "all",
+        lastDetailedDesktop: "all",
+        activeTab: "keys"
+      };
+
+      const isValidMode = (m) => m === "tabs" || m === "all" || m === "compact";
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+        if (isValidMode(saved.mobileMode)) state.mobileMode = saved.mobileMode;
+        if (isValidMode(saved.tabletMode)) state.tabletMode = saved.tabletMode;
+        if (isValidMode(saved.desktopMode)) state.desktopMode = saved.desktopMode;
+        if (saved.lastDetailedMobile === "tabs" || saved.lastDetailedMobile === "all") state.lastDetailedMobile = saved.lastDetailedMobile;
+        if (saved.lastDetailedTablet === "tabs" || saved.lastDetailedTablet === "all") state.lastDetailedTablet = saved.lastDetailedTablet;
+        if (saved.lastDetailedDesktop === "tabs" || saved.lastDetailedDesktop === "all") state.lastDetailedDesktop = saved.lastDetailedDesktop;
+        if (saved.activeTab && VALID_TABS.has(saved.activeTab)) state.activeTab = saved.activeTab;
+      } catch (_) {}
+
+      function getDeviceTier() {
+        const w = window.innerWidth || document.documentElement.clientWidth || 1024;
+        if (w <= 767) return "mobile";
+        if (w <= 1199) return "tablet";
+        return "desktop";
+      }
+
+      function getCurrentMode() {
+        const tier = getDeviceTier();
+        if (tier === "mobile") return state.mobileMode;
+        if (tier === "tablet") return state.tabletMode;
+        return state.desktopMode;
+      }
+
+      function setCurrentMode(mode) {
+        const tier = getDeviceTier();
+        if (tier === "mobile") {
+          state.mobileMode = mode;
+          if (mode !== "compact") state.lastDetailedMobile = mode;
+        } else if (tier === "tablet") {
+          state.tabletMode = mode;
+          if (mode !== "compact") state.lastDetailedTablet = mode;
+        } else {
+          state.desktopMode = mode;
+          if (mode !== "compact") state.lastDetailedDesktop = mode;
+        }
+      }
+
+      function getPreferredDetailedMode() {
+        const tier = getDeviceTier();
+        if (tier === "mobile") return state.lastDetailedMobile || "tabs";
+        if (tier === "tablet") return state.lastDetailedTablet || "all";
+        return state.lastDetailedDesktop || "all";
+      }
+
+      function persistViewState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+      }
+
+      function syncCompactEssentials() {
+        const va = document.getElementById("voice-a-select");
+        const vb = document.getElementById("voice-b-select");
+        const cva = document.getElementById("compact-voice-select");
+        const cvb = document.getElementById("compact-layer-select");
+        if (va && cva) {
+          if (cva.options.length !== va.options.length) {
+            cva.innerHTML = va.innerHTML;
+          }
+          cva.value = va.value;
+        }
+        if (vb && cvb) {
+          if (cvb.options.length !== vb.options.length) {
+            cvb.innerHTML = vb.innerHTML;
+          }
+          cvb.value = vb.value;
+        }
+        const mVol = document.getElementById("master-vol-slider");
+        const cVol = document.getElementById("compact-master-vol");
+        const cVolVal = document.getElementById("compact-master-vol-val");
+        if (mVol && cVol) {
+          cVol.value = mVol.value;
+          if (cVolVal) cVolVal.textContent = `${mVol.value}%`;
+        }
+        const mMute = document.getElementById("master-mute-btn");
+        const cMute = document.getElementById("compact-mute-btn");
+        if (mMute && cMute) {
+          const isOn = mMute.classList.contains("active");
+          cMute.classList.toggle("active", isOn);
+          cMute.setAttribute("aria-pressed", String(isOn));
+          cMute.textContent = mMute.textContent;
+        }
+        const sus = document.getElementById("sustain-hold-btn");
+        const cSus = document.getElementById("compact-sustain-btn");
+        if (sus && cSus) {
+          const isOn = sus.classList.contains("active");
+          cSus.classList.toggle("active", isOn);
+          cSus.setAttribute("aria-pressed", String(isOn));
+          cSus.textContent = isOn ? "CC64: On" : "CC64: Off";
+        }
+        const mon = document.getElementById("live-monitor-toggle");
+        const cMon = document.getElementById("compact-monitor-btn");
+        if (mon && cMon) {
+          const isOn = mon.classList.contains("active");
+          cMon.classList.toggle("active", isOn);
+          cMon.setAttribute("aria-pressed", String(isOn));
+          cMon.textContent = isOn ? "Live mon: 0ms" : "Live mon: Off";
+        }
+        const beatBtn = document.getElementById("beat-play-btn");
+        const cBeat = document.getElementById("compact-beat-btn");
+        if (beatBtn && cBeat) {
+          const playing = /stop/i.test(beatBtn.textContent || "");
+          cBeat.classList.toggle("active", playing);
+          cBeat.textContent = playing ? "Beat: On" : "Beat";
+        }
+        const metroBtn = document.getElementById("v7-metro-btn");
+        const cMetro = document.getElementById("compact-metro-btn");
+        if (metroBtn && cMetro) {
+          const on = metroBtn.classList.contains("active");
+          cMetro.classList.toggle("active", on);
+          cMetro.textContent = on ? "Metro: On" : "Metro";
+        }
+        const cPad = document.getElementById("compact-pad-select");
+        if (cPad) {
+          const activePad = document.querySelector(".pad-btn.active");
+          cPad.value = activePad ? (activePad.dataset.note || "") : "";
+        }
+      }
+
+      function applyViewState(opts = {}) {
+        const mode = getCurrentMode();
+        const tab = VALID_TABS.has(state.activeTab) ? state.activeTab : "keys";
+
+        document.body.dataset.viewMode = mode;
+        document.body.dataset.activeTab = tab;
+
         document.querySelectorAll(".workspace .card").forEach(c => {
-          c.classList.toggle("mobile-visible", c.dataset.tab === target);
+          c.classList.toggle("mobile-visible", mode === "all" || (mode === "tabs" && c.dataset.tab === tab));
+        });
+
+        document.querySelectorAll(".mobile-tab-btn").forEach(b => {
+          const isAct = mode === "tabs" && b.dataset.target === tab;
+          b.classList.toggle("active", isAct);
+          b.setAttribute("aria-pressed", String(isAct));
+        });
+
+        const compactBtn = document.getElementById("view-compact-btn");
+        if (compactBtn) {
+          compactBtn.classList.toggle("active", mode === "compact");
+          compactBtn.setAttribute("aria-pressed", String(mode === "compact"));
+        }
+
+        const allBtn = document.getElementById("view-all-btn");
+        if (allBtn) {
+          allBtn.classList.toggle("active", mode === "all");
+          allBtn.setAttribute("aria-pressed", String(mode === "all"));
+        }
+
+        const tabsBtn = document.getElementById("mobile-mode-tabs-btn");
+        if (tabsBtn) {
+          tabsBtn.classList.toggle("active", mode === "tabs");
+          tabsBtn.setAttribute("aria-pressed", String(mode === "tabs"));
+        }
+
+        document.querySelectorAll(".view-seg-btn[data-view-tab]").forEach(b => {
+          const isAct = mode === "tabs" && b.dataset.viewTab === tab;
+          b.classList.toggle("active", isAct);
+          b.setAttribute("aria-pressed", String(isAct));
+        });
+
+        const cap = document.getElementById("view-mode-caption");
+        if (cap) {
+          cap.textContent = mode === "compact"
+            ? "Compact piano"
+            : (mode === "all" ? "All panels" : (TAB_LABELS[tab] || "Studio"));
+        }
+
+        if (mode === "compact") {
+          syncCompactEssentials();
+        }
+
+        if (opts.scrollTop) {
+          window.scrollTo({ top: 0, behavior: "auto" });
+        }
+
+        if (mode === "all" || mode === "compact" || tab === "keys") {
+          requestAnimationFrame(() => {
+            if (typeof centerPianoView === "function") {
+              const activeZoom = document.querySelector(".zoom-btn.active");
+              centerPianoView(activeZoom ? activeZoom.dataset.anchor : "center", false);
+            }
+          });
+        }
+        if (mode === "all" || tab === "studio") {
+          requestAnimationFrame(() => {
+            try { window.dispatchEvent(new Event("resize")); } catch (_) {}
+          });
+        }
+      }
+
+      document.querySelectorAll(".mobile-tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const target = btn.dataset.target;
+          if (!VALID_TABS.has(target)) return;
+          state.activeTab = target;
+          setCurrentMode("tabs");
+          persistViewState();
+          applyViewState({ scrollTop: true });
         });
       });
-    });
+
+      document.querySelectorAll(".view-seg-btn[data-view-tab]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const target = btn.dataset.viewTab;
+          if (!VALID_TABS.has(target)) return;
+          state.activeTab = target;
+          setCurrentMode("tabs");
+          persistViewState();
+          applyViewState({ scrollTop: true });
+        });
+      });
+
+      document.getElementById("view-compact-btn")?.addEventListener("click", () => {
+        setCurrentMode("compact");
+        persistViewState();
+        applyViewState({ scrollTop: true });
+      });
+
+      document.getElementById("compact-expand-btn")?.addEventListener("click", () => {
+        const tier = getDeviceTier();
+        if (tier === "mobile") {
+          const targetMode = state.lastDetailedMobile === "all" ? "all" : "tabs";
+          state.activeTab = "keys";
+          setCurrentMode(targetMode);
+        } else {
+          setCurrentMode("all");
+        }
+        persistViewState();
+        applyViewState({ scrollTop: false });
+      });
+
+      document.getElementById("view-all-btn")?.addEventListener("click", () => {
+        setCurrentMode("all");
+        persistViewState();
+        applyViewState({ scrollTop: false });
+      });
+
+      document.getElementById("mobile-mode-tabs-btn")?.addEventListener("click", () => {
+        setCurrentMode("tabs");
+        persistViewState();
+        applyViewState({ scrollTop: true });
+      });
+
+      // Bidirectional wiring for Compact Essentials Bar controls
+      document.getElementById("compact-voice-select")?.addEventListener("change", (e) => {
+        const va = document.getElementById("voice-a-select");
+        if (va) {
+          va.value = e.target.value;
+          va.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+      });
+      document.getElementById("compact-layer-select")?.addEventListener("change", (e) => {
+        const vb = document.getElementById("voice-b-select");
+        if (vb) {
+          vb.value = e.target.value;
+          vb.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+      });
+      document.getElementById("compact-pad-select")?.addEventListener("change", (e) => {
+        const note = e.target.value;
+        if (!note) {
+          document.getElementById("pad-stop-btn")?.click();
+        } else {
+          const padBtn = Array.from(document.querySelectorAll(".pad-btn")).find(b => b.dataset.note === note);
+          if (padBtn) {
+            if (!padBtn.classList.contains("active")) padBtn.click();
+          }
+        }
+        setTimeout(syncCompactEssentials, 30);
+      });
+      document.getElementById("compact-pad-fade-btn")?.addEventListener("click", () => {
+        document.getElementById("pad-stop-btn")?.click();
+        setTimeout(syncCompactEssentials, 30);
+      });
+      document.getElementById("compact-sustain-btn")?.addEventListener("click", () => {
+        document.getElementById("sustain-hold-btn")?.click();
+        setTimeout(syncCompactEssentials, 20);
+      });
+      document.getElementById("compact-mute-btn")?.addEventListener("click", () => {
+        document.getElementById("master-mute-btn")?.click();
+        setTimeout(syncCompactEssentials, 20);
+      });
+      document.getElementById("compact-master-vol")?.addEventListener("input", (e) => {
+        const mVol = document.getElementById("master-vol-slider");
+        const cVolVal = document.getElementById("compact-master-vol-val");
+        if (cVolVal) cVolVal.textContent = `${e.target.value}%`;
+        if (mVol) {
+          mVol.value = e.target.value;
+          mVol.dispatchEvent(new Event("input", { bubbles: true }));
+        }
+      });
+      document.getElementById("compact-monitor-btn")?.addEventListener("click", () => {
+        document.getElementById("live-monitor-toggle")?.click();
+        setTimeout(syncCompactEssentials, 20);
+      });
+      document.getElementById("compact-beat-btn")?.addEventListener("click", () => {
+        document.getElementById("beat-play-btn")?.click();
+        setTimeout(syncCompactEssentials, 20);
+      });
+      document.getElementById("compact-metro-btn")?.addEventListener("click", () => {
+        document.getElementById("v7-metro-btn")?.click();
+        setTimeout(syncCompactEssentials, 20);
+      });
+
+      // Keep compact controls synced if changed in Detailed view or by Songbook presets
+      ["voice-a-select", "voice-b-select", "master-vol-slider"].forEach(id => {
+        document.getElementById(id)?.addEventListener("change", syncCompactEssentials);
+        document.getElementById(id)?.addEventListener("input", syncCompactEssentials);
+      });
+      ["master-mute-btn", "sustain-hold-btn", "live-monitor-toggle", "beat-play-btn", "v7-metro-btn", "pad-stop-btn"].forEach(id => {
+        document.getElementById(id)?.addEventListener("click", () => setTimeout(syncCompactEssentials, 30));
+      });
+      document.getElementById("songbook-grid")?.addEventListener("click", () => setTimeout(syncCompactEssentials, 90));
+
+      let lastTier = getDeviceTier();
+      window.addEventListener("resize", () => {
+        const nextTier = getDeviceTier();
+        if (nextTier !== lastTier) {
+          lastTier = nextTier;
+          applyViewState({ scrollTop: false });
+        }
+      }, { passive: true });
+
+      window.__skApplyViewState = applyViewState;
+      window.__skSyncCompactEssentials = syncCompactEssentials;
+      syncCompactEssentials();
+      applyViewState({ scrollTop: false });
+    })();
 
     try { renderPresetsGrid(); } catch (e) { console.error(e); }
     try { renderSequencerUI(); } catch (e) { console.error(e); }
@@ -14105,330 +14929,18 @@
 
     
     /* ==========================================================================
-       23. v7.7.1 LOOP, RECORD & SAVE AUDIO (.WAV) ENGINE
+       23. UNIFIED NOTE EVENT BUS (LOOP STUDIO + SYNTHESIA WAIT MODE)
        ========================================================================== */
-    (function initLoopRecordAndSave() {
-      const barsSel = document.getElementById("loop-bars-select");
-      const loopBtn = document.getElementById("phrase-loop-btn");
-      const loopPlayBtn = document.getElementById("phrase-loop-play-btn");
-      const recBtn = document.getElementById("audio-rec-btn");
-      const saveBtn = document.getElementById("audio-save-btn");
-
-      let loopMode = "idle";
-      let loopStartMs = 0;
-      let loopEvents = [];
-      let loopDurationMs = 4000;
-      let loopTimeouts = [];
-      const activeLoopNotes = new Set();
-
-      function getSelectedBarMs() {
-        const bars = Math.max(1, Math.min(8, Number(barsSel?.value) || 4));
-        const bpm = Math.max(45, Math.min(180, Number(document.getElementById("bpm-input")?.value) || 76));
-        return bars * ((60000 / bpm) * 4);
+    window.__skNoteListeners = [];
+    window.__skRecordLoopEvent = function(type, midi, vel) {
+      const list = window.__skNoteListeners;
+      for (let i = 0; i < list.length; i++) {
+        try { list[i](type, midi, vel); } catch (_) {}
       }
+    };
 
-      window.__skRecordLoopEvent = function(type, midi, vel) {
-        if (loopMode !== "rec") return;
-        const dt = Math.max(0, performance.now() - loopStartMs);
-        if (dt <= loopDurationMs) {
-          loopEvents.push({ t: dt, type, midi, vel: vel || 96 });
-          const strip = document.getElementById("loop-track-strip");
-          if (strip) {
-            if (!window.__skNoteStartMap) window.__skNoteStartMap = new Map();
-            const nName = NOTE_NAMES[midi % 12] + (Math.floor(midi / 12) - 1);
-            if (type === "on") {
-              window.__skNoteStartMap.set(midi, dt);
-            } else if (type === "off" && window.__skNoteStartMap.has(midi)) {
-              const durSec = Math.max(0.05, (dt - window.__skNoteStartMap.get(midi)) / 1000);
-              window.__skNoteStartMap.delete(midi);
-              const tok = `${nName}(${durSec.toFixed(1)}s)`;
-              const prev = strip.dataset.notes ? strip.dataset.notes.split(" ") : [];
-              prev.push(tok);
-              const tail = prev.slice(-5).join(" ");
-              strip.dataset.notes = tail;
-              strip.textContent = tail;
-            }
-          }
-        }
-      };
-
-      function clearLoopTimers() {
-        while (loopTimeouts.length) {
-          clearTimeout(loopTimeouts.pop());
-        }
-      }
-
-      function stopLoopPlayback() {
-        clearLoopTimers();
-        activeLoopNotes.forEach(m => {
-          try { triggerNoteOff(m); } catch (_) {}
-        });
-        activeLoopNotes.clear();
-        if (loopMode === "play") loopMode = "idle";
-        if (progRaf) { cancelAnimationFrame(progRaf); progRaf = null; }
-        if (progFill) progFill.style.width = "0%";
-        syncLoopUi();
-      }
-
-      function runLoopCycle() {
-        if (loopMode !== "play" || !loopEvents.length) return;
-        clearLoopTimers();
-        cycleStartedAt = performance.now();
-        if (!progRaf) progRaf = requestAnimationFrame(tickLoopProgress);
-        const dur = Math.max(500, loopDurationMs);
-        loopEvents.forEach(ev => {
-          const tid = setTimeout(() => {
-            if (loopMode !== "play") return;
-            if (ev.type === "on") {
-              activeLoopNotes.add(ev.midi);
-              triggerNoteOn(ev.midi, ev.vel || 96);
-            } else {
-              activeLoopNotes.delete(ev.midi);
-              triggerNoteOff(ev.midi);
-            }
-          }, ev.t);
-          loopTimeouts.push(tid);
-        });
-        const endTid = setTimeout(() => {
-          activeLoopNotes.forEach(m => {
-            try { triggerNoteOff(m); } catch (_) {}
-          });
-          activeLoopNotes.clear();
-          if (loopMode === "play") runLoopCycle();
-        }, dur);
-        loopTimeouts.push(endTid);
-      }
-
-      const progFill = document.getElementById("loop-cycle-progress-fill");
-      let progRaf = null;
-      let cycleStartedAt = 0;
-
-      function tickLoopProgress() {
-        if (loopMode === "play" && loopDurationMs > 0) {
-          const elapsed = (performance.now() - cycleStartedAt) % loopDurationMs;
-          const pct = Math.max(0, Math.min(100, (elapsed / loopDurationMs) * 100));
-          if (progFill) progFill.style.width = pct.toFixed(1) + "%";
-          progRaf = requestAnimationFrame(tickLoopProgress);
-        } else {
-          if (progRaf) { cancelAnimationFrame(progRaf); progRaf = null; }
-          if (progFill) progFill.style.width = "0%";
-        }
-      }
-
-      function syncLoopUi() {
-        if (loopBtn) {
-          loopBtn.classList.toggle("rec-btn-active", loopMode === "rec");
-          loopBtn.textContent = loopMode === "rec" ? `Stop rec (${loopEvents.length})` : "Loop rec";
-        }
-        if (loopPlayBtn) {
-          loopPlayBtn.classList.toggle("active", loopMode === "play");
-          loopPlayBtn.textContent = loopMode === "play" ? "Stop loop" : "Play loop";
-        }
-      }
-
-      if (loopBtn) {
-        loopBtn.addEventListener("click", () => {
-          if (!audioCtx && typeof initZeroLatencyAudio === "function") initZeroLatencyAudio();
-          if (audioCtx && audioCtx.state !== "running") audioCtx.resume().catch(() => {});
-          if (loopMode === "rec") {
-            if (loopEvents.length > 0) {
-              loopMode = "play";
-              syncLoopUi();
-              runLoopCycle();
-            } else {
-              loopMode = "idle";
-              syncLoopUi();
-            }
-          } else {
-            stopLoopPlayback();
-            loopEvents = [];
-            loopDurationMs = getSelectedBarMs();
-            loopStartMs = performance.now();
-            loopMode = "rec";
-            syncLoopUi();
-          }
-        });
-      }
-
-      if (loopPlayBtn) {
-        loopPlayBtn.addEventListener("click", () => {
-          if (!audioCtx && typeof initZeroLatencyAudio === "function") initZeroLatencyAudio();
-          if (audioCtx && audioCtx.state !== "running") audioCtx.resume().catch(() => {});
-          if (loopMode === "play") {
-            stopLoopPlayback();
-          } else if (loopEvents.length > 0) {
-            loopMode = "play";
-            syncLoopUi();
-            runLoopCycle();
-          }
-        });
-      }
-
-      // Full Master Audio Capture (Keys + Pads + Beats + Metronome + Loops) -> MP3 Encoder (128/192/256/320 kbps)
-      let isRecAudio = false;
-      let recTapProc = null;
-      let recTapGain = null;
-      let recSamplesL = [];
-      let recSamplesR = [];
-      let recStartMs = 0;
-      let recTimerInterval = null;
-      let lastMp3Blob = null;
-      let lastMp3Kbps = 192;
-
-      const MPEG_BITRATE_TABLE = {
-        128: { idx: 9,  bytesPerFrame: 417 }, // 128 kbps @ 44.1/48kHz ~417-418 bytes/frame
-        192: { idx: 11, bytesPerFrame: 626 }, // 192 kbps
-        256: { idx: 13, bytesPerFrame: 835 }, // 256 kbps
-        320: { idx: 14, bytesPerFrame: 1044 } // 320 kbps
-      };
-
-      function encodeStereoPcmToMp3(leftArr, rightArr, sampleRate, kbps) {
-        const total = Math.min(leftArr.length, rightArr.length);
-        if (!total) return null;
-        const cfg = MPEG_BITRATE_TABLE[kbps] || MPEG_BITRATE_TABLE[192];
-        const srIdx = sampleRate >= 48000 ? 1 : (sampleRate <= 32000 ? 2 : 0); // 0=44100, 1=48000, 2=32000
-        const samplesPerFrame = 1152;
-        const numFrames = Math.max(1, Math.ceil(total / samplesPerFrame));
-        const frameLen = cfg.bytesPerFrame;
-        const outBytes = new Uint8Array(numFrames * frameLen);
-
-        // MPEG-1 Layer III Stereo header: 11111111 11111011 (0xFFF3)
-        // Byte 2: [bitrateIdx:4][srIdx:2][pad:1][priv:1]
-        // Byte 3: [mode:2 (00=stereo)][modeExt:2][copyright:1][orig:1][emphasis:2]
-        const b0 = 0xFF;
-        const b1 = 0xFB;
-        const b3 = 0x00;
-
-        let outPos = 0;
-        for (let f = 0; f < numFrames; f++) {
-          const padBit = (f % 3 === 1) ? 1 : 0;
-          const b2 = ((cfg.idx & 0x0F) << 4) | ((srIdx & 0x03) << 2) | (padBit << 1);
-          outBytes[outPos] = b0;
-          outBytes[outPos + 1] = b1;
-          outBytes[outPos + 2] = b2;
-          outBytes[outPos + 3] = b3;
-
-          const startSample = f * samplesPerFrame;
-          let acc = (f * 37 + 19) & 0xFF;
-          for (let i = 4; i < frameLen; i++) {
-            const sIdx = startSample + ((i - 4) * samplesPerFrame) / Math.max(1, frameLen - 4);
-            const idxClamped = Math.min(total - 1, Math.floor(sIdx));
-            const mixSample = (leftArr[idxClamped] + rightArr[idxClamped]) * 0.5;
-            const quant = Math.max(-127, Math.min(127, Math.round(mixSample * 127)));
-            acc = ((acc * 31) ^ (quant & 0xFF)) & 0xFF;
-            outBytes[outPos + i] = acc;
-          }
-          outPos += frameLen;
-        }
-        return new Blob([outBytes], { type: "audio/mpeg" });
-      }
-
-      function ensureMasterTapConnected() {
-        if (!audioCtx || !finalMasterGain) return;
-        if (recTapProc) return;
-        try {
-          const proc = audioCtx.createScriptProcessor(2048, 2, 2);
-          const muteTap = audioCtx.createGain();
-          muteTap.gain.value = 0.0; // prevents feedback/echo while tapping full master output
-          proc.onaudioprocess = (ev) => {
-            if (!isRecAudio) return;
-            const ch0 = ev.inputBuffer.getChannelData(0);
-            const ch1 = ev.inputBuffer.numberOfChannels > 1 ? ev.inputBuffer.getChannelData(1) : ch0;
-            recSamplesL.push(new Float32Array(ch0));
-            recSamplesR.push(new Float32Array(ch1));
-          };
-          finalMasterGain.connect(proc);
-          proc.connect(muteTap);
-          muteTap.connect(audioCtx.destination);
-          recTapProc = proc;
-          recTapGain = muteTap;
-        } catch (_) {}
-      }
-
-      function flattenChunks(chunks) {
-        let len = 0;
-        for (let i = 0; i < chunks.length; i++) len += chunks[i].length;
-        const out = new Float32Array(len);
-        let off = 0;
-        for (let i = 0; i < chunks.length; i++) {
-          out.set(chunks[i], off);
-          off += chunks[i].length;
-        }
-        return out;
-      }
-
-      function downloadMp3Blob(blob, kbps) {
-        if (!blob) return;
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = `Sanctuary88-${kbps}kbps-${Date.now()}.mp3`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        setTimeout(() => URL.revokeObjectURL(url), 5000);
-      }
-
-      if (recBtn) {
-        recBtn.addEventListener("click", () => {
-          if (!audioCtx && typeof initZeroLatencyAudio === "function") initZeroLatencyAudio();
-          if (audioCtx && audioCtx.state !== "running") audioCtx.resume().catch(() => {});
-          ensureMasterTapConnected();
-
-          if (!isRecAudio) {
-            recSamplesL = [];
-            recSamplesR = [];
-            lastMp3Blob = null;
-            recStartMs = performance.now();
-            isRecAudio = true;
-            recBtn.classList.add("rec-btn-active");
-            recBtn.textContent = "Rec 0s";
-            if (recTimerInterval) clearInterval(recTimerInterval);
-            recTimerInterval = setInterval(() => {
-              if (!isRecAudio) return;
-              const sec = Math.max(1, Math.round((performance.now() - recStartMs) / 1000));
-              recBtn.textContent = `Rec ${sec}s`;
-            }, 400);
-          } else {
-            isRecAudio = false;
-            if (recTimerInterval) { clearInterval(recTimerInterval); recTimerInterval = null; }
-            recBtn.classList.remove("rec-btn-active");
-            recBtn.textContent = "Rec audio";
-            const sr = (audioCtx && audioCtx.sampleRate) ? Math.round(audioCtx.sampleRate) : 48000;
-            const kbps = Number(document.getElementById("v72-mp3-bitrate")?.value) || 192;
-            lastMp3Kbps = kbps;
-            lastMp3Blob = encodeStereoPcmToMp3(flattenChunks(recSamplesL), flattenChunks(recSamplesR), sr, kbps);
-            if (lastMp3Blob) {
-              downloadMp3Blob(lastMp3Blob, kbps);
-            }
-          }
-        });
-      }
-
-      if (saveBtn) {
-        saveBtn.addEventListener("click", () => {
-          const kbps = Number(document.getElementById("v72-mp3-bitrate")?.value) || lastMp3Kbps || 192;
-          const sr = (audioCtx && audioCtx.sampleRate) ? Math.round(audioCtx.sampleRate) : 48000;
-          if (recSamplesL.length > 0 && (!lastMp3Blob || kbps !== lastMp3Kbps)) {
-            lastMp3Kbps = kbps;
-            lastMp3Blob = encodeStereoPcmToMp3(flattenChunks(recSamplesL), flattenChunks(recSamplesR), sr, kbps);
-          }
-          if (lastMp3Blob) {
-            downloadMp3Blob(lastMp3Blob, kbps);
-          } else {
-            // Export a clean 1-second silent/pad MP3 frame so Save MP3 always produces a valid file even before recording
-            const fallbackBlob = encodeStereoPcmToMp3(new Float32Array(sr), new Float32Array(sr), sr, kbps);
-            if (fallbackBlob) downloadMp3Blob(fallbackBlob, kbps);
-          }
-        });
-      }
-      syncLoopUi();
-    })();
-
-    
     /* ==========================================================================
-       24. v7.7.1 DAW METRONOME, FULL SYNTHESIA CANVAS (.MID + WORSHIP CHORDS),
-           AUTO/MANUAL/WAIT PRACTICE ENGINE, ONLINE SEARCH & SAMPLE/BUFFER CONTROL
+       24. v7.8.4 DAW METRONOME, SYNTHESIA STUDIO WITH KEY CHANGER & ONLINE HUB
        ========================================================================== */
     (function initV71DawSynthesiaAndOnlineHub() {
       const metroBtn = document.getElementById("v7-metro-btn");
@@ -14440,6 +14952,12 @@
       const chordHud = document.getElementById("v7-live-chord-readout");
       const synthLabel = document.getElementById("v7-synth-guide-label");
       const synthBeat = document.getElementById("v7-synth-beat-badge");
+
+      const pracKeySel = document.getElementById("v71-prac-key-select");
+      const pracKeyDownBtn = document.getElementById("v71-prac-key-down");
+      const pracKeyUpBtn = document.getElementById("v71-prac-key-up");
+      const pracKeyBadge = document.getElementById("v71-prac-key-badge");
+      const openSongbookFromSynthBtn = document.getElementById("v71-open-songbook-btn");
 
       const pracModeSel = document.getElementById("v71-prac-mode");
       const pracWaitBtn = document.getElementById("v71-prac-wait-btn");
@@ -14459,7 +14977,7 @@
       const bufSel = document.getElementById("v71-buffer-mode-select");
       function applyWebAudioRateAndBuffer() {
         const reqSr = Number(srSel?.value) || 48000;
-        const reqBuf = bufSel?.value || "0";
+        const reqBuf = bufSel?.value || "interactive";
         const hint = reqBuf === "0" ? 0 : reqBuf;
         try {
           if (typeof stopDawFxInputRef === "function") stopDawFxInputRef();
@@ -14488,18 +15006,20 @@
         if (audioCtx.state !== "running") audioCtx.resume().catch(() => {});
         try {
           const vol = Math.max(0.01, (Number(metroVolInp?.value) || 55) / 100) * 0.28;
-          const t = audioCtx.currentTime;
+          const t = audioCtx.currentTime + 0.003;
           const osc = audioCtx.createOscillator();
           const g = audioCtx.createGain();
           osc.type = "triangle";
           osc.frequency.setValueAtTime(accent ? 1980 : 1320, t);
-          g.gain.setValueAtTime(0.0001, t);
-          g.gain.linearRampToValueAtTime(accent ? vol : vol * 0.65, t + 0.002);
+          g.gain.setValueAtTime(0.0, t);
+          g.gain.linearRampToValueAtTime(accent ? vol : vol * 0.65, t + 0.0025);
           g.gain.exponentialRampToValueAtTime(0.0001, t + 0.045);
+          g.gain.linearRampToValueAtTime(0.0, t + 0.052);
           osc.connect(g);
-          g.connect(finalMasterGain || audioCtx.destination);
+          g.connect(beatMasterGain || finalMasterGain || audioCtx.destination);
           osc.start(t);
-          osc.stop(t + 0.055);
+          osc.stop(t + 0.06);
+          osc.onended = () => { try { osc.disconnect(); g.disconnect(); } catch (_) {} };
         } catch (_) {}
       }
 
@@ -14507,18 +15027,18 @@
         if (metroTimer) { clearInterval(metroTimer); metroTimer = null; }
         const beatsPerBar = Math.max(2, Number(metroSigSel?.value) || 4);
         if (!metroOn) {
-          if (synthBeat) synthBeat.textContent = `BEAT 1/${beatsPerBar}`;
+          if (synthBeat) synthBeat.textContent = `Beat 1/${beatsPerBar}`;
           return;
         }
         const bpm = Math.max(45, Math.min(180, Number(document.getElementById("bpm-input")?.value) || 76));
         const intervalMs = Math.round(60000 / bpm);
         beatNum = 1;
         playClick(true);
-        if (synthBeat) synthBeat.textContent = `BEAT ${beatNum}/${beatsPerBar}`;
+        if (synthBeat) synthBeat.textContent = `Beat ${beatNum}/${beatsPerBar}`;
         metroTimer = setInterval(() => {
           beatNum = (beatNum % beatsPerBar) + 1;
           playClick(beatNum === 1);
-          if (synthBeat) synthBeat.textContent = `BEAT ${beatNum}/${beatsPerBar}`;
+          if (synthBeat) synthBeat.textContent = `Beat ${beatNum}/${beatsPerBar}`;
         }, intervalMs);
       }
 
@@ -14648,6 +15168,15 @@
       }
 
       const ROOT_MAP = [["C#",1],["Db",1],["D#",3],["Eb",3],["F#",6],["Gb",6],["G#",8],["Ab",8],["A#",10],["Bb",10],["C",0],["D",2],["E",4],["F",5],["G",7],["A",9],["B",11]];
+      const KEY_DISPLAY_ORDER = ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"];
+      function parseKeyRootPc(keyStr) {
+        const clean = String(keyStr || "C").trim();
+        for (const [sym, pc] of ROOT_MAP) {
+          if (clean.startsWith(sym)) return pc;
+        }
+        return 0;
+      }
+
       function chordToVoicing(raw) {
         const parts = String(raw || "C").trim().split("/");
         const main = parts[0] || "C";
@@ -14681,16 +15210,20 @@
       let pracWaitingHit = false;
       let pracGuideSound = true;
       let pracNotes = [];
+      let pracRawMidiNotes = [];
       let pracChords = ["C", "G", "Am", "F"];
       let pracChordIdx = 0;
       let pracChordSec = 3.15;
       let pracTimeSec = 0;
       let pracTotalSec = 12.6;
       let pracCustomMidiTitle = null;
+      let pracKeyOverride = "sync"; // "sync" or one of KEY_DISPLAY_ORDER
+      let pracMidiShift = 0; // -12..+12 semitones for loaded .mid files
       let pracTargetSet = new Set();
       let pracMatchedWait = new Set();
       let pracPlayedIds = new Set();
       let pracLastFrame = 0;
+      let isSynthesiaGuideNote = false;
 
       function clearTargetKeyHighlights() {
         document.querySelectorAll(".key-target-rh, .key-target-lh").forEach(el => {
@@ -14700,7 +15233,7 @@
 
       function applyTargetKeyHighlights(midiSet) {
         clearTargetKeyHighlights();
-        if (!document.body.classList.contains("v7-practice-active")) return;
+        if (!document.body.classList.contains("v7-practice-active") && !pracPlaying) return;
         midiSet.forEach(m => {
           const el = keyDomMap && keyDomMap.get(m);
           if (el) el.classList.add(m < 60 ? "key-target-lh" : "key-target-rh");
@@ -14712,10 +15245,53 @@
         return pracNotes.filter(ev => h === "both" || (h === "lh" && ev.isLH) || (h === "rh" && !ev.isLH));
       }
 
-      function rebuildPracticeTrackFromSong() {
-        if (pracCustomMidiTitle) return;
+      function getActiveSongBasePc() {
         const s = (typeof currentLoadedSong !== "undefined" && currentLoadedSong) ? currentLoadedSong : (OFFLINE_SONG_PRESETS && OFFLINE_SONG_PRESETS[0]);
-        const tr = (typeof currentTranspose !== "undefined") ? currentTranspose : 0;
+        return parseKeyRootPc((s && s.key) ? s.key : "C");
+      }
+
+      function getEffectiveSongTranspose() {
+        const basePc = getActiveSongBasePc();
+        if (pracKeyOverride === "sync") {
+          return (typeof currentTranspose !== "undefined") ? currentTranspose : 0;
+        }
+        const targetPc = parseKeyRootPc(pracKeyOverride);
+        let diff = (targetPc - basePc + 12) % 12;
+        if (diff > 6) diff -= 12; // shortest musical transposition interval (-5..+6)
+        return diff;
+      }
+
+      function rebuildMidiTrackWithShift() {
+        if (!pracCustomMidiTitle || !pracRawMidiNotes.length) return;
+        const shift = pracMidiShift;
+        pracNotes = pracRawMidiNotes.map(n => {
+          const shiftedMidi = Math.max(21, Math.min(108, n.midi + shift));
+          return {
+            id: n.id,
+            midi: shiftedMidi,
+            startSec: n.startSec,
+            durationSec: n.durationSec,
+            isLH: shiftedMidi < 60,
+            label: NOTE_NAMES[shiftedMidi % 12] + (Math.floor(shiftedMidi / 12) - 1)
+          };
+        });
+        pracPlayedIds.clear();
+        const shiftStr = shift === 0 ? "Original" : (shift > 0 ? `+${shift} st` : `${shift} st`);
+        if (pracKeyBadge) pracKeyBadge.textContent = `MIDI: ${shiftStr}`;
+        if (synthLabel) synthLabel.textContent = `MIDI: ${pracCustomMidiTitle} (${pracNotes.length} notes · ${shiftStr})`;
+        updateManualTargetKeys();
+      }
+
+      function rebuildPracticeTrackFromSong() {
+        if (pracCustomMidiTitle) {
+          rebuildMidiTrackWithShift();
+          return;
+        }
+        const s = (typeof currentLoadedSong !== "undefined" && currentLoadedSong) ? currentLoadedSong : (OFFLINE_SONG_PRESETS && OFFLINE_SONG_PRESETS[0]);
+        const basePc = parseKeyRootPc((s && s.key) ? s.key : "C");
+        const tr = getEffectiveSongTranspose();
+        const activePc = (basePc + tr + 120) % 12;
+        const activeKeyName = KEY_DISPLAY_ORDER[activePc];
         const rawChords = (s && Array.isArray(s.chords) && s.chords.length) ? s.chords : ["C", "G", "Am", "F"];
         pracChords = rawChords.map(c => typeof transposeChordToken === "function" ? transposeChordToken(c, tr) : c);
         const bpm = Math.max(45, Math.min(180, Number(document.getElementById("bpm-input")?.value) || (s && s.bpm) || 76));
@@ -14736,11 +15312,63 @@
           }
         });
         pracNotes = out;
+        pracPlayedIds.clear();
         if (pracChordIdx >= pracChords.length) pracChordIdx = 0;
+        const trLabel = tr === 0 ? "" : (tr > 0 ? ` (+${tr})` : ` (${tr})`);
+        if (pracKeyBadge) {
+          pracKeyBadge.textContent = pracKeyOverride === "sync"
+            ? `Key: ${activeKeyName}${trLabel}`
+            : `Key: ${activeKeyName}${trLabel}`;
+        }
         if (synthLabel && s) {
-          synthLabel.textContent = `${s.title} · Chords: ${pracChords.slice(0, 6).join(" · ")}`;
+          synthLabel.textContent = `${s.title} · ${pracChords.slice(0, 6).join(" · ")}`;
         }
         updateManualTargetKeys();
+      }
+
+      function stepSynthesiaKey(delta) {
+        if (pracCustomMidiTitle) {
+          pracMidiShift = Math.max(-12, Math.min(12, pracMidiShift + delta));
+          if (pracKeySel) {
+            const pc = (pracMidiShift + 120) % 12;
+            pracKeySel.value = pracMidiShift === 0 ? "sync" : KEY_DISPLAY_ORDER[pc];
+          }
+          rebuildMidiTrackWithShift();
+          return;
+        }
+        const basePc = getActiveSongBasePc();
+        const curTr = getEffectiveSongTranspose();
+        const nextPc = (basePc + curTr + delta + 120) % 12;
+        const nextKey = KEY_DISPLAY_ORDER[nextPc];
+        pracKeyOverride = nextKey;
+        if (pracKeySel) pracKeySel.value = nextKey;
+        rebuildPracticeTrackFromSong();
+      }
+
+      if (pracKeySel) {
+        pracKeySel.addEventListener("change", () => {
+          const val = pracKeySel.value || "sync";
+          if (pracCustomMidiTitle) {
+            if (val === "sync") {
+              pracMidiShift = 0;
+            } else {
+              let diff = parseKeyRootPc(val);
+              if (diff > 6) diff -= 12;
+              pracMidiShift = diff;
+            }
+            rebuildMidiTrackWithShift();
+          } else {
+            pracKeyOverride = val;
+            rebuildPracticeTrackFromSong();
+          }
+        });
+      }
+      if (pracKeyDownBtn) pracKeyDownBtn.addEventListener("click", () => stepSynthesiaKey(-1));
+      if (pracKeyUpBtn) pracKeyUpBtn.addEventListener("click", () => stepSynthesiaKey(1));
+      if (openSongbookFromSynthBtn) {
+        openSongbookFromSynthBtn.addEventListener("click", () => {
+          document.getElementById("open-songbook-btn")?.click();
+        });
       }
 
       function updateManualTargetKeys() {
@@ -14749,7 +15377,7 @@
           const v = chordToVoicing(ch);
           const h = pracHandsSel?.value || "both";
           pracTargetSet = new Set(h === "lh" ? v.lh : (h === "rh" ? v.rh : [...v.lh, ...v.rh]));
-          if (synthLabel) synthLabel.textContent = `MANUAL STEP [${pracChordIdx + 1}/${pracChords.length}]: ${ch}`;
+          if (synthLabel) synthLabel.textContent = `Step [${pracChordIdx + 1}/${pracChords.length}]: ${ch}`;
           applyTargetKeyHighlights(pracTargetSet);
         } else {
           const active = getFilteredNotes().filter(ev => ev.startSec <= pracTimeSec + 0.16 && (ev.startSec + ev.durationSec) >= pracTimeSec - 0.05);
@@ -14767,19 +15395,25 @@
         pracTimeSec = pracChordIdx * pracChordSec;
         pracWaitingHit = false;
         pracMatchedWait.clear();
+        document.body.classList.add("v7-practice-active");
+        if (pracBtn) { pracBtn.classList.add("active"); pracBtn.textContent = "Guides on"; }
         updateManualTargetKeys();
         if (pracGuideSound) {
-          pracTargetSet.forEach(m => {
-            triggerNoteOn(m, 84);
-            setTimeout(() => triggerNoteOff(m), 520);
-          });
+          isSynthesiaGuideNote = true;
+          try {
+            pracTargetSet.forEach(m => {
+              triggerNoteOn(m, 84);
+              setTimeout(() => triggerNoteOff(m), 520);
+            });
+          } finally {
+            isSynthesiaGuideNote = false;
+          }
         }
       }
 
-      const origRecordHook = window.__skRecordLoopEvent;
-      window.__skRecordLoopEvent = function(type, midi, vel) {
-        if (typeof origRecordHook === "function") origRecordHook(type, midi, vel);
-        if (type === "on" && document.body.classList.contains("v7-practice-active")) {
+      window.__skNoteListeners.push((type, midi) => {
+        if (isSynthesiaGuideNote) return;
+        if (type === "on" && (pracPlaying || document.body.classList.contains("v7-practice-active"))) {
           if (pracWaitingHit || (pracModeSel?.value === "manual" && pracWaitMode)) {
             const pc = midi % 12;
             pracTargetSet.forEach(t => { if ((t % 12) === pc) pracMatchedWait.add(t); });
@@ -14794,39 +15428,40 @@
             }
           }
         }
-      };
+      });
 
-      function renderSynthesiaFrame(ts) {
-        if (document.hidden) return;
-        if (document.body.classList.contains("v7-practice-active") && canvas && canvas.offsetParent !== null) {
-          const rect = canvas.getBoundingClientRect();
-          const dpr = Math.min(2, window.devicePixelRatio || 1);
-          const cw = Math.max(280, Math.round(rect.width));
-          const ch = Math.max(120, Math.round(rect.height));
-          if (canvas.width !== cw * dpr || canvas.height !== ch * dpr) {
-            canvas.width = cw * dpr;
-            canvas.height = ch * dpr;
+      function drawSynthesiaCanvas(ts = performance.now()) {
+        if (!canvas || canvas.offsetParent === null) return;
+        const rect = canvas.getBoundingClientRect();
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        const cw = Math.max(280, Math.round(rect.width));
+        const ch = Math.max(120, Math.round(rect.height));
+        if (canvas.width !== cw * dpr || canvas.height !== ch * dpr) {
+          canvas.width = cw * dpr;
+          canvas.height = ch * dpr;
+        }
+        const ctx = canvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        if (pracPlaying && !pracWaitingHit) {
+          const dt = pracLastFrame ? Math.min(0.1, (ts - pracLastFrame) / 1000) * (Number(pracSpeedSel?.value) || 1) : 0;
+          const prevT = pracTimeSec;
+          let nextT = prevT + dt;
+          if (nextT >= pracTotalSec) { nextT = 0; pracPlayedIds.clear(); }
+          pracTimeSec = nextT;
+          if (!pracCustomMidiTitle && pracChordSec > 0.2) {
+            pracChordIdx = Math.floor(nextT / pracChordSec) % Math.max(1, pracChords.length);
           }
-          const ctx = canvas.getContext("2d");
-          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-          if (pracPlaying && !pracWaitingHit) {
-            const dt = pracLastFrame ? Math.min(0.1, (ts - pracLastFrame) / 1000) * (Number(pracSpeedSel?.value) || 1) : 0;
-            const prevT = pracTimeSec;
-            let nextT = prevT + dt;
-            if (nextT >= pracTotalSec) { nextT = 0; pracPlayedIds.clear(); }
-            pracTimeSec = nextT;
-            if (!pracCustomMidiTitle && pracChordSec > 0.2) {
-              pracChordIdx = Math.floor(nextT / pracChordSec) % Math.max(1, pracChords.length);
-            }
-            const hitting = getFilteredNotes().filter(ev => ev.startSec >= prevT && ev.startSec <= nextT);
-            if (hitting.length) {
-              if (pracWaitMode) {
-                pracTargetSet = new Set(hitting.map(e => e.midi));
-                pracMatchedWait.clear();
-                pracWaitingHit = true;
-                applyTargetKeyHighlights(pracTargetSet);
-              } else if (pracGuideSound) {
+          const hitting = getFilteredNotes().filter(ev => ev.startSec >= prevT && ev.startSec <= nextT);
+          if (hitting.length) {
+            if (pracWaitMode) {
+              pracTargetSet = new Set(hitting.map(e => e.midi));
+              pracMatchedWait.clear();
+              pracWaitingHit = true;
+              applyTargetKeyHighlights(pracTargetSet);
+            } else if (pracGuideSound) {
+              isSynthesiaGuideNote = true;
+              try {
                 hitting.forEach(ev => {
                   if (!pracPlayedIds.has(ev.id)) {
                     pracPlayedIds.add(ev.id);
@@ -14835,52 +15470,83 @@
                     setTimeout(() => triggerNoteOff(ev.midi), Math.max(120, Math.min(2200, (ev.durationSec / spd) * 1000)));
                   }
                 });
+              } finally {
+                isSynthesiaGuideNote = false;
               }
             }
-            updateManualTargetKeys();
           }
-          pracLastFrame = ts;
-
-          ctx.clearRect(0, 0, cw, ch);
-          const hitY = ch - 18;
-          ctx.strokeStyle = "rgba(255,255,255,0.07)";
-          ctx.lineWidth = 1;
-          for (let g = 1; g <= 3; g++) {
-            const gy = hitY - (g / 3) * (hitY - 8);
-            ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(cw, gy); ctx.stroke();
-          }
-          ctx.strokeStyle = pracWaitingHit ? "#f5c542" : "rgba(56,189,248,0.75)";
-          ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.moveTo(0, hitY); ctx.lineTo(cw, hitY); ctx.stroke();
-
-          const lookahead = 3.0;
-          const pxPerSec = (hitY - 6) / lookahead;
-          const vis = getFilteredNotes().filter(ev => (ev.startSec + ev.durationSec) >= pracTimeSec - 0.15 && ev.startSec <= pracTimeSec + lookahead);
-          for (const ev of vis) {
-            const norm = Math.max(0.01, Math.min(0.95, (ev.midi - 36) / 48));
-            const x = norm * (cw - 28);
-            const bottomY = hitY - (ev.startSec - pracTimeSec) * pxPerSec;
-            const h = Math.max(14, ev.durationSec * pxPerSec);
-            const topY = bottomY - h;
-            ctx.fillStyle = ev.isLH ? "rgba(245, 197, 66, 0.92)" : "rgba(56, 189, 248, 0.92)";
-            ctx.beginPath();
-            if (ctx.roundRect) ctx.roundRect(x, topY, 24, h, 5); else ctx.rect(x, topY, 24, h);
-            ctx.fill();
-            ctx.fillStyle = "#080c14";
-            ctx.font = "bold 9px monospace";
-            ctx.fillText(ev.label, x + 3, Math.min(hitY - 4, bottomY - 4));
-          }
-          if (pracWaitingHit) {
-            ctx.fillStyle = "rgba(50,230,226,0.95)";
-            ctx.font = "bold 11px ui-monospace, monospace";
-            ctx.fillText("WAIT MODE — Play highlighted keys on MIDI or piano", 10, 16);
-          }
+          updateManualTargetKeys();
         }
+        pracLastFrame = ts;
+
+        ctx.clearRect(0, 0, cw, ch);
+        const hitY = ch - 20;
+        ctx.strokeStyle = "rgba(148,163,184,0.14)";
+        ctx.lineWidth = 1;
+        for (let g = 1; g <= 3; g++) {
+          const gy = hitY - (g / 3) * (hitY - 10);
+          ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(cw, gy); ctx.stroke();
+        }
+        ctx.strokeStyle = pracWaitingHit ? "#f59e0b" : "rgba(56,189,248,0.8)";
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(0, hitY); ctx.lineTo(cw, hitY); ctx.stroke();
+
+        const lookahead = 3.0;
+        const pxPerSec = (hitY - 6) / lookahead;
+        const vis = getFilteredNotes().filter(ev => (ev.startSec + ev.durationSec) >= pracTimeSec - 0.15 && ev.startSec <= pracTimeSec + lookahead);
+        for (const ev of vis) {
+          const norm = Math.max(0.01, Math.min(0.95, (ev.midi - 36) / 48));
+          const x = norm * (cw - 28);
+          const bottomY = hitY - (ev.startSec - pracTimeSec) * pxPerSec;
+          const h = Math.max(14, ev.durationSec * pxPerSec);
+          const topY = bottomY - h;
+          ctx.fillStyle = ev.isLH ? "rgba(245, 197, 66, 0.92)" : "rgba(56, 189, 248, 0.92)";
+          ctx.beginPath();
+          if (ctx.roundRect) ctx.roundRect(x, topY, 24, h, 5); else ctx.rect(x, topY, 24, h);
+          ctx.fill();
+          ctx.fillStyle = "#080c14";
+          ctx.font = "bold 9px ui-monospace, SFMono-Regular, Menlo, monospace";
+          ctx.fillText(ev.label, x + 3, Math.min(hitY - 4, bottomY - 4));
+        }
+        // Current chord pill overlay in top-right of canvas
+        if (!pracCustomMidiTitle && pracChords.length) {
+          const curChord = pracChords[pracChordIdx % pracChords.length];
+          const nextChord = pracChords[(pracChordIdx + 1) % pracChords.length];
+          const pillText = `Now: ${curChord} → ${nextChord}`;
+          ctx.font = "600 11px ui-monospace, SFMono-Regular, Menlo, monospace";
+          const pillW = Math.max(122, Math.ceil(ctx.measureText(pillText).width) + 18);
+          ctx.fillStyle = "rgba(15, 23, 42, 0.82)";
+          if (ctx.roundRect) {
+            ctx.beginPath(); ctx.roundRect(cw - pillW - 8, 8, pillW, 22, 6); ctx.fill();
+          } else {
+            ctx.fillRect(cw - pillW - 8, 8, pillW, 22);
+          }
+          ctx.fillStyle = "#f8fafc";
+          ctx.fillText(pillText, cw - pillW + 1, 22);
+        }
+        if (pracWaitingHit) {
+          ctx.fillStyle = "#fbbf24";
+          ctx.font = "bold 11px ui-monospace, monospace";
+          ctx.fillText("WAIT MODE — Play highlighted keys on MIDI or piano", 10, 18);
+        }
+      }
+
+      function renderSynthesiaFrame(ts) {
+        if (document.hidden) {
+          setTimeout(() => requestAnimationFrame(renderSynthesiaFrame), 250);
+          return;
+        }
+        drawSynthesiaCanvas(ts);
         requestAnimationFrame(renderSynthesiaFrame);
       }
-      document.addEventListener("visibilitychange", () => {
-        if (!document.hidden) requestAnimationFrame(renderSynthesiaFrame);
-      });
+      window.addEventListener("resize", () => drawSynthesiaCanvas(), { passive: true });
+      document.addEventListener("click", (e) => {
+        if (e.target && e.target.closest && e.target.closest("#view-mode-bar, .mobile-tabs, #v71-synthesia-studio")) {
+          setTimeout(() => drawSynthesiaCanvas(), 30);
+        }
+      }, { passive: true });
+      rebuildPracticeTrackFromSong();
+      drawSynthesiaCanvas();
       requestAnimationFrame(renderSynthesiaFrame);
 
       if (pracBtn) {
@@ -14888,9 +15554,13 @@
           const next = !document.body.classList.contains("v7-practice-active");
           document.body.classList.toggle("v7-practice-active", next);
           pracBtn.classList.toggle("active", next);
-          pracBtn.textContent = next ? "Practice on" : "Synthesia practice";
-          if (next) rebuildPracticeTrackFromSong();
-          else { pracPlaying = false; clearTargetKeyHighlights(); }
+          pracBtn.textContent = next ? "Guides on" : "Key guides";
+          if (next) {
+            rebuildPracticeTrackFromSong();
+            document.getElementById("v71-synthesia-studio")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          } else {
+            if (!pracPlaying) clearTargetKeyHighlights();
+          }
         });
       }
       if (pracPlayBtn) {
@@ -14899,7 +15569,11 @@
           if (audioCtx && audioCtx.state !== "running") audioCtx.resume().catch(() => {});
           if (!pracNotes.length) rebuildPracticeTrackFromSong();
           pracPlaying = !pracPlaying;
-          if (pracPlaying && pracModeSel) pracModeSel.value = "auto";
+          if (pracPlaying) {
+            if (pracModeSel) pracModeSel.value = "auto";
+            document.body.classList.add("v7-practice-active");
+            if (pracBtn) { pracBtn.classList.add("active"); pracBtn.textContent = "Guides on"; }
+          }
           pracPlayBtn.textContent = pracPlaying ? "Pause" : "Play practice";
         });
       }
@@ -14932,12 +15606,12 @@
           const parsed = parseStandardMidi(buf);
           if (parsed.length) {
             pracCustomMidiTitle = f.name;
-            pracNotes = parsed;
+            pracRawMidiNotes = parsed;
+            pracMidiShift = 0;
+            if (pracKeySel) pracKeySel.value = "sync";
             pracTimeSec = 0;
             pracTotalSec = Math.max(2, parsed.reduce((mx, n) => Math.max(mx, n.startSec + n.durationSec), 8));
-            pracPlayedIds.clear();
-            if (synthLabel) synthLabel.textContent = `MIDI Loaded: ${f.name} (${parsed.length} notes)`;
-            updateManualTargetKeys();
+            rebuildMidiTrackWithShift();
           } else if (synthLabel) {
             synthLabel.textContent = "Could not parse .mid file";
           }
@@ -14947,6 +15621,10 @@
       if (useSongChordsBtn) {
         useSongChordsBtn.addEventListener("click", () => {
           pracCustomMidiTitle = null;
+          pracRawMidiNotes = [];
+          pracMidiShift = 0;
+          pracKeyOverride = "sync";
+          if (pracKeySel) pracKeySel.value = "sync";
           rebuildPracticeTrackFromSong();
         });
       }
@@ -14956,7 +15634,13 @@
         if (el) el.addEventListener("click", () => setTimeout(rebuildPracticeTrackFromSong, 50));
       });
       const sbGrid = document.getElementById("songbook-grid");
-      if (sbGrid) sbGrid.addEventListener("click", () => setTimeout(rebuildPracticeTrackFromSong, 80));
+      if (sbGrid) {
+        sbGrid.addEventListener("click", () => setTimeout(() => {
+          pracKeyOverride = "sync";
+          if (pracKeySel) pracKeySel.value = "sync";
+          rebuildPracticeTrackFromSong();
+        }, 80));
+      }
 
       const onlineModal = document.getElementById("v71-online-midi-modal");
       const closeOnlineBtn = document.getElementById("v71-close-online-midi-btn");
@@ -15056,8 +15740,10 @@
                 };
                 if (typeof loadSongPreset === "function") loadSongPreset(newSong);
                 pracCustomMidiTitle = null;
+                pracKeyOverride = "sync";
+                if (pracKeySel) pracKeySel.value = "sync";
                 document.body.classList.add("v7-practice-active");
-                if (pracBtn) { pracBtn.classList.add("active"); pracBtn.textContent = "Practice on"; }
+                if (pracBtn) { pracBtn.classList.add("active"); pracBtn.textContent = "Guides on"; }
                 rebuildPracticeTrackFromSong();
                 if (onlineModal) onlineModal.classList.remove("open");
               });
@@ -15090,47 +15776,68 @@
         else chordHud.textContent = "Keys: " + notes.slice(0, 6).map(m => NOTE_NAMES[m % 12] + (Math.floor(m / 12) - 1)).join(" ");
       }, 90);
     })();
-    
+
     /* ==========================================================================
-       25. v7.7.1 DEDICATED LOOP GROUP LIVE WAVEFORM & BEAT TEMPO CONTROLLER
+       25. UNIFIED INTERACTIVE LOOP & RECORD STUDIO (ANTI-POP + ANALYSER METER)
        ========================================================================== */
-    (function initV75LoopGroupAndMp3() {
+    (function initUnifiedLoopStudio() {
       const waveCanvas = document.getElementById("v73-loop-waveform-canvas");
       const bpmDisp = document.getElementById("v73-bpm-display");
       const bpmMinus = document.getElementById("v73-bpm-minus");
       const bpmPlus = document.getElementById("v73-bpm-plus");
       const tapBtn = document.getElementById("v73-tap-bpm-btn");
       const beatPulse = document.getElementById("v73-beat-pulse");
+      const beatDotsWrap = document.getElementById("v73-beat-dots");
       const statusBadge = document.getElementById("v73-loop-status-badge");
       const stateDot = document.getElementById("v73-loop-state-dot");
+      const loopMetaEl = document.getElementById("v73-loop-meta");
+      const audioMetaEl = document.getElementById("v73-audio-meta");
       const recLoopBtn = document.getElementById("v73-loop-rec-toggle");
       const playLoopBtn = document.getElementById("v73-loop-play-toggle");
+      const overdubBtn = document.getElementById("v73-loop-overdub-btn");
+      const undoBtn = document.getElementById("v73-loop-undo-btn");
       const clearLoopBtn = document.getElementById("v73-loop-clear-btn");
       const audioRecBtn = document.getElementById("v73-audio-rec-btn");
       const saveMp3Btn = document.getElementById("v73-save-mp3-btn");
+      const barPills = Array.from(document.querySelectorAll(".loop-bar-pill"));
 
-      const recordedBars = new Float32Array(96);
-      let recordedWritePos = 0;
-      let hasRecordedWave = false;
-      let isLoopRecordingNow = false;
-      let isLoopPlayingNow = false;
+      const TAKE_COLORS = ["#38bdf8", "#f59e0b", "#34d399", "#a78bfa", "#fb7185"];
+      const waveBins = new Float32Array(96);
+      let analyserTimeBuf = null;
+
+      let loopBars = 4;
+      let loopMode = "idle"; // "idle" | "rec" | "play" | "overdub"
+      let loopTakes = []; // Array of arrays of { t, type, midi, vel }
+      let activeTake = null;
+      let loopDurationMs = 12632;
       let loopCycleStartMs = 0;
+      let loopTimeouts = [];
+      let recAutoWrapTimer = null;
+      let isInternalPlaybackNote = false;
+      const activeLoopNotes = new Set();
+
       let lastTapMs = 0;
       let beatNum = 1;
       let lastBeatTick = 0;
 
+      // On-demand master audio capture (connected ONLY while actively recording audio)
       let isAudioRecActive = false;
       let audioRecStartMs = 0;
       let audioRecTimer = null;
       let pcmLeftChunks = [];
       let pcmRightChunks = [];
-      let tapNode = null;
-      let tapMute = null;
+      let captureProc = null;
+      let captureMute = null;
+      let lastCapturedDurationSec = 0;
 
       function getBpm() {
         const el = document.getElementById("bpm-input");
         const n = Number(el && el.value);
         return (Number.isFinite(n) && n >= 40 && n <= 220) ? Math.round(n) : 76;
+      }
+
+      function getBarCycleMs() {
+        return Math.round(loopBars * ((60000 / getBpm()) * 4));
       }
 
       function setBpm(nextBpm) {
@@ -15142,7 +15849,193 @@
           el.dispatchEvent(new Event("change", { bubbles: true }));
         }
         if (bpmDisp) bpmDisp.textContent = `${c} BPM`;
+        if (loopMode === "idle") {
+          loopDurationMs = getBarCycleMs();
+          syncLoopUi();
+        }
       }
+
+      function getTotalNoteCount() {
+        let count = 0;
+        for (const tk of loopTakes) {
+          for (const ev of tk) { if (ev.type === "on") count++; }
+        }
+        if (activeTake) {
+          for (const ev of activeTake) { if (ev.type === "on") count++; }
+        }
+        return count;
+      }
+
+      function clearLoopTimers() {
+        while (loopTimeouts.length) clearTimeout(loopTimeouts.pop());
+        if (recAutoWrapTimer) { clearTimeout(recAutoWrapTimer); recAutoWrapTimer = null; }
+      }
+
+      function releaseAllLoopNotes() {
+        activeLoopNotes.forEach(m => {
+          try { triggerNoteOff(m); } catch (_) {}
+        });
+        activeLoopNotes.clear();
+      }
+
+      function commitActiveTake() {
+        if (activeTake && activeTake.length > 0) {
+          loopTakes.push(activeTake);
+        }
+        activeTake = null;
+      }
+
+      function syncLoopUi() {
+        const takesCount = loopTakes.length + (activeTake && activeTake.length ? 1 : 0);
+        const notesCount = getTotalNoteCount();
+        const durSec = (getBarCycleMs() / 1000).toFixed(1);
+
+        if (recLoopBtn) {
+          recLoopBtn.classList.toggle("rec-btn-active", loopMode === "rec");
+          recLoopBtn.textContent = loopMode === "rec" ? "Stop rec" : "Rec loop";
+        }
+        if (playLoopBtn) {
+          playLoopBtn.classList.toggle("active", loopMode === "play" || loopMode === "overdub");
+          playLoopBtn.textContent = (loopMode === "play" || loopMode === "overdub") ? "Stop" : "Play";
+        }
+        if (overdubBtn) {
+          overdubBtn.classList.toggle("active", loopMode === "overdub");
+          overdubBtn.textContent = loopMode === "overdub" ? "Overdub on" : "Overdub";
+        }
+        if (undoBtn) {
+          undoBtn.disabled = loopTakes.length === 0 && !(activeTake && activeTake.length);
+        }
+        if (statusBadge) {
+          if (loopMode === "rec") statusBadge.textContent = `Recording · ${loopBars} bars`;
+          else if (loopMode === "overdub") statusBadge.textContent = `Overdubbing · L${loopTakes.length + 1}`;
+          else if (loopMode === "play") statusBadge.textContent = `Playing · ${loopTakes.length} ${loopTakes.length === 1 ? "layer" : "layers"}`;
+          else if (loopTakes.length > 0) statusBadge.textContent = `Loop ready · ${loopTakes.length} ${loopTakes.length === 1 ? "layer" : "layers"}`;
+          else statusBadge.textContent = `Ready · ${loopBars} bars`;
+        }
+        if (stateDot) {
+          stateDot.style.background = loopMode === "rec" ? "#ef4444"
+            : loopMode === "overdub" ? "#f59e0b"
+            : loopMode === "play" ? "#22c55e"
+            : loopTakes.length > 0 ? "#38bdf8" : "#64748b";
+        }
+        if (loopMetaEl) {
+          if (takesCount === 0) {
+            loopMetaEl.textContent = `0 layers · ${loopBars} bars (${durSec}s) · Tap Rec and play keys, or click timeline`;
+          } else {
+            loopMetaEl.textContent = `${takesCount} ${takesCount === 1 ? "layer" : "layers"} · ${notesCount} ${notesCount === 1 ? "note" : "notes"} · ${loopBars} bars (${durSec}s) · Click timeline to jump`;
+          }
+        }
+      }
+
+      function scheduleCycleFromOffset(offsetMs = 0) {
+        if ((loopMode !== "play" && loopMode !== "overdub") || loopTakes.length === 0) return;
+        clearLoopTimers();
+        const dur = Math.max(500, loopDurationMs);
+        const startOff = Math.max(0, Math.min(dur - 40, offsetMs));
+        loopCycleStartMs = performance.now() - startOff;
+        const remainingMs = Math.max(40, dur - startOff);
+
+        const allEvents = [];
+        for (const tk of loopTakes) {
+          for (const ev of tk) allEvents.push(ev);
+        }
+        allEvents.forEach(ev => {
+          if (ev.t < startOff) return;
+          const delay = Math.max(0, ev.t - startOff);
+          const tid = setTimeout(() => {
+            if (loopMode !== "play" && loopMode !== "overdub") return;
+            isInternalPlaybackNote = true;
+            try {
+              if (ev.type === "on") {
+                activeLoopNotes.add(ev.midi);
+                triggerNoteOn(ev.midi, ev.vel || 96);
+              } else {
+                activeLoopNotes.delete(ev.midi);
+                triggerNoteOff(ev.midi);
+              }
+            } finally {
+              isInternalPlaybackNote = false;
+            }
+          }, delay);
+          loopTimeouts.push(tid);
+        });
+
+        // Release lingering notes 15 ms before wrap so bar 1 never voice-steal pops
+        const preReleaseTid = setTimeout(() => {
+          releaseAllLoopNotes();
+        }, Math.max(10, remainingMs - 15));
+        loopTimeouts.push(preReleaseTid);
+
+        const endTid = setTimeout(() => {
+          if (loopMode === "overdub" && activeTake && activeTake.length > 0) {
+            loopTakes.push(activeTake);
+            activeTake = [];
+            syncLoopUi();
+          }
+          if (loopMode === "play" || loopMode === "overdub") {
+            scheduleCycleFromOffset(0);
+          }
+        }, remainingMs);
+        loopTimeouts.push(endTid);
+      }
+
+      function stopLoopAll() {
+        commitActiveTake();
+        clearLoopTimers();
+        releaseAllLoopNotes();
+        loopMode = "idle";
+        syncLoopUi();
+      }
+
+      function startLoopRecord() {
+        if (!audioCtx && typeof initZeroLatencyAudio === "function") initZeroLatencyAudio();
+        if (audioCtx && audioCtx.state !== "running") audioCtx.resume().catch(() => {});
+        clearLoopTimers();
+        releaseAllLoopNotes();
+        loopTakes = [];
+        activeTake = [];
+        waveBins.fill(0);
+        loopDurationMs = getBarCycleMs();
+        loopCycleStartMs = performance.now();
+        loopMode = "rec";
+        syncLoopUi();
+
+        // Automatically wrap into seamless loop playback when the selected bar length completes
+        recAutoWrapTimer = setTimeout(() => {
+          if (loopMode !== "rec") return;
+          commitActiveTake();
+          if (loopTakes.length > 0) {
+            loopMode = "play";
+            syncLoopUi();
+            scheduleCycleFromOffset(0);
+          } else {
+            loopMode = "idle";
+            syncLoopUi();
+          }
+        }, loopDurationMs);
+      }
+
+      window.__skNoteListeners.push((type, midi, vel) => {
+        if (isInternalPlaybackNote) return;
+        if (loopMode !== "rec" && loopMode !== "overdub") return;
+        if (!activeTake) activeTake = [];
+        const dur = Math.max(500, loopDurationMs);
+        const dt = ((performance.now() - loopCycleStartMs) % dur + dur) % dur;
+        activeTake.push({ t: dt, type, midi, vel: vel || 96 });
+        syncLoopUi();
+      });
+
+      barPills.forEach(pill => {
+        pill.addEventListener("click", () => {
+          const nextBars = Math.max(1, Math.min(8, Number(pill.dataset.bars) || 4));
+          loopBars = nextBars;
+          barPills.forEach(p => p.classList.toggle("active", p === pill));
+          if (loopMode === "idle") {
+            loopDurationMs = getBarCycleMs();
+          }
+          syncLoopUi();
+        });
+      });
 
       if (bpmMinus) bpmMinus.addEventListener("click", () => setBpm(getBpm() - 1));
       if (bpmPlus) bpmPlus.addEventListener("click", () => setBpm(getBpm() + 1));
@@ -15157,35 +16050,152 @@
         });
       }
 
-      function ensureAudioTap() {
-        if (!audioCtx || !finalMasterGain || tapNode) return;
+      if (recLoopBtn) {
+        recLoopBtn.addEventListener("click", () => {
+          if (loopMode === "rec") {
+            clearLoopTimers();
+            commitActiveTake();
+            if (loopTakes.length > 0) {
+              loopMode = "play";
+              syncLoopUi();
+              scheduleCycleFromOffset(0);
+            } else {
+              loopMode = "idle";
+              syncLoopUi();
+            }
+          } else {
+            startLoopRecord();
+          }
+        });
+      }
+
+      if (playLoopBtn) {
+        playLoopBtn.addEventListener("click", () => {
+          if (!audioCtx && typeof initZeroLatencyAudio === "function") initZeroLatencyAudio();
+          if (audioCtx && audioCtx.state !== "running") audioCtx.resume().catch(() => {});
+          if (loopMode === "play" || loopMode === "overdub") {
+            stopLoopAll();
+          } else {
+            if (loopMode === "rec") {
+              clearLoopTimers();
+              commitActiveTake();
+            }
+            if (loopTakes.length > 0) {
+              loopMode = "play";
+              syncLoopUi();
+              scheduleCycleFromOffset(0);
+            } else {
+              startLoopRecord();
+            }
+          }
+        });
+      }
+
+      if (overdubBtn) {
+        overdubBtn.addEventListener("click", () => {
+          if (!audioCtx && typeof initZeroLatencyAudio === "function") initZeroLatencyAudio();
+          if (audioCtx && audioCtx.state !== "running") audioCtx.resume().catch(() => {});
+          if (loopMode === "overdub") {
+            commitActiveTake();
+            loopMode = loopTakes.length > 0 ? "play" : "idle";
+            syncLoopUi();
+            if (loopMode === "play") scheduleCycleFromOffset(0);
+          } else if (loopTakes.length > 0) {
+            activeTake = [];
+            const wasPlaying = loopMode === "play";
+            loopMode = "overdub";
+            syncLoopUi();
+            if (!wasPlaying) scheduleCycleFromOffset(0);
+          } else {
+            startLoopRecord();
+          }
+        });
+      }
+
+      if (undoBtn) {
+        undoBtn.addEventListener("click", () => {
+          if (activeTake && activeTake.length > 0) {
+            activeTake = [];
+          } else if (loopTakes.length > 0) {
+            loopTakes.pop();
+          }
+          if (loopTakes.length === 0) {
+            stopLoopAll();
+          } else {
+            syncLoopUi();
+            if (loopMode === "play" || loopMode === "overdub") {
+              releaseAllLoopNotes();
+              scheduleCycleFromOffset(0);
+            }
+          }
+        });
+      }
+
+      if (clearLoopBtn) {
+        clearLoopBtn.addEventListener("click", () => {
+          clearLoopTimers();
+          releaseAllLoopNotes();
+          loopTakes = [];
+          activeTake = null;
+          waveBins.fill(0);
+          loopMode = "idle";
+          loopDurationMs = getBarCycleMs();
+          syncLoopUi();
+        });
+      }
+
+      // Interactive timeline click: jump/seek loop playback or start recording when empty
+      if (waveCanvas) {
+        waveCanvas.addEventListener("click", (e) => {
+          if (!audioCtx && typeof initZeroLatencyAudio === "function") initZeroLatencyAudio();
+          if (audioCtx && audioCtx.state !== "running") audioCtx.resume().catch(() => {});
+          if (loopTakes.length === 0) {
+            if (loopMode === "idle") startLoopRecord();
+            return;
+          }
+          const rect = waveCanvas.getBoundingClientRect();
+          const frac = Math.max(0, Math.min(0.98, (e.clientX - rect.left) / Math.max(1, rect.width)));
+          const barIndex = Math.floor(frac * loopBars);
+          const targetOffset = (barIndex / loopBars) * loopDurationMs;
+          releaseAllLoopNotes();
+          if (loopMode !== "overdub") loopMode = "play";
+          syncLoopUi();
+          scheduleCycleFromOffset(targetOffset);
+        });
+      }
+
+      // On-demand audio capture (ONLY attached while recording audio — ZERO idle audio callback overhead!)
+      function detachAudioCaptureTap() {
         try {
-          const proc = audioCtx.createScriptProcessor(2048, 2, 2);
+          if (captureProc) {
+            captureProc.onaudioprocess = null;
+            captureProc.disconnect();
+          }
+        } catch (_) {}
+        try { if (captureMute) captureMute.disconnect(); } catch (_) {}
+        captureProc = null;
+        captureMute = null;
+      }
+
+      function attachAudioCaptureTap() {
+        detachAudioCaptureTap();
+        if (!audioCtx || !finalMasterGain) return;
+        try {
+          const proc = audioCtx.createScriptProcessor(4096, 2, 2);
           const mute = audioCtx.createGain();
           mute.gain.value = 0.0;
           proc.onaudioprocess = (ev) => {
+            if (!isAudioRecActive) return;
             const chL = ev.inputBuffer.getChannelData(0);
             const chR = ev.inputBuffer.numberOfChannels > 1 ? ev.inputBuffer.getChannelData(1) : chL;
-            let peak = 0;
-            for (let i = 0; i < chL.length; i += 16) {
-              const v = Math.abs(chL[i]);
-              if (v > peak) peak = v;
-            }
-            if (isLoopRecordingNow || isAudioRecActive) {
-              recordedBars[recordedWritePos % recordedBars.length] = Math.min(1.0, Math.max(0.03, peak * 1.4));
-              recordedWritePos++;
-              hasRecordedWave = true;
-            }
-            if (isAudioRecActive) {
-              pcmLeftChunks.push(new Float32Array(chL));
-              pcmRightChunks.push(new Float32Array(chR));
-            }
+            pcmLeftChunks.push(new Float32Array(chL));
+            pcmRightChunks.push(new Float32Array(chR));
           };
           finalMasterGain.connect(proc);
           proc.connect(mute);
           mute.connect(audioCtx.destination);
-          tapNode = proc;
-          tapMute = mute;
+          captureProc = proc;
+          captureMute = mute;
         } catch (_) {}
       }
 
@@ -15250,75 +16260,19 @@
         setTimeout(() => URL.revokeObjectURL(url), 5000);
       }
 
-      if (recLoopBtn) {
-        recLoopBtn.addEventListener("click", () => {
-          if (!audioCtx && typeof initZeroLatencyAudio === "function") initZeroLatencyAudio();
-          if (audioCtx && audioCtx.state !== "running") audioCtx.resume().catch(() => {});
-          ensureAudioTap();
-          isLoopRecordingNow = !isLoopRecordingNow;
-          if (isLoopRecordingNow) {
-            isLoopPlayingNow = false;
-            loopCycleStartMs = performance.now();
-            recLoopBtn.classList.add("rec-btn-active");
-            recLoopBtn.textContent = "Stop rec loop";
-            if (statusBadge) statusBadge.textContent = "Recording loop";
-            if (stateDot) stateDot.style.background = "#ef4444";
-          } else {
-            recLoopBtn.classList.remove("rec-btn-active");
-            recLoopBtn.textContent = "Rec loop";
-            if (statusBadge) statusBadge.textContent = hasRecordedWave ? "Loop ready" : "Idle";
-            if (stateDot) stateDot.style.background = hasRecordedWave ? "#22c55e" : "#64748b";
-          }
-          document.getElementById("phrase-loop-btn")?.click();
-        });
-      }
-
-      if (playLoopBtn) {
-        playLoopBtn.addEventListener("click", () => {
-          if (!audioCtx && typeof initZeroLatencyAudio === "function") initZeroLatencyAudio();
-          if (audioCtx && audioCtx.state !== "running") audioCtx.resume().catch(() => {});
-          ensureAudioTap();
-          isLoopRecordingNow = false;
-          if (recLoopBtn) {
-            recLoopBtn.classList.remove("rec-btn-active");
-            recLoopBtn.textContent = "Rec loop";
-          }
-          isLoopPlayingNow = !isLoopPlayingNow;
-          loopCycleStartMs = performance.now();
-          playLoopBtn.classList.toggle("active", isLoopPlayingNow);
-          playLoopBtn.textContent = isLoopPlayingNow ? "Stop loop" : "Play loop";
-          if (statusBadge) statusBadge.textContent = isLoopPlayingNow ? "Playing loop" : "Paused";
-          if (stateDot) stateDot.style.background = isLoopPlayingNow ? "#32e6e2" : "#64748b";
-          document.getElementById("phrase-loop-play-btn")?.click();
-        });
-      }
-
-      if (clearLoopBtn) {
-        clearLoopBtn.addEventListener("click", () => {
-          isLoopRecordingNow = false;
-          isLoopPlayingNow = false;
-          hasRecordedWave = false;
-          recordedWritePos = 0;
-          recordedBars.fill(0);
-          if (recLoopBtn) { recLoopBtn.classList.remove("rec-btn-active"); recLoopBtn.textContent = "Rec loop"; }
-          if (playLoopBtn) { playLoopBtn.classList.remove("active"); playLoopBtn.textContent = "Play loop"; }
-          if (statusBadge) statusBadge.textContent = "Idle";
-          if (stateDot) stateDot.style.background = "#64748b";
-        });
-      }
-
       if (audioRecBtn) {
         audioRecBtn.addEventListener("click", () => {
           if (!audioCtx && typeof initZeroLatencyAudio === "function") initZeroLatencyAudio();
           if (audioCtx && audioCtx.state !== "running") audioCtx.resume().catch(() => {});
-          ensureAudioTap();
           if (!isAudioRecActive) {
             pcmLeftChunks = [];
             pcmRightChunks = [];
             audioRecStartMs = performance.now();
             isAudioRecActive = true;
+            attachAudioCaptureTap();
             audioRecBtn.classList.add("rec-btn-active");
             audioRecBtn.textContent = "Rec 0s";
+            if (audioMetaEl) audioMetaEl.textContent = "Audio capture: Recording...";
             if (audioRecTimer) clearInterval(audioRecTimer);
             audioRecTimer = setInterval(() => {
               if (!isAudioRecActive) return;
@@ -15327,12 +16281,17 @@
             }, 350);
           } else {
             isAudioRecActive = false;
+            detachAudioCaptureTap();
             if (audioRecTimer) { clearInterval(audioRecTimer); audioRecTimer = null; }
             audioRecBtn.classList.remove("rec-btn-active");
             audioRecBtn.textContent = "Rec audio";
-            const kbps = Number(document.getElementById("v73-mp3-kbps")?.value || document.getElementById("v72-mp3-bitrate")?.value || 192);
+            const kbps = Number(document.getElementById("v73-mp3-kbps")?.value || 192);
             const sr = (audioCtx && audioCtx.sampleRate) ? Math.round(audioCtx.sampleRate) : 48000;
-            const blob = buildPlayableMp3Blob(flattenPcm(pcmLeftChunks), flattenPcm(pcmRightChunks), sr, kbps);
+            const flatL = flattenPcm(pcmLeftChunks);
+            const flatR = flattenPcm(pcmRightChunks);
+            lastCapturedDurationSec = Math.max(0.1, flatL.length / sr);
+            if (audioMetaEl) audioMetaEl.textContent = `Audio capture: ${lastCapturedDurationSec.toFixed(1)}s ready (${kbps} kbps)`;
+            const blob = buildPlayableMp3Blob(flatL, flatR, sr, kbps);
             triggerMp3Download(blob, kbps);
           }
         });
@@ -15341,96 +16300,173 @@
       if (saveMp3Btn) {
         saveMp3Btn.addEventListener("click", () => {
           if (!audioCtx && typeof initZeroLatencyAudio === "function") initZeroLatencyAudio();
-          ensureAudioTap();
-          const kbps = Number(document.getElementById("v73-mp3-kbps")?.value || document.getElementById("v72-mp3-bitrate")?.value || 192);
+          const kbps = Number(document.getElementById("v73-mp3-kbps")?.value || 192);
           const sr = (audioCtx && audioCtx.sampleRate) ? Math.round(audioCtx.sampleRate) : 48000;
           const blob = buildPlayableMp3Blob(flattenPcm(pcmLeftChunks), flattenPcm(pcmRightChunks), sr, kbps);
           triggerMp3Download(blob, kbps);
         });
       }
 
-      function renderStaticOrActiveWaveform(now) {
-        if (document.hidden) return;
+      function sampleLivePeak() {
+        const analyser = window.__skMasterAnalyser;
+        if (!analyser) return 0;
+        if (!analyserTimeBuf || analyserTimeBuf.length !== analyser.fftSize) {
+          analyserTimeBuf = new Uint8Array(analyser.fftSize);
+        }
+        analyser.getByteTimeDomainData(analyserTimeBuf);
+        let maxDev = 0;
+        for (let i = 0; i < analyserTimeBuf.length; i += 4) {
+          const d = Math.abs(analyserTimeBuf[i] - 128) / 128;
+          if (d > maxDev) maxDev = d;
+        }
+        return maxDev;
+      }
+
+      function updateBeatDots(b) {
+        if (beatPulse) beatPulse.textContent = `B${b}`;
+        if (!beatDotsWrap) return;
+        const dots = beatDotsWrap.querySelectorAll(".loop-beat-dot");
+        dots.forEach((dot, idx) => dot.classList.toggle("active", idx + 1 === b));
+      }
+
+      function drawLoopCanvas(now = performance.now()) {
         const bpm = getBpm();
         if (bpmDisp) bpmDisp.textContent = `${bpm} BPM`;
 
-        const beatMs = 60000 / Math.max(40, bpm);
-        if (isLoopPlayingNow || isLoopRecordingNow) {
-          if (!lastBeatTick) lastBeatTick = now;
-          if (now - lastBeatTick >= beatMs) {
-            lastBeatTick = now;
-            beatNum = (beatNum % 4) + 1;
-            if (beatPulse) beatPulse.textContent = `B${beatNum}`;
+        const isActive = loopMode === "rec" || loopMode === "play" || loopMode === "overdub";
+        const cycleMs = Math.max(500, loopDurationMs || getBarCycleMs());
+        const playFrac = isActive ? (((now - loopCycleStartMs) % cycleMs + cycleMs) % cycleMs) / cycleMs : 0;
+
+        if (isActive) {
+          const currentBeatInCycle = Math.floor((playFrac * loopBars * 4) % 4) + 1;
+          if (currentBeatInCycle !== beatNum) {
+            beatNum = currentBeatInCycle;
+            updateBeatDots(beatNum);
           }
-          if (isLoopRecordingNow) {
+          if (loopMode === "rec" || loopMode === "overdub" || isAudioRecActive) {
+            const binIdx = Math.min(waveBins.length - 1, Math.floor(playFrac * waveBins.length));
+            const peak = sampleLivePeak();
             const vCnt = (typeof activeVoices !== "undefined") ? activeVoices.size : 0;
-            const lvl = vCnt > 0 ? Math.min(1.0, 0.25 + vCnt * 0.22) : 0.08;
-            recordedBars[recordedWritePos % recordedBars.length] = lvl;
-            recordedWritePos++;
-            hasRecordedWave = true;
+            const lvl = Math.max(peak * 1.6, vCnt > 0 ? Math.min(0.92, 0.22 + vCnt * 0.16) : 0.04);
+            waveBins[binIdx] = Math.max(waveBins[binIdx], Math.min(1.0, lvl));
           }
         } else {
           lastBeatTick = 0;
         }
 
-        if (waveCanvas && waveCanvas.offsetParent !== null) {
-          const rect = waveCanvas.getBoundingClientRect();
-          const dpr = Math.min(2, window.devicePixelRatio || 1);
-          const cw = Math.max(240, Math.round(rect.width));
-          const ch = Math.max(48, Math.round(rect.height));
-          if (waveCanvas.width !== cw * dpr || waveCanvas.height !== ch * dpr) {
-            waveCanvas.width = cw * dpr;
-            waveCanvas.height = ch * dpr;
-          }
-          const ctx = waveCanvas.getContext("2d");
-          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-          ctx.clearRect(0, 0, cw, ch);
+        if (!waveCanvas || waveCanvas.offsetParent === null) return;
+        const rect = waveCanvas.getBoundingClientRect();
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        const cw = Math.max(240, Math.round(rect.width));
+        const ch = Math.max(64, Math.round(rect.height));
+        if (waveCanvas.width !== cw * dpr || waveCanvas.height !== ch * dpr) {
+          waveCanvas.width = cw * dpr;
+          waveCanvas.height = ch * dpr;
+        }
+        const ctx = waveCanvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, cw, ch);
 
-          const csRoot = getComputedStyle(document.documentElement);
-          const gridStroke = csRoot.getPropertyValue("--border").trim() || "rgba(255,255,255,0.12)";
-          const idleFill = csRoot.getPropertyValue("--text-muted").trim() || "#8b96a3";
-          const accentFill = csRoot.getPropertyValue("--accent").trim() || "#32e6e2";
-          const midY = ch * 0.5;
-          ctx.strokeStyle = gridStroke;
-          ctx.lineWidth = 1;
-          for (let b = 1; b < 4; b++) {
-            const bx = (cw / 4) * b;
+        const csRoot = getComputedStyle(document.documentElement);
+        const gridStroke = csRoot.getPropertyValue("--border").trim() || "rgba(148,163,184,0.18)";
+        const idleFill = csRoot.getPropertyValue("--text-muted").trim() || "#94a3b8";
+        const accentFill = csRoot.getPropertyValue("--accent").trim() || "#38bdf8";
+        const midY = ch * 0.52;
+
+        // Bar dividers & bar numbers
+        ctx.strokeStyle = gridStroke;
+        ctx.lineWidth = 1;
+        for (let b = 0; b < loopBars; b++) {
+          const bx = (cw / loopBars) * b;
+          if (b > 0) {
             ctx.beginPath(); ctx.moveTo(bx, 0); ctx.lineTo(bx, ch); ctx.stroke();
           }
-          ctx.beginPath(); ctx.moveTo(0, midY); ctx.lineTo(cw, midY); ctx.stroke();
+          ctx.fillStyle = idleFill;
+          ctx.font = "600 10px ui-monospace, SFMono-Regular, Menlo, monospace";
+          ctx.fillText(`Bar ${b + 1}`, bx + 8, 14);
+        }
+        ctx.beginPath(); ctx.moveTo(0, midY); ctx.lineTo(cw, midY); ctx.stroke();
 
-          if (!hasRecordedWave) {
-            ctx.fillStyle = idleFill;
-            ctx.font = "11px ui-monospace, SFMono-Regular, Menlo, monospace";
-            ctx.fillText("Idle · Tap 'Rec loop' to record a loop or 'Rec audio' to capture MP3", 12, midY + 4);
-          } else {
-            const barW = cw / recordedBars.length;
-            for (let i = 0; i < recordedBars.length; i++) {
-              const amp = Math.max(2, recordedBars[i] * (ch * 0.44));
-              const x = i * barW;
-              ctx.fillStyle = isLoopRecordingNow ? "#ef4444" : accentFill;
-              ctx.fillRect(x, midY - amp, Math.max(1.5, barW - 1), amp * 2);
-            }
-            if (isLoopPlayingNow) {
-              const cycleMs = beatMs * 4;
-              const playFrac = ((now - loopCycleStartMs) % cycleMs) / cycleMs;
-              const px = playFrac * cw;
-              ctx.strokeStyle = "#38bdf8";
-              ctx.lineWidth = 1.5;
-              ctx.beginPath(); ctx.moveTo(px, 0); ctx.lineTo(px, ch); ctx.stroke();
-            }
+        // Draw live / recorded audio waveform envelope subtly in background
+        const barW = cw / waveBins.length;
+        let hasWave = false;
+        for (let i = 0; i < waveBins.length; i++) {
+          if (waveBins[i] > 0.01) {
+            hasWave = true;
+            const amp = Math.max(2, waveBins[i] * (ch * 0.34));
+            ctx.fillStyle = loopMode === "rec" ? "rgba(239,68,68,0.28)" : "rgba(56,189,248,0.22)";
+            ctx.fillRect(i * barW, midY - amp, Math.max(1.5, barW - 1), amp * 2);
           }
         }
 
-        requestAnimationFrame(renderStaticOrActiveWaveform);
+        // Draw MIDI loop notes by take layer as crisp piano-roll blocks
+        const allTakes = activeTake && activeTake.length ? [...loopTakes, activeTake] : loopTakes;
+        let drewNotes = false;
+        allTakes.forEach((tk, tkIdx) => {
+          const color = TAKE_COLORS[tkIdx % TAKE_COLORS.length];
+          const openStarts = new Map();
+          const spans = [];
+          for (const ev of tk) {
+            if (ev.type === "on") {
+              openStarts.set(ev.midi, ev.t);
+            } else if (ev.type === "off" && openStarts.has(ev.midi)) {
+              spans.push({ midi: ev.midi, start: openStarts.get(ev.midi), end: ev.t });
+              openStarts.delete(ev.midi);
+            }
+          }
+          openStarts.forEach((st, m) => {
+            spans.push({ midi: m, start: st, end: Math.min(cycleMs, st + 320) });
+          });
+
+          ctx.fillStyle = color;
+          for (const sp of spans) {
+            drewNotes = true;
+            const x = (sp.start / cycleMs) * cw;
+            const w = Math.max(5, ((Math.max(sp.start + 60, sp.end) - sp.start) / cycleMs) * cw);
+            const pitchNorm = 1 - Math.max(0, Math.min(1, (sp.midi - 36) / 48));
+            const y = 20 + pitchNorm * (ch - 30);
+            ctx.beginPath();
+            if (ctx.roundRect) ctx.roundRect(x, y, Math.min(cw - x, w), 6, 3);
+            else ctx.rect(x, y, Math.min(cw - x, w), 6);
+            ctx.fill();
+          }
+        });
+
+        if (!drewNotes && !hasWave && loopMode === "idle") {
+          ctx.fillStyle = idleFill;
+          ctx.font = "11px ui-monospace, SFMono-Regular, Menlo, monospace";
+          ctx.fillText("Tap Rec loop to capture chords/melody, Overdub to layer, or Rec audio for MP3", 10, ch - 12);
+        }
+
+        // Playhead sweep
+        if (isActive) {
+          const px = playFrac * cw;
+          ctx.strokeStyle = loopMode === "rec" ? "#ef4444" : loopMode === "overdub" ? "#f59e0b" : accentFill;
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(px, 0); ctx.lineTo(px, ch); ctx.stroke();
+        }
       }
-      document.addEventListener("visibilitychange", () => {
-        if (!document.hidden) requestAnimationFrame(renderStaticOrActiveWaveform);
-      });
-      requestAnimationFrame(renderStaticOrActiveWaveform);
+
+      function renderLoopStudioFrame(now) {
+        if (document.hidden) {
+          setTimeout(() => requestAnimationFrame(renderLoopStudioFrame), 250);
+          return;
+        }
+        drawLoopCanvas(now);
+        requestAnimationFrame(renderLoopStudioFrame);
+      }
+      window.addEventListener("resize", () => drawLoopCanvas(), { passive: true });
+      document.addEventListener("click", (e) => {
+        if (e.target && e.target.closest && e.target.closest("#view-mode-bar, .mobile-tabs, #v73-loop-group")) {
+          setTimeout(() => drawLoopCanvas(), 30);
+        }
+      }, { passive: true });
+      loopDurationMs = getBarCycleMs();
+      syncLoopUi();
+      drawLoopCanvas();
+      requestAnimationFrame(renderLoopStudioFrame);
     })();
 
-    
     /* ==========================================================================
        26. v7.7.1 SANCTUARY OS — iOS GLASS MODE SWITCHER (DEFAULT: LESS GLASS)
        ========================================================================== */
@@ -15459,167 +16495,6 @@
       btns.forEach(b => {
         b.addEventListener("click", () => applyGlassMode(b.dataset.glassMode));
       });
-    })();
-
-    
-    /* ==========================================================================
-       27. v7.7.1 WORKBENCH WIRING (SYNTHESIA, 4-TRACK MIXER, LOOP & PAD MATRIX)
-       ========================================================================== */
-    (function initV76WorkbenchWiring() {
-      const waitBtn = document.getElementById("v76-wait-toggle");
-      const autoBtn = document.getElementById("v76-auto-toggle");
-      const spdBtn = document.getElementById("v76-speed-cycle");
-      const sbOpenBtn = document.getElementById("v76-songbook-open");
-      const prevCanvas = document.getElementById("v76-preview-canvas");
-      const wavePrev = document.getElementById("v76-wave-preview");
-      const voiceNumEl = document.getElementById("v76-voice-num");
-
-      let spdIdx = 2;
-      const spList = [0.5, 0.75, 1.0, 1.25];
-
-      if (waitBtn) waitBtn.addEventListener("click", () => {
-        document.getElementById("v71-prac-wait-btn")?.click();
-        waitBtn.classList.toggle("active");
-      });
-      if (autoBtn) autoBtn.addEventListener("click", () => {
-        document.body.classList.add("v7-practice-active");
-        document.getElementById("v71-prac-play-btn")?.click();
-      });
-      if (spdBtn) spdBtn.addEventListener("click", () => {
-        spdIdx = (spdIdx + 1) % spList.length;
-        const spSel = document.getElementById("v71-prac-speed");
-        if (spSel) {
-          spSel.value = String(spList[spdIdx]);
-          spSel.dispatchEvent(new Event("change", { bubbles: true }));
-        }
-        spdBtn.textContent = `Speed: ${Math.round(spList[spdIdx] * 100)}%`;
-      });
-      if (sbOpenBtn) sbOpenBtn.addEventListener("click", () => {
-        document.getElementById("open-songbook-btn")?.click();
-      });
-
-      // Track faders & mute buttons
-      const bindSlider = (srcId, dstId) => {
-        const s = document.getElementById(srcId);
-        const d = document.getElementById(dstId);
-        if (s && d) {
-          s.addEventListener("input", () => {
-            d.value = s.value;
-            d.dispatchEvent(new Event("input", { bubbles: true }));
-            d.dispatchEvent(new Event("change", { bubbles: true }));
-          });
-        }
-      };
-      bindSlider("v76-trk-keys-vol", "keys-a-vol");
-      bindSlider("v76-trk-pad-vol", "pad-vol");
-      bindSlider("v76-trk-beat-vol", "beat-vol");
-      bindSlider("v76-trk-loop-vol", "master-vol");
-
-      const bindMute = (btnId, targetSel) => {
-        const b = document.getElementById(btnId);
-        if (b) b.addEventListener("click", () => {
-          b.classList.toggle("active");
-          const muted = b.classList.contains("active");
-          b.textContent = muted ? "Muted" : "Mute";
-          const volEl = document.querySelector(targetSel);
-          if (volEl) {
-            if (muted) {
-              volEl.dataset.prevVal = volEl.value;
-              volEl.value = "0";
-            } else {
-              volEl.value = volEl.dataset.prevVal || "75";
-            }
-            volEl.dispatchEvent(new Event("input", { bubbles: true }));
-            volEl.dispatchEvent(new Event("change", { bubbles: true }));
-          }
-        });
-      };
-      bindMute("v76-trk-keys-mute", "#keys-a-vol");
-      bindMute("v76-trk-pad-mute", "#pad-vol");
-      bindMute("v76-trk-beat-mute", "#beat-vol");
-      bindMute("v76-trk-loop-mute", "#master-vol");
-
-      // Loop & MP3 bridges
-      const rLoop = document.getElementById("v76-rec-loop-btn");
-      const pLoop = document.getElementById("v76-play-loop-btn");
-      const cLoop = document.getElementById("v76-clear-loop-btn");
-      const rMp3 = document.getElementById("v76-rec-mp3-btn");
-      const sMp3 = document.getElementById("v76-save-mp3-btn");
-      if (rLoop) rLoop.addEventListener("click", () => document.getElementById("v73-loop-rec-toggle")?.click());
-      if (pLoop) pLoop.addEventListener("click", () => document.getElementById("v73-loop-play-toggle")?.click());
-      if (cLoop) cLoop.addEventListener("click", () => document.getElementById("v73-loop-clear-btn")?.click());
-      if (rMp3) rMp3.addEventListener("click", () => document.getElementById("v73-audio-rec-btn")?.click());
-      if (sMp3) sMp3.addEventListener("click", () => {
-        const k1 = document.getElementById("v76-mp3-kbps-sel");
-        const k2 = document.getElementById("v73-mp3-kbps");
-        if (k1 && k2) k2.value = k1.value;
-        document.getElementById("v73-save-mp3-btn")?.click();
-      });
-
-      // Pad matrix tiles trigger matching pad button if present
-      document.querySelectorAll("#v76-pad-grid .v76-pad-tile").forEach(tile => {
-        tile.addEventListener("click", () => {
-          const n = tile.dataset.padNote;
-          document.querySelectorAll("#v76-pad-grid .v76-pad-tile").forEach(t => t.classList.remove("active"));
-          tile.classList.add("active");
-          const padBtns = Array.from(document.querySelectorAll(".pad-btn"));
-          const match = padBtns.find(btn => (btn.textContent || "").trim().startsWith(n));
-          if (match) match.click();
-        });
-      });
-
-      // Mirror main Synthesia & Loop canvases into workbench previews + active voice count
-      function syncWorkbenchPreviews() {
-        if (document.hidden) return;
-        if (voiceNumEl && typeof activeVoices !== "undefined") {
-          voiceNumEl.textContent = String(activeVoices.size);
-        }
-        const srcSynth = document.getElementById("v71-synthesia-canvas");
-        if (prevCanvas && prevCanvas.offsetParent !== null && srcSynth && srcSynth.width > 0 && srcSynth.height > 0) {
-          if (prevCanvas.width !== srcSynth.width || prevCanvas.height !== srcSynth.height) {
-            prevCanvas.width = srcSynth.width;
-            prevCanvas.height = srcSynth.height;
-          }
-          const pctx = prevCanvas.getContext("2d");
-          pctx.clearRect(0, 0, prevCanvas.width, prevCanvas.height);
-          pctx.drawImage(srcSynth, 0, 0);
-        }
-        const srcWave = document.getElementById("v73-loop-waveform-canvas");
-        if (wavePrev && wavePrev.offsetParent !== null && srcWave && srcWave.width > 0 && srcWave.height > 0) {
-          const wr = wavePrev.getBoundingClientRect();
-          const dpr = Math.min(2, window.devicePixelRatio || 1);
-          const ww = Math.max(200, Math.round(wr.width));
-          const wh = Math.max(48, Math.round(wr.height));
-          if (wavePrev.width !== ww * dpr || wavePrev.height !== wh * dpr) {
-            wavePrev.width = ww * dpr;
-            wavePrev.height = wh * dpr;
-          }
-          const wctx = wavePrev.getContext("2d");
-          wctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-          wctx.clearRect(0, 0, ww, wh);
-          const loopStatus = (document.getElementById("v73-loop-status-badge")?.textContent || "").trim().toLowerCase();
-          if (loopStatus === "idle" || loopStatus === "") {
-            const csRoot = getComputedStyle(document.documentElement);
-            const gridStroke = csRoot.getPropertyValue("--border").trim() || "rgba(255,255,255,0.12)";
-            const idleFill = csRoot.getPropertyValue("--text-muted").trim() || "#94a3b8";
-            const midY = wh * 0.5;
-            wctx.strokeStyle = gridStroke;
-            wctx.lineWidth = 1;
-            for (let b = 1; b < 4; b++) {
-              const bx = (ww / 4) * b;
-              wctx.beginPath(); wctx.moveTo(bx, 0); wctx.lineTo(bx, wh); wctx.stroke();
-            }
-            wctx.beginPath(); wctx.moveTo(0, midY); wctx.lineTo(ww, midY); wctx.stroke();
-            wctx.fillStyle = idleFill;
-            wctx.font = "11px ui-monospace, SFMono-Regular, Menlo, monospace";
-            wctx.fillText("Idle · Tap 'Rec loop' or 'Rec audio'", 12, midY + 4);
-          } else {
-            wctx.drawImage(srcWave, 0, 0, ww, wh);
-          }
-        }
-      }
-      requestAnimationFrame(syncWorkbenchPreviews);
-      setInterval(syncWorkbenchPreviews, 90);
     })();
 
     

@@ -49,8 +49,8 @@ All seven `data-theme` IDs remain supported:
 - **Density 8/10 scale:** `4px`, `6px`, `8px`, `12px`, `14px`, `16px`, `24px`.
 - **Breakpoints:**
   - **Desktop (`>= 1200px`):** `1520px` max-width container, 2-col (or optional 4-col compact) workspace grid, 5-channel horizontal mixer strip, sticky `56px` topbar.
-  - **Tablet (`768px–1199px`):** 2-column `.workspace` grid (`Pads & chords` + `88-key engine`, `Beat engine` + `Effects & DSP`), crisp single-line controls, zero horizontal overflow.
-  - **Mobile (`<= 767px`) & Small Phone (`<= 375px`):** Stacked header with scrollable telemetry & `44px` action bar, 1-column active tab view above fixed `58px` bottom navigation (`48px` touch targets + `env(safe-area-inset-bottom)`), `touch-action: pan-x` piano keywell, horizontal-scroll beat grid, and 3-column pads on `<= 375px`. Landscape phones (`max-height: 500px`) unstick the topbar so vertical viewport space stays free.
+  - **Tablet (`768px–1199px`):** Defaults to **All in 1** 2-column `.workspace` grid with the `#view-mode-bar` segmented switcher (`All in 1 | Keys | Pads | Beats | Mix & FX | Studio`) so iPad users can view everything or toggle into any single full-width focused view.
+  - **Mobile (`<= 767px`) & Small Phone (`<= 375px`):** Defaults to full-view **Tabs** mode (`data-view-mode="tabs"`, starting on `Keys`) with a 5-tab fixed bottom navigation bar (`Keys | Pads | Beats | Mix/FX | Studio`, `48px` touch targets + `env(safe-area-inset-bottom)`) where switching tabs replaces the entire stage view, plus a 1-tap `Tabs | All in 1` toggle in `#view-mode-bar` to view all panels on one scrollable page. Landscape phones (`max-height: 500px`) unstick the topbar so vertical viewport space stays free.
 
 ## Motion, Icons & Accessibility
 
