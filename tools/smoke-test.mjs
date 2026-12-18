@@ -318,8 +318,8 @@ try {
   });
   fs.writeFileSync(path.join(outDir, 'desktop.png'), Buffer.from(deskShot.data, 'base64'));
 
-  // Capture desktop light theme screenshot
-  await evalJs(`document.documentElement.setAttribute('data-theme','ivory'); document.body.setAttribute('data-theme','ivory');`);
+  // Capture desktop iOS Clean Light theme screenshot
+  await evalJs(`document.documentElement.setAttribute('data-theme','ios-light'); document.body.setAttribute('data-theme','ios-light');`);
   await sleep(150);
   const lightShot = await send('Page.captureScreenshot', {
     format: 'png',
@@ -327,7 +327,7 @@ try {
     clip: { x: 0, y: 0, width: 1440, height: deskHeight, scale: 1 },
   });
   fs.writeFileSync(path.join(outDir, 'light.png'), Buffer.from(lightShot.data, 'base64'));
-  await evalJs(`document.documentElement.setAttribute('data-theme','gold'); document.body.setAttribute('data-theme','gold');`);
+  await evalJs(`document.documentElement.setAttribute('data-theme','ios'); document.body.setAttribute('data-theme','ios');`);
   await sleep(100);
 
   // 7. Click sweep over visible enabled buttons
@@ -737,6 +737,64 @@ try {
     compactMob.ok
   );
   record('14.compact_piano_and_detailed_switch', compactPass, JSON.stringify({ ...compactDesk, backDetailedOk, mobOk: compactMob.ok, mobSw: compactMob.scrollWidth, exc: compactExc }));
+
+  // 15. Top 10 Design Themes with iOS Design Language as default
+  await send('Emulation.setDeviceMetricsOverride', {
+    width: 1440,
+    height: 900,
+    deviceScaleFactor: 1,
+    mobile: false,
+  });
+  await sleep(120);
+  const excBeforeThemes = runtimeExceptions.length;
+  const themeTest = await evalJs(`(async () => {
+    try { localStorage.removeItem('sanctuary88_prefs_v25'); } catch (_) {}
+    document.getElementById('reset-ui-btn')?.click();
+    await new Promise(r => setTimeout(r, 80));
+    const defaultTheme = document.documentElement.getAttribute('data-theme');
+    const quickCount = document.querySelectorAll('#quick-theme-select option').length;
+    const modalCount = document.querySelectorAll('#ui-theme-select option').length;
+    const cardCount = document.querySelectorAll('#theme-card-grid .theme-card').length;
+
+    const qSel = document.getElementById('quick-theme-select');
+    const switched = [];
+    for (const tid of ['ios-light', 'vercel', 'nord', 'sanctuary-gold', 'swiss-ivory', 'ios']) {
+      if (qSel) {
+        qSel.value = tid;
+        qSel.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      await new Promise(r => setTimeout(r, 30));
+      switched.push(document.documentElement.getAttribute('data-theme') === tid);
+    }
+
+    document.getElementById('open-customizer-btn')?.click();
+    await new Promise(r => setTimeout(r, 380));
+    const modalOpen = Boolean(document.getElementById('customizer-modal')?.classList.contains('open'));
+    return {
+      defaultIsIos: defaultTheme === 'ios',
+      quickCount, modalCount, cardCount,
+      allSwitched: switched.every(Boolean),
+      modalOpen
+    };
+  })()`);
+  const themeGalleryShot = await send('Page.captureScreenshot', {
+    format: 'png',
+    captureBeyondViewport: false,
+    clip: { x: 0, y: 0, width: 1440, height: 900, scale: 1 },
+  });
+  fs.writeFileSync(path.join(outDir, 'theme-gallery.png'), Buffer.from(themeGalleryShot.data, 'base64'));
+  await evalJs(`document.getElementById('close-customizer-btn')?.click();`);
+  const themeExc = runtimeExceptions.length - excBeforeThemes;
+  const themePass = Boolean(
+    themeExc === 0 &&
+    themeTest.defaultIsIos &&
+    themeTest.quickCount === 10 &&
+    themeTest.modalCount === 10 &&
+    themeTest.cardCount === 10 &&
+    themeTest.allSwitched &&
+    themeTest.modalOpen
+  );
+  record('15.top10_themes_ios_default', themePass, JSON.stringify({ ...themeTest, exc: themeExc }));
 } finally {
   if (ws) try { ws.close(); } catch (_) {}
   try { proc.kill(); } catch (_) {}

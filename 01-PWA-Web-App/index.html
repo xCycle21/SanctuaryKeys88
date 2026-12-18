@@ -1,17 +1,17 @@
 <!DOCTYPE html>
-<html lang="en" data-ui="studio">
+<html lang="en" data-ui="studio" data-theme="ios">
 <head>
   <meta charset="UTF-8" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' https://cdn.jsdelivr.net https://gleitz.github.io https://archive.org https://*.archive.org https://api.github.com https://raw.githubusercontent.com https://itunes.apple.com; media-src 'self' blob: https://cdn.jsdelivr.net https://gleitz.github.io https://archive.org https://*.archive.org; manifest-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none';" />
   <meta name="referrer" content="no-referrer" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#090d16" />
+  <meta name="theme-color" content="#000000" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Sanctuary 88" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
-  <title>Sanctuary Keys 88 v7.8.4 — Worship Keys Workstation</title>
+  <title>Sanctuary Keys 88 v8.0.0 — Worship Keys Workstation</title>
   <style>
     :root {
       --bg-obsidian: #06070a;
@@ -3155,46 +3155,54 @@
 
   </style>
   <style id="sk-studio-ui">
-    /* Pro Max Studio Design System (ui-ux-pro-max: Dark Mode OLED + Music Creation & Beat Maker) */
-    :is(html[data-ui="studio"], html[data-ui="studio"] [data-theme]) {
-      --bg: #090d16;
-      --surface: #111827;
-      --surface-2: #192234;
-      --surface-3: #233049;
-      --border: rgba(255, 255, 255, 0.09);
-      --border-strong: rgba(255, 255, 255, 0.17);
-      --text: #f8fafc;
-      --text-muted: #94a3b8;
-      --text-faint: #64748b;
-      --accent: #7c3aed;
-      --accent-bright: #a78bfa;
-      --accent-strong: #6d28d9;
+    /* =========================================================================
+       UI/UX PRO MAX — TOP 10 DESIGN THEMES (DEFAULT: #1 iOS DESIGN LANGUAGE)
+       ========================================================================= */
+    /* 1. iOS Design Language (Default — Apple Liquid Glass Dark) */
+    :is(html[data-ui="studio"], html[data-ui="studio"] [data-theme], html[data-ui="studio"][data-theme="ios"], html[data-ui="studio"] [data-theme="ios"]) {
+      --bg: #000000;
+      --bg-canvas: radial-gradient(120% 80% at 50% -10%, rgba(10, 132, 255, 0.14) 0%, rgba(0, 0, 0, 0) 58%), #000000;
+      --surface: rgba(28, 28, 30, 0.86);
+      --surface-solid: #1c1c1e;
+      --surface-2: rgba(44, 44, 46, 0.78);
+      --surface-3: rgba(58, 58, 60, 0.88);
+      --topbar-bg: rgba(22, 22, 24, 0.78);
+      --border: rgba(255, 255, 255, 0.11);
+      --border-strong: rgba(255, 255, 255, 0.21);
+      --text: #f5f5f7;
+      --text-muted: #a1a1a6;
+      --text-faint: #7c7c82;
+      --accent: #0a84ff;
+      --accent-bright: #409cff;
+      --accent-strong: #0066d6;
       --accent-ink: #ffffff;
-      --accent-soft: rgba(124, 58, 237, 0.16);
-      --signal: #22c55e;
-      --signal-soft: rgba(34, 197, 94, 0.14);
-      --signal-ink: #052e16;
-      --danger: #ef4444;
-      --danger-soft: rgba(239, 68, 68, 0.14);
-      --success: #22c55e;
-      --warning: #f59e0b;
-      --ring: #a78bfa;
-      --radius-sm: 6px;
-      --radius: 8px;
-      --radius-lg: 12px;
-      --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
-      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --accent-soft: rgba(10, 132, 255, 0.18);
+      --accent-border: rgba(64, 156, 255, 0.45);
+      --signal: #30d158;
+      --signal-soft: rgba(48, 209, 88, 0.16);
+      --signal-ink: #03260e;
+      --danger: #ff453a;
+      --danger-soft: rgba(255, 69, 58, 0.16);
+      --success: #30d158;
+      --warning: #ff9f0a;
+      --ring: #409cff;
+      --radius-sm: 10px;
+      --radius: 14px;
+      --radius-lg: 20px;
+      --shadow: 0 8px 28px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      --glass-blur: saturate(180%) blur(20px);
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
       --font-serif: var(--font-sans);
-      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+      --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
 
       /* Legacy token bridge */
       --bg-obsidian: var(--bg);
-      --bg-surface: var(--surface);
+      --bg-surface: var(--surface-solid);
       --bg-panel: var(--surface);
       --bg-elevated: var(--surface-2);
-      --bg-topbar: var(--surface);
+      --bg-topbar: var(--topbar-bg);
       --bg-piano: var(--surface);
-      --bg-input: var(--bg);
+      --bg-input: var(--surface-2);
       --bg-grad-1: transparent;
       --bg-grad-2: transparent;
       --border-hairline: var(--border);
@@ -3216,90 +3224,313 @@
       --sos-accent: var(--accent-bright);
       --sos-font-sans: var(--font-sans);
       --sos-font-mono: var(--font-mono);
-      --sos-blur: none;
+      --sos-blur: var(--glass-blur);
     }
 
-    :is(html[data-ui="studio"][data-theme="modern"], html[data-ui="studio"] [data-theme="modern"]) {
-      --accent: #3b82f6;
-      --accent-bright: #60a5fa;
-      --accent-strong: #2563eb;
+    /* 2. iOS Clean Light (Apple HIG Light — also maps legacy ivory) */
+    :is(html[data-ui="studio"][data-theme="ios-light"], html[data-ui="studio"] [data-theme="ios-light"], html[data-ui="studio"][data-theme="ivory"], html[data-ui="studio"] [data-theme="ivory"]) {
+      --bg: #f2f2f7;
+      --bg-canvas: linear-gradient(180deg, #f5f5fa 0%, #f2f2f7 100%);
+      --surface: rgba(255, 255, 255, 0.90);
+      --surface-solid: #ffffff;
+      --surface-2: #eef0f6;
+      --surface-3: #e3e6ef;
+      --topbar-bg: rgba(248, 248, 252, 0.84);
+      --border: rgba(60, 60, 67, 0.14);
+      --border-strong: rgba(60, 60, 67, 0.24);
+      --text: #1c1c1e;
+      --text-muted: #48484a;
+      --text-faint: #636366;
+      --accent: #007aff;
+      --accent-bright: #0066d6;
+      --accent-strong: #0051b5;
       --accent-ink: #ffffff;
-      --accent-soft: rgba(59, 130, 246, 0.16);
-      --ring: #60a5fa;
+      --accent-soft: rgba(0, 122, 255, 0.12);
+      --accent-border: rgba(0, 122, 255, 0.36);
+      --signal: #1b7f37;
+      --signal-soft: rgba(27, 127, 55, 0.12);
+      --signal-ink: #ffffff;
+      --danger: #d70015;
+      --danger-soft: rgba(215, 0, 21, 0.10);
+      --success: #1b7f37;
+      --warning: #b25000;
+      --ring: #007aff;
+      --radius-sm: 10px;
+      --radius: 14px;
+      --radius-lg: 20px;
+      --shadow: 0 4px 18px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      --glass-blur: saturate(180%) blur(20px);
     }
-    :is(html[data-ui="studio"][data-theme="worship"], html[data-ui="studio"] [data-theme="worship"]) {
+
+    /* 3. macOS Logic Pro Studio (also maps legacy modern) */
+    :is(html[data-ui="studio"][data-theme="macos-pro"], html[data-ui="studio"] [data-theme="macos-pro"], html[data-ui="studio"][data-theme="modern"], html[data-ui="studio"] [data-theme="modern"]) {
+      --bg: #141519;
+      --bg-canvas: #141519;
+      --surface: #1e2026;
+      --surface-solid: #1e2026;
+      --surface-2: #272a32;
+      --surface-3: #323641;
+      --topbar-bg: rgba(24, 26, 31, 0.94);
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.18);
+      --text: #f1f5f9;
+      --text-muted: #9ca3af;
+      --text-faint: #6b7280;
+      --accent: #0ea5e9;
+      --accent-bright: #38bdf8;
+      --accent-strong: #0284c7;
+      --accent-ink: #04131c;
+      --accent-soft: rgba(56, 189, 248, 0.16);
+      --accent-border: rgba(56, 189, 248, 0.42);
+      --signal: #34d399;
+      --signal-soft: rgba(52, 211, 153, 0.15);
+      --signal-ink: #04261a;
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.15);
+      --ring: #38bdf8;
+      --radius-sm: 6px;
+      --radius: 9px;
+      --radius-lg: 12px;
+      --shadow: 0 2px 10px rgba(0, 0, 0, 0.42);
+      --glass-blur: none;
+    }
+
+    /* 4. Vercel Minimal Mono (also maps legacy black) */
+    :is(html[data-ui="studio"][data-theme="vercel"], html[data-ui="studio"] [data-theme="vercel"], html[data-ui="studio"][data-theme="black"], html[data-ui="studio"] [data-theme="black"]) {
+      --bg: #000000;
+      --bg-canvas: #000000;
+      --surface: #0a0a0a;
+      --surface-solid: #0a0a0a;
+      --surface-2: #141414;
+      --surface-3: #1f1f1f;
+      --topbar-bg: rgba(0, 0, 0, 0.92);
+      --border: #262626;
+      --border-strong: #404040;
+      --text: #fafafa;
+      --text-muted: #a3a3a3;
+      --text-faint: #737373;
+      --accent: #ffffff;
+      --accent-bright: #ffffff;
+      --accent-strong: #e5e5e5;
+      --accent-ink: #000000;
+      --accent-soft: rgba(255, 255, 255, 0.12);
+      --accent-border: rgba(255, 255, 255, 0.35);
+      --signal: #10b981;
+      --signal-soft: rgba(16, 185, 129, 0.15);
+      --signal-ink: #022c22;
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.16);
+      --ring: #ffffff;
+      --radius-sm: 6px;
+      --radius: 8px;
+      --radius-lg: 10px;
+      --shadow: none;
+      --glass-blur: none;
+    }
+
+    /* 5. Linear Midnight (also maps legacy worship & midnight) */
+    :is(html[data-ui="studio"][data-theme="linear"], html[data-ui="studio"] [data-theme="linear"], html[data-ui="studio"][data-theme="worship"], html[data-ui="studio"] [data-theme="worship"], html[data-ui="studio"][data-theme="midnight"], html[data-ui="studio"] [data-theme="midnight"]) {
+      --bg: #090d16;
+      --bg-canvas: radial-gradient(90% 60% at 50% 0%, rgba(99, 102, 241, 0.12) 0%, transparent 60%), #090d16;
+      --surface: #111827;
+      --surface-solid: #111827;
+      --surface-2: #192234;
+      --surface-3: #233049;
+      --topbar-bg: rgba(11, 16, 28, 0.90);
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.17);
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-faint: #64748b;
       --accent: #6366f1;
       --accent-bright: #818cf8;
       --accent-strong: #4f46e5;
       --accent-ink: #ffffff;
       --accent-soft: rgba(99, 102, 241, 0.18);
+      --accent-border: rgba(129, 140, 248, 0.45);
+      --signal: #22c55e;
+      --signal-soft: rgba(34, 197, 94, 0.15);
+      --signal-ink: #052e16;
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.15);
       --ring: #818cf8;
+      --radius-sm: 7px;
+      --radius: 10px;
+      --radius-lg: 14px;
+      --shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+      --glass-blur: blur(12px);
     }
-    :is(html[data-ui="studio"][data-theme="black"], html[data-ui="studio"] [data-theme="black"]) {
-      --bg: #000000;
-      --surface: #0a0a0d;
-      --surface-2: #121218;
-      --surface-3: #1b1b24;
-      --border: rgba(255, 255, 255, 0.10);
-      --border-strong: rgba(255, 255, 255, 0.18);
-      --accent: #7c3aed;
-      --accent-bright: #c4b5fd;
-      --accent-strong: #6d28d9;
-      --accent-ink: #ffffff;
-      --accent-soft: rgba(124, 58, 237, 0.18);
-      --ring: #c4b5fd;
+
+    /* 6. Material You 3 (Google Expressive Dark) */
+    :is(html[data-ui="studio"][data-theme="material-you"], html[data-ui="studio"] [data-theme="material-you"]) {
+      --bg: #141218;
+      --bg-canvas: #141218;
+      --surface: #1d1b20;
+      --surface-solid: #1d1b20;
+      --surface-2: #2b2930;
+      --surface-3: #36343b;
+      --topbar-bg: rgba(29, 27, 32, 0.94);
+      --border: rgba(208, 188, 255, 0.14);
+      --border-strong: rgba(208, 188, 255, 0.28);
+      --text: #e6e0e9;
+      --text-muted: #cac4d0;
+      --text-faint: #938f99;
+      --accent: #d0bcff;
+      --accent-bright: #eaddff;
+      --accent-strong: #b69df8;
+      --accent-ink: #21005d;
+      --accent-soft: rgba(208, 188, 255, 0.18);
+      --accent-border: rgba(208, 188, 255, 0.42);
+      --signal: #a6f2b4;
+      --signal-soft: rgba(166, 242, 180, 0.16);
+      --signal-ink: #003917;
+      --danger: #f2b8b5;
+      --danger-soft: rgba(242, 184, 181, 0.15);
+      --ring: #d0bcff;
+      --radius-sm: 12px;
+      --radius: 16px;
+      --radius-lg: 24px;
+      --shadow: 0 3px 12px rgba(0, 0, 0, 0.36);
+      --glass-blur: none;
     }
-    :is(html[data-ui="studio"][data-theme="emerald"], html[data-ui="studio"] [data-theme="emerald"]) {
-      --accent: #10b981;
-      --accent-bright: #34d399;
-      --accent-strong: #059669;
-      --accent-ink: #04261a;
-      --accent-soft: rgba(16, 185, 129, 0.15);
-      --ring: #34d399;
+
+    /* 7. Nordic Frost (Nord Studio — also maps legacy emerald) */
+    :is(html[data-ui="studio"][data-theme="nord"], html[data-ui="studio"] [data-theme="nord"], html[data-ui="studio"][data-theme="emerald"], html[data-ui="studio"] [data-theme="emerald"]) {
+      --bg: #242933;
+      --bg-canvas: #242933;
+      --surface: #2e3440;
+      --surface-solid: #2e3440;
+      --surface-2: #3b4252;
+      --surface-3: #434c5e;
+      --topbar-bg: rgba(46, 52, 64, 0.94);
+      --border: rgba(216, 222, 233, 0.12);
+      --border-strong: rgba(216, 222, 233, 0.24);
+      --text: #eceff4;
+      --text-muted: #c2cbd9;
+      --text-faint: #95a2b8;
+      --accent: #88c0d0;
+      --accent-bright: #8fbcbb;
+      --accent-strong: #5e81ac;
+      --accent-ink: #1a212b;
+      --accent-soft: rgba(136, 192, 208, 0.18);
+      --accent-border: rgba(136, 192, 208, 0.45);
+      --signal: #a3be8c;
+      --signal-soft: rgba(163, 190, 140, 0.18);
+      --signal-ink: #1e2818;
+      --danger: #bf616a;
+      --danger-soft: rgba(191, 97, 106, 0.18);
+      --ring: #88c0d0;
+      --radius-sm: 8px;
+      --radius: 11px;
+      --radius-lg: 15px;
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
+      --glass-blur: none;
     }
-    :is(html[data-ui="studio"][data-theme="midnight"], html[data-ui="studio"] [data-theme="midnight"]) {
-      --bg: #060a14;
-      --surface: #0c1426;
-      --surface-2: #131f38;
-      --surface-3: #1c2c4d;
-      --border: rgba(148, 163, 184, 0.14);
-      --border-strong: rgba(148, 163, 184, 0.24);
-      --accent: #2563eb;
-      --accent-bright: #93c5fd;
-      --accent-strong: #1d4ed8;
-      --accent-ink: #ffffff;
-      --accent-soft: rgba(37, 99, 235, 0.18);
-      --ring: #93c5fd;
+
+    /* 8. Sanctuary Stage Gold (Warm Worship — also maps legacy gold) */
+    :is(html[data-ui="studio"][data-theme="sanctuary-gold"], html[data-ui="studio"] [data-theme="sanctuary-gold"], html[data-ui="studio"][data-theme="gold"], html[data-ui="studio"] [data-theme="gold"]) {
+      --bg: #110f0d;
+      --bg-canvas: radial-gradient(95% 65% at 50% 0%, rgba(234, 179, 8, 0.10) 0%, transparent 58%), #110f0d;
+      --surface: #1b1814;
+      --surface-solid: #1b1814;
+      --surface-2: #25211b;
+      --surface-3: #322c24;
+      --topbar-bg: rgba(23, 20, 16, 0.92);
+      --border: rgba(245, 222, 179, 0.12);
+      --border-strong: rgba(245, 222, 179, 0.24);
+      --text: #faf6ee;
+      --text-muted: #c2b8a6;
+      --text-faint: #8f8574;
+      --accent: #eab308;
+      --accent-bright: #facc15;
+      --accent-strong: #ca8a04;
+      --accent-ink: #1a1203;
+      --accent-soft: rgba(234, 179, 8, 0.16);
+      --accent-border: rgba(250, 204, 21, 0.44);
+      --signal: #22c55e;
+      --signal-soft: rgba(34, 197, 94, 0.15);
+      --signal-ink: #052e16;
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.15);
+      --ring: #facc15;
+      --radius-sm: 8px;
+      --radius: 12px;
+      --radius-lg: 16px;
+      --shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
+      --glass-blur: blur(12px);
     }
-    :is(html[data-ui="studio"][data-theme="ivory"], html[data-ui="studio"] [data-theme="ivory"]) {
-      --bg: #f4f6fa;
+
+    /* 9. Catppuccin Mocha (Velvet Studio) */
+    :is(html[data-ui="studio"][data-theme="catppuccin"], html[data-ui="studio"] [data-theme="catppuccin"]) {
+      --bg: #181825;
+      --bg-canvas: #181825;
+      --surface: #1e1e2e;
+      --surface-solid: #1e1e2e;
+      --surface-2: #28283d;
+      --surface-3: #34344e;
+      --topbar-bg: rgba(30, 30, 46, 0.92);
+      --border: rgba(205, 214, 244, 0.11);
+      --border-strong: rgba(205, 214, 244, 0.22);
+      --text: #cdd6f4;
+      --text-muted: #a6adc8;
+      --text-faint: #7f849c;
+      --accent: #cba6f7;
+      --accent-bright: #ddc1ff;
+      --accent-strong: #b48ef0;
+      --accent-ink: #11111b;
+      --accent-soft: rgba(203, 166, 247, 0.17);
+      --accent-border: rgba(203, 166, 247, 0.44);
+      --signal: #a6e3a1;
+      --signal-soft: rgba(166, 227, 161, 0.16);
+      --signal-ink: #111f13;
+      --danger: #f38ba8;
+      --danger-soft: rgba(243, 139, 168, 0.16);
+      --ring: #cba6f7;
+      --radius-sm: 9px;
+      --radius: 13px;
+      --radius-lg: 18px;
+      --shadow: 0 4px 18px rgba(17, 17, 27, 0.42);
+      --glass-blur: none;
+    }
+
+    /* 10. Swiss Editorial Light (High-Contrast Daylight Paper) */
+    :is(html[data-ui="studio"][data-theme="swiss-ivory"], html[data-ui="studio"] [data-theme="swiss-ivory"]) {
+      --bg: #f6f5f2;
+      --bg-canvas: #f6f5f2;
       --surface: #ffffff;
-      --surface-2: #eef2f7;
-      --surface-3: #e2e8f0;
-      --border: #d8e0ea;
-      --border-strong: #cbd5e1;
-      --text: #0f172a;
-      --text-muted: #475569;
-      --text-faint: #64748b;
-      --accent: #6d28d9;
-      --accent-bright: #6d28d9;
-      --accent-strong: #5b21b6;
+      --surface-solid: #ffffff;
+      --surface-2: #eeece6;
+      --surface-3: #e2dfd7;
+      --topbar-bg: rgba(255, 255, 255, 0.96);
+      --border: #d6d3cb;
+      --border-strong: #a8a29e;
+      --text: #111827;
+      --text-muted: #4b5563;
+      --text-faint: #6b7280;
+      --accent: #1d4ed8;
+      --accent-bright: #1d4ed8;
+      --accent-strong: #1e40af;
       --accent-ink: #ffffff;
-      --accent-soft: rgba(109, 40, 217, 0.10);
-      --signal: #166534;
-      --signal-soft: rgba(22, 101, 52, 0.12);
+      --accent-soft: rgba(29, 78, 216, 0.10);
+      --accent-border: rgba(29, 78, 216, 0.34);
+      --signal: #15803d;
+      --signal-soft: rgba(21, 128, 61, 0.12);
       --signal-ink: #ffffff;
-      --danger: #dc2626;
-      --danger-soft: rgba(220, 38, 38, 0.10);
-      --success: #166534;
+      --danger: #b91c1c;
+      --danger-soft: rgba(185, 28, 28, 0.10);
+      --success: #15803d;
       --warning: #b45309;
-      --ring: #6d28d9;
-      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+      --ring: #1d4ed8;
+      --radius-sm: 4px;
+      --radius: 6px;
+      --radius-lg: 8px;
+      --shadow: 0 1px 2px rgba(17, 24, 39, 0.06);
+      --glass-blur: none;
     }
 
     :is(html[data-ui="studio"][data-font="editorial"], html[data-ui="studio"] [data-font="editorial"]),
     :is(html[data-ui="studio"][data-font="modern"], html[data-ui="studio"] [data-font="modern"]) {
-      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
       --font-serif: var(--font-sans);
     }
     :is(html[data-ui="studio"][data-font="classic"], html[data-ui="studio"] [data-font="classic"]) {
@@ -3311,7 +3542,7 @@
       --font-serif: var(--font-sans);
     }
     :is(html[data-ui="studio"][data-font="mono"], html[data-ui="studio"] [data-font="mono"]) {
-      --font-sans: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+      --font-sans: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
       --font-serif: var(--font-sans);
     }
 
@@ -3320,17 +3551,34 @@
       scroll-padding-bottom: 84px;
     }
 
-    html[data-ui="studio"],
-    html[data-ui="studio"] *,
-    html[data-ui="studio"] *::before,
-    html[data-ui="studio"] *::after {
+    /* Controlled Apple Liquid Glass translucency on iOS themes (honors data-glass="solid") */
+    html[data-ui="studio"] .topbar,
+    html[data-ui="studio"] .view-mode-bar,
+    html[data-ui="studio"] .piano-centerpiece,
+    html[data-ui="studio"] .compact-essentials-bar,
+    html[data-ui="studio"] .card,
+    html[data-ui="studio"] .mobile-tabs,
+    html[data-ui="studio"] .modal-panel {
+      backdrop-filter: var(--glass-blur, none);
+      -webkit-backdrop-filter: var(--glass-blur, none);
+    }
+    html[data-ui="studio"] body[data-glass="solid"] .topbar,
+    html[data-ui="studio"] body[data-glass="solid"] .view-mode-bar,
+    html[data-ui="studio"] body[data-glass="solid"] .piano-centerpiece,
+    html[data-ui="studio"] body[data-glass="solid"] .compact-essentials-bar,
+    html[data-ui="studio"] body[data-glass="solid"] .card,
+    html[data-ui="studio"] body[data-glass="solid"] .mobile-tabs,
+    html[data-ui="studio"] body[data-glass="solid"] .modal-panel {
       backdrop-filter: none !important;
       -webkit-backdrop-filter: none !important;
+      background: var(--surface-solid, var(--surface)) !important;
+    }
+    html[data-ui="studio"] .topbar {
+      background: var(--topbar-bg, var(--surface)) !important;
     }
 
     html[data-ui="studio"] body {
-      background: var(--bg) !important;
-      background-image: none !important;
+      background: var(--bg-canvas, var(--bg)) !important;
       color: var(--text);
       font-family: var(--font-sans);
       font-size: calc(14px * var(--ui-scale, 1));
@@ -3963,21 +4211,64 @@
       display: none !important;
     }
 
-    /* Compact Piano + Essentials mode (distraction-free live playing on Desktop, iPad & Mobile) */
+    /* Compact Piano + Essentials mode (Re-laid-out Apple Stage Perform View for Desktop, iPad & Mobile) */
     html[data-ui="studio"] .compact-essentials-bar {
       display: none;
     }
+    html[data-ui="studio"] body[data-view-mode="compact"] .stage-shell {
+      max-width: 1460px;
+      padding-bottom: 22px !important;
+      gap: 12px;
+    }
+    html[data-ui="studio"] body[data-view-mode="compact"] .piano-centerpiece {
+      border-color: var(--border-strong) !important;
+      padding: 14px 16px 16px;
+    }
+    @media (min-width: 768px) {
+      html[data-ui="studio"] body[data-view-mode="compact"] .piano-scroll {
+        min-height: 158px !important;
+      }
+      html[data-ui="studio"] body[data-view-mode="compact"] .piano-bed {
+        height: 154px !important;
+      }
+      html[data-ui="studio"] body[data-view-mode="compact"] .key-white {
+        height: 150px !important;
+      }
+      html[data-ui="studio"] body[data-view-mode="compact"] .key-black {
+        height: 94px !important;
+      }
+    }
     html[data-ui="studio"] body[data-view-mode="compact"] .compact-essentials-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px 14px;
-      padding: 12px 14px;
+      display: grid;
+      grid-template-columns: 1.25fr 1.15fr 1.25fr;
+      gap: 10px;
+      align-items: stretch;
+      padding: 12px;
       background: var(--surface) !important;
       border: 1px solid var(--border) !important;
       border-radius: var(--radius-lg) !important;
       box-shadow: var(--shadow) !important;
+    }
+    html[data-ui="studio"] .compact-pod {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: var(--radius);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      min-width: 0;
+    }
+    html[data-ui="studio"] .compact-pod-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      letter-spacing: 0.01em;
     }
     html[data-ui="studio"] body[data-view-mode="compact"] #studio-mixer-strip,
     html[data-ui="studio"] body[data-view-mode="compact"] .workspace,
@@ -3985,12 +4276,6 @@
     html[data-ui="studio"] body[data-view-mode="compact"] .scripture-banner,
     html[data-ui="studio"] body[data-view-mode="compact"] .mobile-tabs {
       display: none !important;
-    }
-    html[data-ui="studio"] body[data-view-mode="compact"] .stage-shell {
-      padding-bottom: 18px !important;
-    }
-    html[data-ui="studio"] body[data-view-mode="compact"] .piano-centerpiece {
-      border-color: var(--border-strong) !important;
     }
     html[data-ui="studio"] .compact-ess-group {
       display: flex;
@@ -4007,9 +4292,9 @@
       letter-spacing: 0.01em;
     }
     html[data-ui="studio"] .compact-ess-select {
-      flex: 1 1 154px;
-      min-width: 146px;
-      max-width: 210px;
+      flex: 1 1 130px;
+      min-width: 115px;
+      max-width: 100%;
       height: 32px;
       padding: 0 26px 0 10px;
       font-size: 12px;
@@ -4017,17 +4302,16 @@
       text-overflow: ellipsis;
     }
     html[data-ui="studio"] #compact-pad-select {
-      flex: 0 0 auto;
-      min-width: 102px;
-      max-width: 120px;
+      flex: 1 1 100px;
+      min-width: 96px;
+      max-width: 140px;
     }
     html[data-ui="studio"] .compact-vol-group {
       display: flex;
       align-items: center;
       gap: 8px;
-      flex: 1 1 170px;
-      max-width: 240px;
-      min-width: 160px;
+      min-width: 0;
+      width: 100%;
     }
     html[data-ui="studio"] .compact-vol-group input[type="range"] {
       flex: 1 1 82px;
@@ -4044,10 +4328,118 @@
     html[data-ui="studio"] .compact-ess-actions {
       display: flex;
       align-items: center;
-      justify-content: flex-end;
+      justify-content: space-between;
       gap: 6px;
-      flex-wrap: nowrap;
-      margin-left: auto;
+      flex-wrap: wrap;
+    }
+
+    /* Detailed Desktop 2-column Studio Dock (Synthesia + Loop Studio side-by-side >= 1280px) */
+    html[data-ui="studio"] .studio-dock-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      align-items: stretch;
+    }
+    @media (min-width: 1280px) {
+      html[data-ui="studio"] body[data-view-mode="all"] .studio-dock-grid,
+      html[data-ui="studio"] body[data-view-mode="tabs"][data-active-tab="studio"] .studio-dock-grid {
+        grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr);
+      }
+      html[data-ui="studio"] .studio-dock-grid > section {
+        height: 100%;
+        justify-content: space-between;
+      }
+    }
+
+    /* Quick Theme Selector in View Mode Bar + Top 10 Theme Visual Gallery */
+    html[data-ui="studio"] .view-left-cluster {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+    html[data-ui="studio"] .quick-theme-select {
+      height: 28px;
+      padding: 0 24px 0 10px;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: var(--radius-sm);
+      background-color: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      max-width: 196px;
+    }
+    html[data-ui="studio"] .theme-gallery-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    html[data-ui="studio"] .theme-gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    html[data-ui="studio"] .theme-card {
+      appearance: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 11px;
+      border-radius: var(--radius);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      text-align: left;
+      transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+      min-width: 0;
+    }
+    html[data-ui="studio"] .theme-card:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-3);
+    }
+    html[data-ui="studio"] .theme-card.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: inset 0 0 0 1px var(--accent);
+    }
+    html[data-ui="studio"] .theme-card-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    html[data-ui="studio"] .theme-card-name {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    html[data-ui="studio"] .theme-card-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    html[data-ui="studio"] .theme-swatches {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    html[data-ui="studio"] .theme-dot {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      border: 1px solid rgba(128, 128, 128, 0.35);
+      flex-shrink: 0;
     }
     /* Impeccable polish: consistent focus rings & optical alignment across controls */
     html[data-ui="studio"] button:focus-visible,
@@ -4056,34 +4448,56 @@
       outline: 2px solid var(--accent-bright);
       outline-offset: 2px;
     }
+    @media (max-width: 1040px) {
+      html[data-ui="studio"] body[data-view-mode="compact"] .compact-essentials-bar {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      html[data-ui="studio"] body[data-view-mode="compact"] .compact-pod:last-child {
+        grid-column: span 2;
+      }
+    }
     @media (max-width: 767px) {
       html[data-ui="studio"] .view-mode-bar {
         padding: 6px 10px;
         gap: 6px;
+        flex-wrap: nowrap;
+      }
+      html[data-ui="studio"] .view-mode-heading {
+        display: none !important;
+      }
+      html[data-ui="studio"] .quick-theme-select {
+        height: 32px;
+        max-width: 126px;
+        font-size: 11.5px;
+        padding: 0 22px 0 8px;
       }
       html[data-ui="studio"] .view-seg-btn {
         padding: 0 8px;
         font-size: 11.5px;
       }
+      html[data-ui="studio"] body[data-view-mode="compact"] #song-ribbon .song-lyric-line,
+      html[data-ui="studio"] body[data-view-mode="compact"] #key-design-select,
+      html[data-ui="studio"] body[data-view-mode="compact"] .key-size-ctrl {
+        display: none !important;
+      }
       html[data-ui="studio"] body[data-view-mode="compact"] .compact-essentials-bar {
-        flex-direction: column;
-        align-items: stretch;
-        padding: 10px 12px;
+        grid-template-columns: 1fr;
+        padding: 10px;
+        gap: 8px;
+      }
+      html[data-ui="studio"] body[data-view-mode="compact"] .compact-pod:last-child {
+        grid-column: span 1;
       }
       html[data-ui="studio"] .compact-ess-select {
         min-width: 0;
-        max-width: none;
-        flex: 1 1 130px;
+        flex: 1 1 120px;
       }
       html[data-ui="studio"] .compact-vol-group {
         flex: 0 0 auto;
-        max-width: none;
         width: 100%;
       }
-      html[data-ui="studio"] .compact-ess-actions {
-        justify-content: flex-start;
-        flex-wrap: wrap;
-        margin-left: 0;
+      html[data-ui="studio"] .theme-gallery-grid {
+        grid-template-columns: 1fr;
       }
     }
 
@@ -4489,8 +4903,8 @@
       border-color: #ef4444 !important;
       color: #fca5a5 !important;
     }
-    html[data-ui="studio"] body[data-theme="ivory"] #v73-loop-rec-toggle.rec-btn-active,
-    html[data-ui="studio"] body[data-theme="ivory"] #v73-audio-rec-btn.rec-btn-active {
+    html[data-ui="studio"] body:is([data-theme="ivory"], [data-theme="ios-light"], [data-theme="swiss-ivory"]) #v73-loop-rec-toggle.rec-btn-active,
+    html[data-ui="studio"] body:is([data-theme="ivory"], [data-theme="ios-light"], [data-theme="swiss-ivory"]) #v73-audio-rec-btn.rec-btn-active {
       background: rgba(220, 38, 38, 0.14) !important;
       border-color: #dc2626 !important;
       color: #b91c1c !important;
@@ -4500,7 +4914,7 @@
       border-color: #f59e0b !important;
       color: #fcd34d !important;
     }
-    html[data-ui="studio"] body[data-theme="ivory"] #v73-loop-overdub-btn.active {
+    html[data-ui="studio"] body:is([data-theme="ivory"], [data-theme="ios-light"], [data-theme="swiss-ivory"]) #v73-loop-overdub-btn.active {
       background: rgba(217, 119, 6, 0.15) !important;
       border-color: #d97706 !important;
       color: #92400e !important;
@@ -4746,23 +5160,23 @@
         grid-template-columns: repeat(5, minmax(0, 1fr));
         gap: 4px;
         position: fixed !important;
-        left: 0;
-        right: 0;
-        bottom: 0;
+        left: 10px;
+        right: 10px;
+        bottom: calc(8px + env(safe-area-inset-bottom, 0px));
         z-index: 50;
-        min-height: 60px;
-        background: var(--surface) !important;
-        border-top: 1px solid var(--border-strong) !important;
-        border-radius: 0 !important;
-        padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px)) !important;
-        box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.32) !important;
+        min-height: 58px;
+        background: var(--topbar-bg, var(--surface)) !important;
+        border: 1px solid var(--border-strong) !important;
+        border-radius: 22px !important;
+        padding: 5px 6px !important;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.36) !important;
       }
       html[data-ui="studio"] .mobile-tab-btn {
         background: transparent;
         border: 1px solid transparent;
         color: var(--text-muted);
-        border-radius: var(--radius-sm);
-        min-height: 48px;
+        border-radius: 16px;
+        min-height: 46px;
         padding: 4px 2px;
         font-size: 11px;
         font-weight: 600;
@@ -4920,7 +5334,7 @@
     }
   </style>
 </head>
-<body data-glass="solid">
+<body data-glass="full" data-theme="ios">
   <div id="sanctuary-halo"></div>
 
   <header class="topbar">
@@ -4932,7 +5346,7 @@
         </svg>
       </div>
       <div>
-        <div class="brand-title">Sanctuary Keys 88 <span class="v4-badge">v7.8.4</span></div>
+        <div class="brand-title">Sanctuary Keys 88 <span class="v4-badge">v8.0.0</span></div>
         <div class="brand-sub">Worship keys workstation</div>
       </div>
     </div>
@@ -4997,11 +5411,25 @@
 
   <div class="stage-shell">
 
-    <!-- UNIFIED RESPONSIVE VIEW SWITCHER (COMPACT PIANO vs DETAILED ALL-IN-1 / FOCUSED TABS) -->
-    <section id="view-mode-bar" class="view-mode-bar" aria-label="Workspace view switcher">
-      <div class="view-mode-heading">
-        <span class="view-mode-dot" aria-hidden="true"></span>
-        <span id="view-mode-caption">All panels</span>
+    <!-- UNIFIED RESPONSIVE VIEW SWITCHER (COMPACT STAGE vs DETAILED WORKSTATION + QUICK THEME) -->
+    <section id="view-mode-bar" class="view-mode-bar" aria-label="Workspace view and theme switcher">
+      <div class="view-left-cluster">
+        <div class="view-mode-heading">
+          <span class="view-mode-dot" aria-hidden="true"></span>
+          <span id="view-mode-caption">All panels</span>
+        </div>
+        <select id="quick-theme-select" class="select-dark quick-theme-select" aria-label="Design Theme" title="Choose from Top 10 Design Themes">
+          <option value="ios" selected>iOS Design</option>
+          <option value="ios-light">iOS Light</option>
+          <option value="macos-pro">macOS Logic Pro</option>
+          <option value="vercel">Vercel Mono</option>
+          <option value="linear">Linear Midnight</option>
+          <option value="material-you">Material You 3</option>
+          <option value="nord">Nordic Frost</option>
+          <option value="sanctuary-gold">Sanctuary Gold</option>
+          <option value="catppuccin">Catppuccin Mocha</option>
+          <option value="swiss-ivory">Swiss Light</option>
+        </select>
       </div>
       <div class="view-seg-group" role="group" aria-label="Switch between Compact piano, All in 1, or a specific studio view">
         <button id="view-compact-btn" class="view-seg-btn" type="button" data-view-action="compact" aria-pressed="false" title="Show only the 88-key piano and essential live controls">
@@ -5118,49 +5546,63 @@
       </div>
     </section>
 
-    <!-- COMPACT MODE: ESSENTIAL LIVE CONTROLS BAR (SHOWN ONLY IN COMPACT VIEW) -->
+    <!-- COMPACT MODE: 3-POD STAGE ESSENTIALS DOCK (SHOWN ONLY IN COMPACT VIEW) -->
     <section id="compact-essentials-bar" class="compact-essentials-bar" aria-label="Essential live piano controls">
-      <div class="compact-ess-group">
-        <span class="compact-ess-label">Voice</span>
-        <select id="compact-voice-select" class="select-dark compact-ess-select" aria-label="Quick Primary Piano Voice"></select>
-        <select id="compact-layer-select" class="select-dark compact-ess-select" aria-label="Quick Secondary Layer Voice"></select>
+      <div class="compact-pod">
+        <div class="compact-pod-head">
+          <span>Piano &amp; layer voice</span>
+          <button id="compact-sustain-btn" class="mini-pill" type="button" aria-pressed="false" title="Toggle Sustain pedal (CC64)">CC64: Off</button>
+        </div>
+        <div class="compact-ess-group">
+          <select id="compact-voice-select" class="select-dark compact-ess-select" aria-label="Quick Primary Piano Voice"></select>
+          <select id="compact-layer-select" class="select-dark compact-ess-select" aria-label="Quick Secondary Layer Voice"></select>
+        </div>
       </div>
 
-      <div class="compact-ess-group">
-        <span class="compact-ess-label">Pad</span>
-        <select id="compact-pad-select" class="select-dark compact-ess-select" aria-label="Quick Worship Pad Key">
-          <option value="">Pad: Off</option>
-          <option value="C">Pad: C</option>
-          <option value="C#">Pad: C#</option>
-          <option value="D">Pad: D</option>
-          <option value="Eb">Pad: Eb</option>
-          <option value="E">Pad: E</option>
-          <option value="F">Pad: F</option>
-          <option value="F#">Pad: F#</option>
-          <option value="G">Pad: G</option>
-          <option value="Ab">Pad: Ab</option>
-          <option value="A">Pad: A</option>
-          <option value="Bb">Pad: Bb</option>
-          <option value="B">Pad: B</option>
-        </select>
-        <button id="compact-pad-fade-btn" class="mini-pill" type="button" title="Fade out active worship pad">Fade</button>
-        <button id="compact-sustain-btn" class="mini-pill" type="button" aria-pressed="false" title="Toggle Sustain pedal (CC64)">CC64: Off</button>
+      <div class="compact-pod">
+        <div class="compact-pod-head">
+          <span>Worship pad &amp; groove</span>
+          <div class="row-tight">
+            <button id="compact-beat-btn" class="mini-pill" type="button" title="Start or stop beat groove">Beat</button>
+            <button id="compact-metro-btn" class="mini-pill" type="button" title="Toggle metronome click">Metro</button>
+          </div>
+        </div>
+        <div class="compact-ess-group">
+          <select id="compact-pad-select" class="select-dark compact-ess-select" aria-label="Quick Worship Pad Key">
+            <option value="">Pad: Off</option>
+            <option value="C">Pad: C</option>
+            <option value="C#">Pad: C#</option>
+            <option value="D">Pad: D</option>
+            <option value="Eb">Pad: Eb</option>
+            <option value="E">Pad: E</option>
+            <option value="F">Pad: F</option>
+            <option value="F#">Pad: F#</option>
+            <option value="G">Pad: G</option>
+            <option value="Ab">Pad: Ab</option>
+            <option value="A">Pad: A</option>
+            <option value="Bb">Pad: Bb</option>
+            <option value="B">Pad: B</option>
+          </select>
+          <button id="compact-pad-fade-btn" class="mini-pill" type="button" title="Fade out active worship pad">Fade</button>
+        </div>
       </div>
 
-      <div class="compact-vol-group">
-        <button id="compact-mute-btn" class="mini-pill active" type="button" aria-pressed="true" title="Mute or unmute master audio">Audio on</button>
-        <input id="compact-master-vol" type="range" min="0" max="100" value="85" aria-label="Quick Master Volume" />
-        <strong id="compact-master-vol-val" class="compact-vol-val">85%</strong>
-      </div>
-
-      <div class="compact-ess-actions">
-        <button id="compact-monitor-btn" class="mini-pill" type="button" aria-pressed="false" title="Toggle 0-delay live monitoring">Live mon: Off</button>
-        <button id="compact-beat-btn" class="mini-pill" type="button" title="Start or stop beat groove">Beat</button>
-        <button id="compact-metro-btn" class="mini-pill" type="button" title="Toggle metronome click">Metro</button>
-        <button id="compact-expand-btn" class="btn-gold" type="button" title="Switch back to full Detailed workstation">
-          <svg class="btn-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
-          <span class="btn-label">Detailed view</span>
-        </button>
+      <div class="compact-pod">
+        <div class="compact-pod-head">
+          <span>Output &amp; monitor</span>
+          <button id="compact-monitor-btn" class="mini-pill" type="button" aria-pressed="false" title="Toggle 0-delay live monitoring">Live mon: Off</button>
+        </div>
+        <div class="compact-ess-actions">
+          <div class="compact-vol-group flex-1">
+            <button id="compact-mute-btn" class="mini-pill active" type="button" aria-pressed="true" title="Mute or unmute master audio">Audio on</button>
+            <input id="compact-master-vol" type="range" min="0" max="100" value="85" aria-label="Quick Master Volume" />
+            <strong id="compact-master-vol-val" class="compact-vol-val">85%</strong>
+          </div>
+          <button id="compact-expand-btn" class="btn-gold" type="button" title="Switch back to full Detailed workstation">
+            <svg class="btn-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+            <span class="btn-label">Detailed</span>
+          </button>
+        </div>
       </div>
     </section>
 
@@ -5636,6 +6078,7 @@
         </div>
       </div>
 
+      <div class="studio-dock-grid">
       <section id="v71-synthesia-studio" class="v71-synthesia-studio" aria-label="Synthesia falling-notes practice studio">
         <div class="v71-synth-header">
           <div class="row">
@@ -5770,6 +6213,7 @@
           </div>
         </div>
       </section>
+      </div>
     </section>
 
     <section id="scripture-banner" class="scripture-banner" aria-live="polite">
@@ -5831,13 +6275,60 @@
 
   <!-- CUSTOMIZER MODAL (LANGUAGE, THEME, FONT STYLE, FONT SIZE) -->
   <div id="customizer-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="customizer-modal-title">
-    <div class="modal-panel modal-panel-sm">
+    <div class="modal-panel modal-panel-md">
       <div class="modal-head">
         <div>
           <h2 id="customizer-modal-title" class="modal-title" data-i18n="cust_title">Studio appearance &amp; language</h2>
           <p class="modal-sub" data-i18n="cust_sub">Customize language, color theme, typography style, and interface scale.</p>
         </div>
         <button id="close-customizer-btn" class="btn-ghost" type="button">Close</button>
+      </div>
+
+      <div class="theme-gallery-head">
+        <span class="slider-label"><span data-i18n="lbl_theme">Top 10 design themes</span></span>
+        <span class="mono-meta">Default: iOS Design</span>
+      </div>
+      <div id="theme-card-grid" class="theme-gallery-grid" role="radiogroup" aria-label="Top 10 design themes">
+        <button class="theme-card active" type="button" data-theme-pick="ios">
+          <span class="theme-card-info"><span class="theme-card-name">1. iOS Design (Default)</span><span class="theme-card-sub">Apple Liquid Glass Dark</span></span>
+          <span class="theme-swatches"><span class="theme-dot" style="background:#000000"></span><span class="theme-dot" style="background:#0a84ff"></span><span class="theme-dot" style="background:#30d158"></span></span>
+        </button>
+        <button class="theme-card" type="button" data-theme-pick="ios-light">
+          <span class="theme-card-info"><span class="theme-card-name">2. iOS Clean Light</span><span class="theme-card-sub">Apple HIG Daylight</span></span>
+          <span class="theme-swatches"><span class="theme-dot" style="background:#f2f2f7"></span><span class="theme-dot" style="background:#007aff"></span><span class="theme-dot" style="background:#1b7f37"></span></span>
+        </button>
+        <button class="theme-card" type="button" data-theme-pick="macos-pro">
+          <span class="theme-card-info"><span class="theme-card-name">3. macOS Logic Pro</span><span class="theme-card-sub">Graphite DAW Studio</span></span>
+          <span class="theme-swatches"><span class="theme-dot" style="background:#141519"></span><span class="theme-dot" style="background:#38bdf8"></span><span class="theme-dot" style="background:#34d399"></span></span>
+        </button>
+        <button class="theme-card" type="button" data-theme-pick="vercel">
+          <span class="theme-card-info"><span class="theme-card-name">4. Vercel Minimal Mono</span><span class="theme-card-sub">Pure Black &amp; White</span></span>
+          <span class="theme-swatches"><span class="theme-dot" style="background:#000000"></span><span class="theme-dot" style="background:#ffffff"></span><span class="theme-dot" style="background:#10b981"></span></span>
+        </button>
+        <button class="theme-card" type="button" data-theme-pick="linear">
+          <span class="theme-card-info"><span class="theme-card-name">5. Linear Midnight</span><span class="theme-card-sub">Deep Slate &amp; Indigo</span></span>
+          <span class="theme-swatches"><span class="theme-dot" style="background:#090d16"></span><span class="theme-dot" style="background:#6366f1"></span><span class="theme-dot" style="background:#22c55e"></span></span>
+        </button>
+        <button class="theme-card" type="button" data-theme-pick="material-you">
+          <span class="theme-card-info"><span class="theme-card-name">6. Material You 3</span><span class="theme-card-sub">Expressive Tonal Dark</span></span>
+          <span class="theme-swatches"><span class="theme-dot" style="background:#141218"></span><span class="theme-dot" style="background:#d0bcff"></span><span class="theme-dot" style="background:#a6f2b4"></span></span>
+        </button>
+        <button class="theme-card" type="button" data-theme-pick="nord">
+          <span class="theme-card-info"><span class="theme-card-name">7. Nordic Frost</span><span class="theme-card-sub">Arctic Low-Glare Slate</span></span>
+          <span class="theme-swatches"><span class="theme-dot" style="background:#242933"></span><span class="theme-dot" style="background:#88c0d0"></span><span class="theme-dot" style="background:#a3be8c"></span></span>
+        </button>
+        <button class="theme-card" type="button" data-theme-pick="sanctuary-gold">
+          <span class="theme-card-info"><span class="theme-card-name">8. Sanctuary Stage Gold</span><span class="theme-card-sub">Warm Worship Obsidian</span></span>
+          <span class="theme-swatches"><span class="theme-dot" style="background:#110f0d"></span><span class="theme-dot" style="background:#eab308"></span><span class="theme-dot" style="background:#22c55e"></span></span>
+        </button>
+        <button class="theme-card" type="button" data-theme-pick="catppuccin">
+          <span class="theme-card-info"><span class="theme-card-name">9. Catppuccin Mocha</span><span class="theme-card-sub">Velvet Mauve &amp; Espresso</span></span>
+          <span class="theme-swatches"><span class="theme-dot" style="background:#181825"></span><span class="theme-dot" style="background:#cba6f7"></span><span class="theme-dot" style="background:#a6e3a1"></span></span>
+        </button>
+        <button class="theme-card" type="button" data-theme-pick="swiss-ivory">
+          <span class="theme-card-info"><span class="theme-card-name">10. Swiss Editorial Light</span><span class="theme-card-sub">Daylight Paper &amp; Cobalt</span></span>
+          <span class="theme-swatches"><span class="theme-dot" style="background:#f6f5f2"></span><span class="theme-dot" style="background:#1d4ed8"></span><span class="theme-dot" style="background:#15803d"></span></span>
+        </button>
       </div>
 
       <div class="layer-grid">
@@ -5854,13 +6345,16 @@
         <div class="slider-group">
           <label class="slider-label"><span data-i18n="lbl_theme">Color theme</span></label>
           <select id="ui-theme-select" class="select-dark">
-            <option value="gold">Pro Max Studio (Violet &amp; Green)</option>
-            <option value="modern">Electric Blue</option>
-            <option value="worship">Royal Indigo</option>
-            <option value="black">OLED Pitch Black</option>
-            <option value="emerald">Studio Emerald</option>
-            <option value="midnight">Midnight Navy</option>
-            <option value="ivory">Light Studio</option>
+            <option value="ios" selected>1. iOS Design Language (Default)</option>
+            <option value="ios-light">2. iOS Clean Light</option>
+            <option value="macos-pro">3. macOS Logic Pro Studio</option>
+            <option value="vercel">4. Vercel Minimal Mono</option>
+            <option value="linear">5. Linear Midnight</option>
+            <option value="material-you">6. Material You 3</option>
+            <option value="nord">7. Nordic Frost</option>
+            <option value="sanctuary-gold">8. Sanctuary Stage Gold</option>
+            <option value="catppuccin">9. Catppuccin Mocha</option>
+            <option value="swiss-ivory">10. Swiss Editorial Light</option>
           </select>
         </div>
 
@@ -9149,16 +9643,59 @@
       }
     };
 
-    const UI_PREFS_STORAGE = "sanctuary88_prefs_v24";
-    let uiPrefs = { lang: "en", theme: "gold", font: "editorial", scale: 100, showKeys: true };
+    const UI_PREFS_STORAGE = "sanctuary88_prefs_v25";
+    const TOP10_THEMES = new Set(["ios", "ios-light", "macos-pro", "vercel", "linear", "material-you", "nord", "sanctuary-gold", "catppuccin", "swiss-ivory"]);
+    const LEGACY_THEME_MAP = {
+      gold: "sanctuary-gold",
+      ivory: "ios-light",
+      modern: "macos-pro",
+      worship: "linear",
+      midnight: "linear",
+      black: "vercel",
+      emerald: "nord"
+    };
+    const THEME_META_COLORS = {
+      "ios": "#000000",
+      "ios-light": "#f2f2f7",
+      "macos-pro": "#141519",
+      "vercel": "#000000",
+      "linear": "#090d16",
+      "material-you": "#141218",
+      "nord": "#242933",
+      "sanctuary-gold": "#110f0d",
+      "catppuccin": "#181825",
+      "swiss-ivory": "#f6f5f2"
+    };
+    let uiPrefs = { lang: "en", theme: "ios", font: "editorial", scale: 100, showKeys: true };
+
+    function normalizeThemeId(raw) {
+      if (TOP10_THEMES.has(raw)) return raw;
+      if (LEGACY_THEME_MAP[raw]) return LEGACY_THEME_MAP[raw];
+      return "ios";
+    }
 
     function applyUiPreferences() {
+      uiPrefs.theme = normalizeThemeId(uiPrefs.theme);
       document.documentElement.setAttribute("data-theme", uiPrefs.theme);
       document.documentElement.setAttribute("data-font", uiPrefs.font);
       if (document.body) {
         document.body.setAttribute("data-theme", uiPrefs.theme);
         document.body.setAttribute("data-font", uiPrefs.font);
       }
+      const themeMeta = document.querySelector('meta[name="theme-color"]');
+      if (themeMeta && THEME_META_COLORS[uiPrefs.theme]) {
+        themeMeta.setAttribute("content", THEME_META_COLORS[uiPrefs.theme]);
+      }
+      const themeSel = document.getElementById("ui-theme-select");
+      if (themeSel && themeSel.value !== uiPrefs.theme) themeSel.value = uiPrefs.theme;
+      const quickSel = document.getElementById("quick-theme-select");
+      if (quickSel && quickSel.value !== uiPrefs.theme) quickSel.value = uiPrefs.theme;
+      document.querySelectorAll("#theme-card-grid .theme-card").forEach(card => {
+        const isAct = card.dataset.themePick === uiPrefs.theme;
+        card.classList.toggle("active", isAct);
+        card.setAttribute("aria-checked", String(isAct));
+      });
+
       document.documentElement.style.setProperty("--ui-scale", (uiPrefs.scale / 100).toFixed(2));
       const sizeValEl = document.getElementById("ui-size-val");
       if (sizeValEl) sizeValEl.textContent = `${uiPrefs.scale}%`;
@@ -12579,13 +13116,20 @@
 
       (document.getElementById("ui-lang-select") || {}).addEventListener("change", e => { uiPrefs.lang = e.target.value; applyUiPreferences(); });
       (document.getElementById("ui-theme-select") || {}).addEventListener("change", e => { uiPrefs.theme = e.target.value; applyUiPreferences(); });
+      document.getElementById("quick-theme-select")?.addEventListener("change", e => { uiPrefs.theme = e.target.value; applyUiPreferences(); });
+      document.querySelectorAll("#theme-card-grid .theme-card").forEach(card => {
+        card.addEventListener("click", () => {
+          uiPrefs.theme = card.dataset.themePick || "ios";
+          applyUiPreferences();
+        });
+      });
       (document.getElementById("ui-font-select") || {}).addEventListener("change", e => { uiPrefs.font = e.target.value; applyUiPreferences(); });
       (document.getElementById("ui-size-slider") || {}).addEventListener("input", e => { uiPrefs.scale = Number(e.target.value); applyUiPreferences(); });
       (document.getElementById("toggle-key-labels") || {}).addEventListener("change", e => { uiPrefs.showKeys = e.target.checked; applyUiPreferences(); });
       (document.getElementById("reset-ui-btn") || {}).addEventListener("click", () => {
-        uiPrefs = { lang: "en", theme: "gold", font: "editorial", scale: 100, showKeys: true };
+        uiPrefs = { lang: "en", theme: "ios", font: "editorial", scale: 100, showKeys: true };
         (document.getElementById("ui-lang-select") || {}).value = "en";
-        (document.getElementById("ui-theme-select") || {}).value = "gold";
+        (document.getElementById("ui-theme-select") || {}).value = "ios";
         (document.getElementById("ui-font-select") || {}).value = "editorial";
         (document.getElementById("ui-size-slider") || {}).value = 100;
         (document.getElementById("toggle-key-labels") || {}).checked = true;

@@ -1,7 +1,7 @@
 {
-  "name": "Sanctuary Keys 88 v7.8.4",
+  "name": "Sanctuary Keys 88 v8.0.0",
   "short_name": "Sanctuary 88",
-  "description": "Sanctuary Keys 88 v7.8.4: 88-key worship synthesizer, 12-key pads, 16-step beat engine, 165 offline songs, DSP FX & MIDI.",
+  "description": "Sanctuary Keys 88 v8.0.0: 88-key worship synthesizer, 12-key pads, 16-step beat engine, 165 offline songs, DSP FX & MIDI.",
   "start_url": "./index.html",
   "display": "standalone",
   "orientation": "any",
