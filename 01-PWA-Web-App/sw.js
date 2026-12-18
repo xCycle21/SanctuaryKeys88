@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sanctuary-keys-88-v8-0-0';
+const CACHE_NAME = 'sanctuary-keys-88-v8-0-2';
 const ASSETS = [
   './',
   './index.html',

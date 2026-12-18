@@ -73,6 +73,38 @@ function getMaxGitTagPatch(major, minor) {
   return maxPatch;
 }
 
+function sleepSyncMs(ms) {
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+}
+
+/**
+ * Copies srcPath to dstPath safely on Windows by skipping identical files
+ * and retrying transient NTFS/Defender lock errors (UNKNOWN, EBUSY, EPERM, EACCES).
+ */
+function safeCopyFile(srcPath, dstPath) {
+  const srcBuf = fs.readFileSync(srcPath);
+  if (fs.existsSync(dstPath)) {
+    try {
+      const dstBuf = fs.readFileSync(dstPath);
+      if (Buffer.compare(srcBuf, dstBuf) === 0) return;
+    } catch (_) {}
+  }
+  fs.mkdirSync(path.dirname(dstPath), { recursive: true });
+  const retryCodes = new Set(['UNKNOWN', 'EBUSY', 'EPERM', 'EACCES']);
+  for (let attempt = 1; attempt <= 5; attempt++) {
+    try {
+      fs.writeFileSync(dstPath, srcBuf);
+      return;
+    } catch (err) {
+      if (attempt < 5 && err && retryCodes.has(err.code)) {
+        sleepSyncMs(120 * attempt);
+        continue;
+      }
+      throw err;
+    }
+  }
+}
+
 function copyDirRecursive(srcDir, dstDir) {
   fs.mkdirSync(dstDir, { recursive: true });
   for (const entry of fs.readdirSync(srcDir, { withFileTypes: true })) {
@@ -81,7 +113,7 @@ function copyDirRecursive(srcDir, dstDir) {
     if (entry.isDirectory()) {
       copyDirRecursive(srcPath, dstPath);
     } else if (entry.isFile()) {
-      fs.copyFileSync(srcPath, dstPath);
+      safeCopyFile(srcPath, dstPath);
     }
   }
 }
@@ -93,8 +125,8 @@ function mirrorWebAssets() {
 
   for (const dst of WEB_MIRROR_DIRS) {
     fs.mkdirSync(dst, { recursive: true });
-    fs.copyFileSync(indexSrc, path.join(dst, 'index.html'));
-    fs.copyFileSync(manifestSrc, path.join(dst, 'manifest.json'));
+    safeCopyFile(indexSrc, path.join(dst, 'index.html'));
+    safeCopyFile(manifestSrc, path.join(dst, 'manifest.json'));
     if (fs.existsSync(iconsSrc)) {
       copyDirRecursive(iconsSrc, path.join(dst, 'icons'));
     }

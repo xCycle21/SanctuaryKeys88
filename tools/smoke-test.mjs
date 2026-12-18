@@ -170,9 +170,25 @@ try {
   const keyCount = await evalJs(`document.querySelectorAll('.piano-key').length`);
   record('2.piano_88_keys', keyCount === 88, `count=${keyCount}`);
 
-  // 3. Desktop keyboard visibility above fold
-  const desktopPianoTop = await evalJs(`Math.round(document.getElementById('piano-scroll')?.getBoundingClientRect().top ?? 9999)`);
-  record('3a.desktop_keyboard_visible', desktopPianoTop < 900, `pianoTop=${desktopPianoTop}px (< 900)`);
+  // 3. Desktop initial Compact default landing check & screenshot
+  const deskCompactInfo = await evalJs(`({
+    pianoTop: Math.round(document.getElementById('piano-scroll')?.getBoundingClientRect().top ?? 9999),
+    viewMode: document.body.dataset.viewMode,
+    essentialsVisible: getComputedStyle(document.getElementById('compact-essentials-bar')).display !== 'none',
+    workspaceHidden: getComputedStyle(document.querySelector('main.workspace')).display === 'none',
+    compactHeight: Math.min(1200, Math.max(600, document.documentElement.scrollHeight)),
+    scrollWidth: document.documentElement.scrollWidth
+  })`);
+  record('3a.desktop_keyboard_visible',
+    deskCompactInfo.pianoTop < 900 && deskCompactInfo.viewMode === 'compact' && deskCompactInfo.essentialsVisible && deskCompactInfo.workspaceHidden,
+    `pianoTop=${deskCompactInfo.pianoTop}px viewMode=${deskCompactInfo.viewMode} sw=${deskCompactInfo.scrollWidth}`
+  );
+  const compactInitShot = await send('Page.captureScreenshot', {
+    format: 'png',
+    captureBeyondViewport: true,
+    clip: { x: 0, y: 0, width: 1440, height: deskCompactInfo.compactHeight, scale: 1 },
+  });
+  fs.writeFileSync(path.join(outDir, 'desktop-compact.png'), Buffer.from(compactInitShot.data, 'base64'));
 
   // 4. Audio output produces signal
   const audioRes = await evalJs(`(async () => {
@@ -234,6 +250,10 @@ try {
     };
   })()`);
   record('6.midi_full_handler', Boolean(midiRes.ok), JSON.stringify(midiRes));
+
+  // Switch Desktop from Compact default -> Detailed view for full workstation tests
+  await evalJs(`document.getElementById('topbar-mode-toggle-btn')?.click();`);
+  await sleep(180);
 
   // 11. Live input / software monitoring, Direct Dry, & 0ms MIDI Thru pass-through
   const monRes = await evalJs(`(async () => {
@@ -369,8 +389,8 @@ try {
   const sweepExc = runtimeExceptions.length - excBeforeSweep;
   record('7.click_sweep', sweepExc === 0 && sweepRes.clicked > 10, `clicked=${sweepRes.clicked} exceptions=${sweepExc}`);
 
-  // 8. Mobile viewport check & screenshots (fresh default mobile layout = full-view tabs on Keys)
-  await evalJs(`try { localStorage.removeItem('sanctuary88_view_layout_v2'); } catch (_) {}`);
+  // 8. Mobile viewport check & screenshots (fresh default mobile layout = Compact landing)
+  await evalJs(`try { localStorage.removeItem('sanctuary88_view_layout_v3'); localStorage.removeItem('sanctuary88_view_layout_v2'); } catch (_) {}`);
   await send('Emulation.setDeviceMetricsOverride', {
     width: 390,
     height: 844,
@@ -384,19 +404,30 @@ try {
     scrollWidth: document.documentElement.scrollWidth,
     bodyHeight: Math.min(4000, Math.max(844, document.documentElement.scrollHeight)),
     viewMode: document.body.dataset.viewMode,
-    activeTab: document.body.dataset.activeTab
+    activeTab: document.body.dataset.activeTab,
+    essentialsVisible: getComputedStyle(document.getElementById('compact-essentials-bar')).display !== 'none'
   })`);
-  record('3b.mobile_keyboard_visible', mobMetrics.pianoTop < 844 * 1.6, `pianoTop=${mobMetrics.pianoTop}px (< ${Math.round(844 * 1.6)})`);
+  record('3b.mobile_keyboard_visible', mobMetrics.pianoTop < 844 && mobMetrics.viewMode === 'compact' && mobMetrics.essentialsVisible, `pianoTop=${mobMetrics.pianoTop}px viewMode=${mobMetrics.viewMode}`);
   record('8.mobile_no_overflow', mobMetrics.scrollWidth <= 391, `scrollWidth=${mobMetrics.scrollWidth}`);
 
-  const mobShot = await send('Page.captureScreenshot', {
+  const mobCompactInitShot = await send('Page.captureScreenshot', {
     format: 'png',
     captureBeyondViewport: true,
     clip: { x: 0, y: 0, width: 390, height: mobMetrics.bodyHeight, scale: 1 },
   });
+  fs.writeFileSync(path.join(outDir, 'mobile-compact.png'), Buffer.from(mobCompactInitShot.data, 'base64'));
+
+  // 12a. Switch mobile Compact -> Detailed full-view Tabs -> All in 1 toggle
+  await evalJs(`document.getElementById('topbar-mode-toggle-btn')?.click();`);
+  await sleep(160);
+  const mobDetHeight = await evalJs(`Math.min(4000, Math.max(844, document.documentElement.scrollHeight))`);
+  const mobShot = await send('Page.captureScreenshot', {
+    format: 'png',
+    captureBeyondViewport: true,
+    clip: { x: 0, y: 0, width: 390, height: mobDetHeight, scale: 1 },
+  });
   fs.writeFileSync(path.join(outDir, 'mobile.png'), Buffer.from(mobShot.data, 'base64'));
 
-  // 12a. Mobile full-view tab switching + All in 1 toggle
   const mobTabsRes = await evalJs(`(async () => {
     const isShown = (sel) => {
       const el = document.querySelector(sel);
@@ -465,8 +496,8 @@ try {
   })`);
   record('9.small_phone_375_no_overflow', smallMobMetrics.scrollWidth <= 376 && smallMobMetrics.svgIcons >= 5 && smallMobMetrics.mobileTabs === 5, JSON.stringify(smallMobMetrics));
 
-  // 10. Tablet / iPad (768px) All-in-1 2-column workspace + focused single-tab toggle
-  await evalJs(`try { localStorage.removeItem('sanctuary88_view_layout_v2'); } catch (_) {}`);
+  // 10. Tablet / iPad (768px) Compact default -> toggle Detailed All-in-1 2-column + focused tab
+  await evalJs(`try { localStorage.removeItem('sanctuary88_view_layout_v3'); localStorage.removeItem('sanctuary88_view_layout_v2'); } catch (_) {}`);
   await send('Emulation.setDeviceMetricsOverride', {
     width: 768,
     height: 1024,
@@ -475,14 +506,18 @@ try {
   });
   await send('Page.reload', { ignoreCache: true });
   await sleep(2500);
+  const tabletDefaultCompact = await evalJs(`document.body.dataset.viewMode === 'compact'`);
+  await evalJs(`document.getElementById('topbar-mode-toggle-btn')?.click();`);
+  await sleep(160);
   const tabMetrics = await evalJs(`({
+    tabletDefaultCompact: ${tabletDefaultCompact ? 'true' : 'false'},
     scrollWidth: document.documentElement.scrollWidth,
     cols: getComputedStyle(document.querySelector('main.workspace')).gridTemplateColumns.split(' ').length,
     bodyHeight: Math.min(4000, Math.max(1024, document.documentElement.scrollHeight)),
     viewMode: document.body.dataset.viewMode,
     activeSegs: Array.from(document.querySelectorAll('.view-seg-btn.active')).map(b => b.textContent.trim())
   })`);
-  record('10.tablet_768_layout', tabMetrics.scrollWidth <= 769 && tabMetrics.cols === 2 && tabMetrics.viewMode === 'all' && tabMetrics.activeSegs.length === 1 && tabMetrics.activeSegs[0] === 'All in 1', JSON.stringify(tabMetrics));
+  record('10.tablet_768_layout', tabMetrics.tabletDefaultCompact && tabMetrics.scrollWidth <= 769 && tabMetrics.cols === 2 && tabMetrics.viewMode === 'all' && tabMetrics.activeSegs.length === 1 && tabMetrics.activeSegs[0] === 'All in 1', JSON.stringify(tabMetrics));
 
   const tabShot = await send('Page.captureScreenshot', {
     format: 'png',
@@ -536,6 +571,8 @@ try {
   await sleep(250);
   const excBeforeStudio = runtimeExceptions.length;
   const studioTest = await evalJs(`(async () => {
+    document.getElementById('view-all-btn')?.click();
+    await new Promise(r => setTimeout(r, 80));
     document.querySelector('.view-seg-btn[data-view-tab="studio"]')?.click();
     await new Promise(r => setTimeout(r, 150));
 
@@ -561,14 +598,14 @@ try {
     const badgeKeyD = document.getElementById('v71-prac-key-badge')?.textContent || '';
     const keyChangedOk = (labelBefore !== labelAfterUp || badgeBefore !== badgeAfterUp) && badgeKeyD.includes('Key: D');
 
-    // Interactive Loop Studio test (bar pill -> rec -> play notes -> stop -> overdub -> undo -> clear)
+    // Interactive Loop Studio test (Auto-arm -> first note starts rec -> stop -> overdub -> layer chips -> undo -> clear)
     document.querySelector('.loop-bar-pill[data-bars="2"]')?.click();
     await new Promise(r => setTimeout(r, 40));
     document.getElementById('v73-loop-rec-toggle')?.click();
     await new Promise(r => setTimeout(r, 40));
-    const recStatus = document.getElementById('v73-loop-status-badge')?.textContent || '';
+    const armedStatus = document.getElementById('v73-loop-status-badge')?.textContent || '';
 
-    // Trigger notes & drum hit to verify anti-pop paths and loop capture
+    // Trigger notes & drum hit: first note wakes Auto-arm into active recording!
     if (typeof triggerNoteOn === 'function') {
       triggerNoteOn(60, 100);
       await new Promise(r => setTimeout(r, 50));
@@ -577,6 +614,7 @@ try {
       await new Promise(r => setTimeout(r, 50));
       triggerNoteOff(64);
     }
+    const recStatus = document.getElementById('v73-loop-status-badge')?.textContent || '';
     if (typeof triggerDrumHit === 'function') {
       triggerDrumHit('kick');
       triggerDrumHit('snare');
@@ -598,6 +636,7 @@ try {
     document.getElementById('v73-loop-overdub-btn')?.click();
     await new Promise(r => setTimeout(r, 50));
     const afterOverdubMeta = document.getElementById('v73-loop-meta')?.textContent || '';
+    const layerChipsCount = document.querySelectorAll('#v73-layer-pills .loop-layer-chip').length;
 
     document.getElementById('v73-loop-undo-btn')?.click();
     await new Promise(r => setTimeout(r, 40));
@@ -613,9 +652,10 @@ try {
     return {
       noLegacyWorkbench, noDupMixerRec, singleSynthesia, singleLoopStudio,
       keyChangedOk, badgeBefore, badgeAfterUp, badgeKeyD,
+      armedOk: armedStatus.includes('Armed'),
       recOk: recStatus.includes('Recording') && recStatus.includes('2 bars'),
       playOk: playStatus.includes('Playing'),
-      overdubOk: overdubStatus.includes('Overdubbing') && afterOverdubMeta.includes('2 layers'),
+      overdubOk: overdubStatus.includes('Overdubbing') && afterOverdubMeta.includes('2 layers') && layerChipsCount === 2,
       undoOk: afterUndoMeta.includes('1 layer'),
       clearOk: afterClearStatus.includes('Ready'),
       hasAnalyser,
@@ -636,6 +676,7 @@ try {
     studioTest.singleSynthesia &&
     studioTest.singleLoopStudio &&
     studioTest.keyChangedOk &&
+    studioTest.armedOk &&
     studioTest.recOk &&
     studioTest.playOk &&
     studioTest.overdubOk &&
@@ -688,11 +729,13 @@ try {
   });
   fs.writeFileSync(path.join(outDir, 'desktop-compact.png'), Buffer.from(compactDeskShot.data, 'base64'));
 
-  // Switch back to Detailed view via compact-expand-btn
+  // Switch back to Detailed view via compact-expand-btn (supports workspace OR studio-tools detailed views)
   const backDetailedOk = await evalJs(`(async () => {
     document.getElementById('compact-expand-btn')?.click();
     await new Promise(r => setTimeout(r, 120));
-    return document.body.dataset.viewMode !== 'compact' && getComputedStyle(document.querySelector('.workspace')).display !== 'none';
+    const wsShown = getComputedStyle(document.querySelector('.workspace')).display !== 'none';
+    const stShown = getComputedStyle(document.getElementById('studio-tools')).display !== 'none';
+    return document.body.dataset.viewMode !== 'compact' && (wsShown || stShown);
   })()`);
 
   // Mobile 390px Compact mode check & screenshot
@@ -795,6 +838,101 @@ try {
     themeTest.modalOpen
   );
   record('15.top10_themes_ios_default', themePass, JSON.stringify({ ...themeTest, exc: themeExc }));
+
+  // 16. Grouped More Popover, Scripture/Focus Toggles, Mobile Landscape, Live Slots & WAV Encoder
+  const excBeforeMore = runtimeExceptions.length;
+  const moreDesktopRes = await evalJs(`(async () => {
+    const moreBtn = document.getElementById('tools-menu-btn');
+    const drop = document.getElementById('tools-dropdown');
+    if (!moreBtn || !drop) return { ok: false, reason: 'missing tools-menu-btn or tools-dropdown' };
+
+    moreBtn.click();
+    await new Promise(r => setTimeout(r, 120));
+    const dr = drop.getBoundingClientRect();
+    const dropVisibleOnScreen = drop.classList.contains('open') && dr.width > 180 && dr.height > 180 && dr.right <= window.innerWidth + 2;
+
+    // Test Scripture toggle + Focus toggle + pill badges
+    document.getElementById('toggle-scripture-btn')?.click();
+    await new Promise(r => setTimeout(r, 50));
+    const scriptureHiddenOk = Boolean(document.querySelector('.scripture-banner')?.classList.contains('hidden-banner'))
+      && (document.getElementById('more-scripture-pill')?.textContent.trim() === 'OFF');
+    document.getElementById('toggle-scripture-btn')?.click();
+
+    document.getElementById('focus-toggle-btn')?.click();
+    await new Promise(r => setTimeout(r, 50));
+    const focusOnOk = document.body.classList.contains('focus-mode')
+      && (document.getElementById('more-focus-pill')?.textContent.trim() === 'ON');
+    document.getElementById('focus-toggle-btn')?.click();
+
+    return { dropVisibleOnScreen, scriptureHiddenOk, focusOnOk };
+  })()`);
+  const moreMenuShot = await send('Page.captureScreenshot', {
+    format: 'png',
+    captureBeyondViewport: false,
+    clip: { x: 0, y: 0, width: 1440, height: 900, scale: 1 },
+  });
+  fs.writeFileSync(path.join(outDir, 'more-menu.png'), Buffer.from(moreMenuShot.data, 'base64'));
+  await evalJs(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));`);
+  await sleep(80);
+
+  // Test Loop Slot B switch & WAV encoder
+  const loopExtraRes = await evalJs(`(async () => {
+    document.querySelector('#v73-slot-bar .loop-slot-btn[data-slot="1"]')?.click();
+    await new Promise(r => setTimeout(r, 50));
+    const slotBActive = Boolean(document.querySelector('#v73-slot-bar .loop-slot-btn[data-slot="1"]')?.classList.contains('active'));
+    document.querySelector('#v73-slot-bar .loop-slot-btn[data-slot="0"]')?.click();
+
+    let wavValid = false;
+    if (typeof window.__skEncodeStereoWav === 'function') {
+      const s = new Float32Array(1024);
+      for (let i = 0; i < s.length; i++) s[i] = Math.sin(i * 0.1) * 0.4;
+      const wavBlob = window.__skEncodeStereoWav(s, s, 48000);
+      const bytes = new Uint8Array(await wavBlob.arrayBuffer());
+      const riff = String.fromCharCode(bytes[0], bytes[1], bytes[2], bytes[3]);
+      const wave = String.fromCharCode(bytes[8], bytes[9], bytes[10], bytes[11]);
+      wavValid = wavBlob.type === 'audio/wav' && riff === 'RIFF' && wave === 'WAVE' && bytes.length === 44 + 1024 * 4;
+    }
+    return { slotBActive, wavValid };
+  })()`);
+
+  // Mobile Landscape (844x390) in Compact default
+  await send('Emulation.setDeviceMetricsOverride', {
+    width: 844,
+    height: 390,
+    deviceScaleFactor: 1,
+    mobile: true,
+  });
+  await sleep(250);
+  await evalJs(`document.getElementById('view-compact-btn')?.click();`);
+  await sleep(180);
+  const landMetrics = await evalJs(`({
+    viewMode: document.body.dataset.viewMode,
+    scrollWidth: document.documentElement.scrollWidth,
+    pianoTop: Math.round(document.getElementById('piano-scroll')?.getBoundingClientRect().top ?? 9999),
+    essentialsTop: Math.round(document.getElementById('compact-essentials-bar')?.getBoundingClientRect().top ?? 9999),
+    ribbonHidden: getComputedStyle(document.getElementById('song-ribbon')).display === 'none'
+  })`);
+  const landShot = await send('Page.captureScreenshot', {
+    format: 'png',
+    captureBeyondViewport: false,
+    clip: { x: 0, y: 0, width: 844, height: 390, scale: 1 },
+  });
+  fs.writeFileSync(path.join(outDir, 'mobile-landscape.png'), Buffer.from(landShot.data, 'base64'));
+
+  const moreExc = runtimeExceptions.length - excBeforeMore;
+  const morePass = Boolean(
+    moreExc === 0 &&
+    moreDesktopRes.dropVisibleOnScreen &&
+    moreDesktopRes.scriptureHiddenOk &&
+    moreDesktopRes.focusOnOk &&
+    loopExtraRes.slotBActive &&
+    loopExtraRes.wavValid &&
+    landMetrics.viewMode === 'compact' &&
+    landMetrics.scrollWidth <= 845 &&
+    landMetrics.pianoTop < 220 &&
+    landMetrics.ribbonHidden
+  );
+  record('16.more_menu_landscape_and_live_loop_wav', morePass, JSON.stringify({ ...moreDesktopRes, ...loopExtraRes, ...landMetrics, exc: moreExc }));
 } finally {
   if (ws) try { ws.close(); } catch (_) {}
   try { proc.kill(); } catch (_) {}

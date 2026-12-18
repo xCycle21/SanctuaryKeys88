@@ -1,7 +1,7 @@
 {
   "name": "sanctuary-keys-88",
   "productName": "Sanctuary Keys 88",
-  "version": "8.0.0",
+  "version": "8.0.2",
   "description": "Zero-Latency 88-Key Worship Synthesizer & Atmospheric Pad Workstation",
   "main": "main.js",
   "scripts": {

@@ -1,5 +1,5 @@
 @echo off
-setlocal enableextensions
+setlocal enableextensions enabledelayedexpansion
 cd /d "%~dp0"
 
 REM ============================================================================
@@ -43,12 +43,19 @@ if errorlevel 1 (
 )
 
 echo.
-echo [1/6] Checking Git repository and remote origin...
+echo [1/6] Checking Git repository, branch [main], and remote origin...
 if not exist ".git" (
   git init
   git branch -M main
   git remote add origin "%GIT_REPO_URL%"
 ) else (
+  set "CUR_BRANCH="
+  for /f "usebackq delims=" %%b in (`git rev-parse --abbrev-ref HEAD 2^>nul`) do set "CUR_BRANCH=%%b"
+  if "!CUR_BRANCH!"=="HEAD" (
+    git checkout -B main
+  ) else if /i not "!CUR_BRANCH!"=="main" (
+    git branch -M main
+  )
   git remote get-url origin >nul 2>nul
   if errorlevel 1 (
     git remote add origin "%GIT_REPO_URL%"
@@ -62,15 +69,43 @@ if errorlevel 1 (
   echo [INFO] Remote tag fetch skipped or repository not yet populated; continuing with local metadata.
 )
 
-echo [2/6] Resolving build revision across all platforms...
 set "HAS_CHANGES=0"
 for /f "usebackq delims=" %%s in (`git status --porcelain`) do set "HAS_CHANGES=1"
 
+set "CUR_TAG="
+set "CUR_BUILD="
+for /f "usebackq delims=" %%i in (`node tools/bump-version.mjs --print`) do set "CUR_TAG=%%i"
+for /f "usebackq delims=" %%i in (`node tools/bump-version.mjs --print-build`) do set "CUR_BUILD=%%i"
+if "!CUR_TAG!"=="" goto :preflight_fail
+if "!CUR_BUILD!"=="" goto :preflight_fail
+
+echo.
+echo [2/6] Confirming publish action before bumping build revision...
+if "%DRY_RUN%"=="1" goto :resolve_version
+if "%AUTO_YES%"=="1" goto :resolve_version
+
+if "!HAS_CHANGES!"=="1" (
+  echo       Pending changes detected. Publishing will auto-bump from !CUR_TAG! [build !CUR_BUILD!] to the next revision.
+) else (
+  echo       Working tree clean at !CUR_TAG! [build !CUR_BUILD!].
+)
+set "CONFIRM="
+set /p "CONFIRM=Type Y and press Enter to publish to origin/main [or anything else to cancel]: "
+if /i "!CONFIRM!"=="Y" goto :resolve_version
+if /i "!CONFIRM!"=="YES" goto :resolve_version
+if /i "!CONFIRM!"=="REPLACE" goto :resolve_version
+echo Cancelled. No files changed, committed, or pushed.
+pause
+exit /b 0
+
+:resolve_version
+echo.
+echo [3/6] Syncing and verifying build revision across all platforms...
 if "%DRY_RUN%"=="1" (
   node tools/bump-version.mjs --sync
   if errorlevel 1 goto :preflight_fail
-) else if "%HAS_CHANGES%"=="1" (
-  echo       Changes detected - incrementing revision and syncing all targets...
+) else if "!HAS_CHANGES!"=="1" (
+  echo       Incrementing revision and syncing all targets...
   node tools/bump-version.mjs --bump
   if errorlevel 1 goto :preflight_fail
 ) else (
@@ -79,11 +114,14 @@ if "%DRY_RUN%"=="1" (
   if errorlevel 1 goto :preflight_fail
 )
 
+set "RELEASE_TAG="
+set "BUILD_NUM="
 for /f "usebackq delims=" %%i in (`node tools/bump-version.mjs --print`) do set "RELEASE_TAG=%%i"
 for /f "usebackq delims=" %%i in (`node tools/bump-version.mjs --print-build`) do set "BUILD_NUM=%%i"
-echo       Build version: %RELEASE_TAG% [build %BUILD_NUM%]
+if "!RELEASE_TAG!"=="" goto :preflight_fail
+if "!BUILD_NUM!"=="" goto :preflight_fail
+echo       Build version: !RELEASE_TAG! [build !BUILD_NUM!]
 
-echo [3/6] Running pre-flight syntax, workflow, and version parity checks...
 node tools/check-syntax.mjs 01-PWA-Web-App/index.html
 if errorlevel 1 goto :preflight_fail
 
@@ -95,28 +133,16 @@ if errorlevel 1 goto :preflight_fail
 
 if "%DRY_RUN%"=="1" (
   echo.
-  echo [DRY-RUN OK] All pre-flight checks passed for %RELEASE_TAG% [build %BUILD_NUM%].
+  echo [DRY-RUN OK] All pre-flight checks passed for !RELEASE_TAG! [build !BUILD_NUM!].
   exit /b 0
 )
 
 echo.
-echo [4/6] Ready to publish %RELEASE_TAG% [build %BUILD_NUM%] to origin/main.
-if "%AUTO_YES%"=="1" goto :confirmed
-
-set /p "CONFIRM=Type Y and press Enter to publish %RELEASE_TAG% [or anything else to cancel]: "
-if /i "%CONFIRM%"=="Y" goto :confirmed
-if /i "%CONFIRM%"=="YES" goto :confirmed
-if /i "%CONFIRM%"=="REPLACE" goto :confirmed
-echo Cancelled. No commit or push performed.
-pause
-exit /b 0
-
-:confirmed
-echo [5/6] Staging and committing %RELEASE_TAG% [build %BUILD_NUM%]...
+echo [4/6] Staging and committing !RELEASE_TAG! [build !BUILD_NUM!]...
 git add -A
 git diff --cached --quiet
 if errorlevel 1 (
-  git commit -m "Release Sanctuary Keys 88 %RELEASE_TAG% [build %BUILD_NUM%]"
+  git commit -m "Release Sanctuary Keys 88 !RELEASE_TAG! [build !BUILD_NUM!]"
   if errorlevel 1 (
     echo [ERROR] git commit failed. Check git user.name and user.email configuration.
     if "%AUTO_YES%"=="0" pause
@@ -126,7 +152,8 @@ if errorlevel 1 (
   echo       No new diff to commit; pushing current HEAD cleanly.
 )
 
-echo [6/6] Pushing to %GIT_REPO_URL% [main]...
+echo.
+echo [5/6] Pushing to %GIT_REPO_URL% [main]...
 if "%FORCE_REPLACE%"=="1" goto :do_force_push
 
 git push -u origin main
@@ -138,12 +165,28 @@ if "%AUTO_YES%"=="1" (
   echo [ERROR] Re-run with --force-replace if you intend to replace remote history.
   exit /b 1
 )
-set /p "FORCE_CONFIRM=Type FORCE to force-push cleanly [--force-with-lease], or Enter to abort: "
-if /i not "%FORCE_CONFIRM%"=="FORCE" (
-  echo Aborted push. Your local commit is saved.
+set "FORCE_CONFIRM="
+set /p "FORCE_CONFIRM=Type REBASE to pull --rebase and push, FORCE to replace remote history, or Enter to abort: "
+if /i "!FORCE_CONFIRM!"=="REBASE" goto :do_rebase_push
+if /i "!FORCE_CONFIRM!"=="FORCE" goto :do_force_push
+echo Aborted push. Your local commit is saved.
+pause
+exit /b 1
+
+:do_rebase_push
+git pull --rebase origin main
+if errorlevel 1 (
+  echo [ERROR] Rebase failed cleanly. Resolve conflicts or run: git rebase --abort
   pause
   exit /b 1
 )
+git push -u origin main
+if errorlevel 1 (
+  echo [ERROR] Push after rebase failed. Check your GitHub authentication.
+  pause
+  exit /b 1
+)
+goto :push_ok
 
 :do_force_push
 git push --force-with-lease -u origin main
@@ -158,9 +201,9 @@ if errorlevel 1 (
 
 :push_ok
 echo.
-echo [SUCCESS] Published %RELEASE_TAG% [build %BUILD_NUM%] cleanly to %GIT_REPO_URL% [main].
-echo Actions:  https://github.com/xCycle21/SanctuaryKeys88/actions
-echo Releases: https://github.com/xCycle21/SanctuaryKeys88/releases
+echo [6/6] [SUCCESS] Published !RELEASE_TAG! [build !BUILD_NUM!] cleanly to %GIT_REPO_URL% [main].
+echo       Actions:  https://github.com/xCycle21/SanctuaryKeys88/actions
+echo       Releases: https://github.com/xCycle21/SanctuaryKeys88/releases
 if "%AUTO_YES%"=="0" pause
 exit /b 0
 

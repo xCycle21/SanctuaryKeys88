@@ -179,7 +179,7 @@ struct ContentView: View {
     @AppStorage("sanctuary88_lang") private var langRaw: String = StudioLanguage.en.rawValue
     @AppStorage("sanctuary88_show_keys") private var showKeyLabels: Bool = true
     @AppStorage("sanctuary88_show_scripture") private var showScripture: Bool = true
-    @AppStorage("sanctuary88_focus_mode") private var focusMode: Bool = false
+    @AppStorage("sanctuary88_compact_default_v8") private var focusMode: Bool = true
 
     private var theme: StudioTheme { StudioTheme(rawValue: themeRaw) ?? .gold }
     private var lang: StudioLanguage { StudioLanguage(rawValue: langRaw) ?? .en }
@@ -204,8 +204,10 @@ struct ContentView: View {
                 let isLandscape = geo.size.width > geo.size.height
                 let isCompactWidth = geo.size.width < 520
                 let hPad: CGFloat = isCompactWidth ? 10 : 16
-                let baseBedH: CGFloat = isLandscape ? 92 : (geo.size.height > 820 ? 128 : 114)
-                let keyBedHeight: CGFloat = max(56, min(175, baseBedH * CGFloat(keyScale)))
+                let baseBedH: CGFloat = isLandscape
+                    ? (focusMode ? max(122, geo.size.height * 0.44) : 104)
+                    : (geo.size.height > 820 ? (focusMode ? 152 : 128) : (focusMode ? 138 : 114))
+                let keyBedHeight: CGFloat = max(56, min(210, baseBedH * CGFloat(keyScale)))
 
                 VStack(spacing: isLandscape ? 3 : 5) {
                     topStudioBar
@@ -448,13 +450,18 @@ struct ContentView: View {
                 Button {
                     focusMode.toggle()
                 } label: {
-                    Image(systemName: focusMode ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right")
-                        .font(.system(size: 11, weight: .bold))
-                        .padding(6)
-                        .background(focusMode ? goldPrimary.opacity(0.28) : bgObsidian.opacity(0.75))
-                        .overlay(Circle().stroke(goldPrimary.opacity(0.4), lineWidth: 1))
-                        .clipShape(Circle())
-                        .foregroundColor(goldBright)
+                    HStack(spacing: 4) {
+                        Image(systemName: focusMode ? "square.grid.2x2" : "rectangle.compress.vertical")
+                            .font(.system(size: 10, weight: .bold))
+                        Text(focusMode ? "Detailed" : "Compact")
+                            .font(.system(size: 10, weight: .bold))
+                    }
+                    .padding(.horizontal, 9)
+                    .padding(.vertical, 5)
+                    .background(focusMode ? bgObsidian.opacity(0.75) : goldPrimary.opacity(0.28))
+                    .overlay(Capsule().stroke(goldPrimary.opacity(0.55), lineWidth: 1))
+                    .clipShape(Capsule())
+                    .foregroundColor(goldBright)
                 }
 
                 Button {
@@ -2116,7 +2123,7 @@ private struct StudioSettingsSheetView: View {
                     }
                     Toggle("Show Note Names on 88 Keys", isOn: $showKeyLabels)
                     Toggle("Show Worship Scripture Banner", isOn: $showScripture)
-                    Toggle("Focus Mode (Keys Only)", isOn: $focusMode)
+                    Toggle("Compact Mode (Keys Only)", isOn: $focusMode)
                 }
 
                 Section("SoundFont & Templates (.json)") {
@@ -2128,7 +2135,7 @@ private struct StudioSettingsSheetView: View {
                     Button("Import Template (.json)") { onImportTemplate() }
                 }
             }
-            .navigationTitle("Studio Hub v\(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "7.8.1")")
+            .navigationTitle("Studio Hub v\(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "8.0.0")")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {

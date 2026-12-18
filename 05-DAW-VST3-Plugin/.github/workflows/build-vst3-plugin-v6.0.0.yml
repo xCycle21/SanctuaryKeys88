@@ -2,9 +2,9 @@ name: "Sanctuary Keys 88 FX v7.8.0 — VST3 Plugin"
 run-name: "Sanctuary Keys 88 FX v7.8.0 | Windows & macOS VST3"
 
 env:
-  RELEASE_VERSION: "v8.0.0"
-  RELEASE_SEMVER: "8.0.0"
-  BUILD_NUMBER: "800"
+  RELEASE_VERSION: "v8.0.2"
+  RELEASE_SEMVER: "8.0.2"
+  BUILD_NUMBER: "802"
 
 on:
   push:
@@ -16,7 +16,7 @@ on:
       release_version:
         description: "Release version tag (e.g. v7.8.0)"
         required: true
-        default: "v8.0.0"
+        default: "v8.0.2"
         type: string
       macos_runner:
         description: "Hosted macOS runner image (switch if a pool is queued)"
