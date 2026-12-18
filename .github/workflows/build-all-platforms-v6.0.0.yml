@@ -1,10 +1,5 @@
-name: "Sanctuary Keys 88 v7.8.0 — Build All Platforms"
-run-name: "Sanctuary Keys 88 v7.8.0 | Target: ${{ inputs.target || 'all' }} | Auto-Release: ${{ inputs.publish_release || 'true' }}"
-
-env:
-  RELEASE_VERSION: "v7.8.0"
-  RELEASE_SEMVER: "7.8.0"
-  BUILD_NUMBER: "610"
+name: "Sanctuary Keys 88 — Build All Platforms"
+run-name: "Sanctuary Keys 88 #${{ github.run_number }} | Target: ${{ inputs.target || 'all' }} | Auto-Release: ${{ inputs.publish_release || 'true' }}"
 
 on:
   push:
@@ -26,9 +21,9 @@ on:
           - ios-native-swift-ipa
           - daw-vst3
       release_version:
-        description: "Version tag for GitHub Release (e.g. v7.8.0)"
-        required: true
-        default: "v7.8.0"
+        description: "Optional version tag override (leave blank for automatic revision from VERSION.json)"
+        required: false
+        default: ""
         type: string
       macos_runner:
         description: "Hosted macOS runner image (switch if a pool is queued)"
@@ -54,17 +49,108 @@ permissions:
   contents: read
 
 jobs:
+  prepare-version:
+    name: "Resolve Build Version & Revision"
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      tag: ${{ steps.resolve.outputs.tag }}
+      semver: ${{ steps.resolve.outputs.semver }}
+      build_number: ${{ steps.resolve.outputs.build_number }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Compute Matching Build Version & Auto-Revision
+        id: resolve
+        shell: bash
+        env:
+          INPUT_RELEASE_VERSION: ${{ inputs.release_version }}
+          GITHUB_RUN_NUM: ${{ github.run_number }}
+        run: |
+          set -euo pipefail
+          node << 'EOF'
+          const fs = require('node:fs');
+          const { execFileSync } = require('node:child_process');
+
+          const ver = JSON.parse(fs.readFileSync('VERSION.json', 'utf8'));
+          let major = Number(ver.major);
+          let minor = Number(ver.minor);
+          let patch = Number(ver.patch);
+          let baseBuild = Number(ver.build);
+
+          const refType = process.env.GITHUB_REF_TYPE || '';
+          const refName = process.env.GITHUB_REF_NAME || '';
+          const manualInput = (process.env.INPUT_RELEASE_VERSION || '').trim();
+          const runNum = Number(process.env.GITHUB_RUN_NUM) || 1;
+
+          const gitSafe = (args) => {
+            try {
+              return execFileSync('git', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+            } catch (_) {
+              return '';
+            }
+          };
+
+          if (refType === 'tag' && /^v?\d+\.\d+\.\d+$/.test(refName)) {
+            const parts = refName.replace(/^v/i, '').split('.').map(Number);
+            [major, minor, patch] = parts;
+          } else if (manualInput) {
+            const m = manualInput.replace(/^v/i, '').match(/^(\d+)\.(\d+)\.(\d+)$/);
+            if (!m) {
+              throw new Error(`Invalid release_version input: "${manualInput}"`);
+            }
+            major = Number(m[1]);
+            minor = Number(m[2]);
+            patch = Number(m[3]);
+          } else {
+            const headSha = gitSafe(['rev-parse', '--verify', 'HEAD']);
+            const tagsOut = gitSafe(['tag', '-l', `v${major}.${minor}.*`]);
+            let maxTagPatch = -1;
+            for (const line of tagsOut.split(/\r?\n/)) {
+              const t = line.trim();
+              const m = t.match(new RegExp(`^v${major}\\.${minor}\\.(\\d+)$`));
+              if (m) maxTagPatch = Math.max(maxTagPatch, Number(m[1]));
+            }
+            const candidateTag = `v${major}.${minor}.${patch}`;
+            const tagCommit = gitSafe(['rev-parse', '-q', '--verify', `refs/tags/${candidateTag}^{commit}`]);
+            if ((tagCommit && headSha && tagCommit !== headSha) || maxTagPatch > patch) {
+              patch = Math.max(patch, maxTagPatch) + 1;
+            }
+          }
+
+          const patchDelta = Math.max(0, patch - Number(ver.patch));
+          const buildNumber = Math.max(baseBuild + patchDelta, runNum, major * 100 + minor * 10 + patch);
+          const semver = `${major}.${minor}.${patch}`;
+          const tag = `v${semver}`;
+
+          const outFile = process.env.GITHUB_OUTPUT;
+          fs.appendFileSync(outFile, `tag=${tag}\nsemver=${semver}\nbuild_number=${buildNumber}\n`);
+          console.log(`Resolved build version: ${tag} (${semver}, build ${buildNumber})`);
+          EOF
+
   build-windows-exe:
-    name: "Windows EXE (${{ env.RELEASE_VERSION }})"
-    if: ${{ inputs.target == 'all' || inputs.target == 'windows-exe' || inputs.target == '' }}
+    name: "Windows EXE (${{ needs.prepare-version.outputs.tag }})"
+    needs: [ prepare-version ]
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.target == 'all' || inputs.target == 'windows-exe' || inputs.target == '' }}
     runs-on: windows-latest
     timeout-minutes: 45
+    env:
+      RELEASE_VERSION: ${{ needs.prepare-version.outputs.tag }}
+      RELEASE_SEMVER: ${{ needs.prepare-version.outputs.semver }}
+      BUILD_NUMBER: ${{ needs.prepare-version.outputs.build_number }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: '24'
           package-manager-cache: false
+      - name: Stamp Build Version Across All Targets
+        run: node tools/bump-version.mjs --set "${{ env.RELEASE_SEMVER }}" --build "${{ env.BUILD_NUMBER }}"
       - name: Install & Package Windows Portable EXE
         working-directory: 02-Windows-EXE-Desktop
         run: |
@@ -86,10 +172,15 @@ jobs:
           if-no-files-found: error
 
   build-android-apk:
-    name: "Android APK (${{ env.RELEASE_VERSION }})"
-    if: ${{ inputs.target == 'all' || inputs.target == 'android-apk' || inputs.target == '' }}
+    name: "Android APK (${{ needs.prepare-version.outputs.tag }})"
+    needs: [ prepare-version ]
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.target == 'all' || inputs.target == 'android-apk' || inputs.target == '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    env:
+      RELEASE_VERSION: ${{ needs.prepare-version.outputs.tag }}
+      RELEASE_SEMVER: ${{ needs.prepare-version.outputs.semver }}
+      BUILD_NUMBER: ${{ needs.prepare-version.outputs.build_number }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -100,6 +191,8 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '21'
+      - name: Stamp Build Version Across All Targets
+        run: node tools/bump-version.mjs --set "${{ env.RELEASE_SEMVER }}" --build "${{ env.BUILD_NUMBER }}"
       - name: Build Android APK
         working-directory: 04-Android-APK-App
         run: |
@@ -108,8 +201,9 @@ jobs:
           npx cap add android
           npx cap sync android
           python3 -c '
-          p = "android/app/src/main/AndroidManifest.xml"
-          s = open(p).read()
+          import os, re
+          mp = "android/app/src/main/AndroidManifest.xml"
+          s = open(mp).read()
           perms = """    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
               <uses-permission android:name="android.permission.RECORD_AUDIO" />
               <uses-feature android:name="android.hardware.audio.low_latency" android:required="false" />
@@ -117,7 +211,14 @@ jobs:
           """
           if "MODIFY_AUDIO_SETTINGS" not in s:
               s = s.replace("<application", perms + "\n    <application", 1)
-              open(p, "w").write(s)
+              open(mp, "w").write(s)
+
+          gp = "android/app/build.gradle"
+          if os.path.exists(gp):
+              g = open(gp).read()
+              g = re.sub(r"versionCode\s+\d+", f"versionCode {os.environ[\"BUILD_NUMBER\"]}", g, count=1)
+              g = re.sub(r"versionName\s+\"[^\"]+\"", f"versionName \"{os.environ[\"RELEASE_SEMVER\"]}\"", g, count=1)
+              open(gp, "w").write(g)
           '
           cd android
           chmod +x ./gradlew
@@ -134,19 +235,25 @@ jobs:
           if-no-files-found: error
 
   build-apple-platforms:
-    name: "Apple iOS & macOS Builds (${{ env.RELEASE_VERSION }})"
-    if: ${{ inputs.target == 'all' || inputs.target == 'ios-capacitor-ipa' || inputs.target == 'ios-native-swift-ipa' || inputs.target == 'daw-vst3' || inputs.target == '' }}
+    name: "Apple iOS & macOS Builds (${{ needs.prepare-version.outputs.tag }})"
+    needs: [ prepare-version ]
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.target == 'all' || inputs.target == 'ios-capacitor-ipa' || inputs.target == 'ios-native-swift-ipa' || inputs.target == 'daw-vst3' || inputs.target == '' }}
     runs-on: ${{ inputs.macos_runner || 'macos-15' }}
     timeout-minutes: 60
+    env:
+      RELEASE_VERSION: ${{ needs.prepare-version.outputs.tag }}
+      RELEASE_SEMVER: ${{ needs.prepare-version.outputs.semver }}
+      BUILD_NUMBER: ${{ needs.prepare-version.outputs.build_number }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
-        if: ${{ inputs.target == 'all' || inputs.target == 'ios-capacitor-ipa' || inputs.target == '' }}
         with:
           node-version: '24'
           package-manager-cache: false
+      - name: Stamp Build Version Across All Targets
+        run: node tools/bump-version.mjs --set "${{ env.RELEASE_SEMVER }}" --build "${{ env.BUILD_NUMBER }}"
       - name: Build Capacitor iOS IPA
-        if: ${{ inputs.target == 'all' || inputs.target == 'ios-capacitor-ipa' || inputs.target == '' }}
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.target == 'all' || inputs.target == 'ios-capacitor-ipa' || inputs.target == '' }}
         working-directory: 03-iOS-IPA-App/capacitor-ios
         run: |
           set -euo pipefail
@@ -159,9 +266,9 @@ jobs:
           cd ios/App
           BUILD_OUT="$PWD/build/Release-iphoneos"
           if [ -d "App.xcworkspace" ]; then
-            xcodebuild -workspace App.xcworkspace -scheme App -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' CONFIGURATION_BUILD_DIR="$BUILD_OUT" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+            xcodebuild -workspace App.xcworkspace -scheme App -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' CONFIGURATION_BUILD_DIR="$BUILD_OUT" MARKETING_VERSION="$RELEASE_SEMVER" CURRENT_PROJECT_VERSION="$BUILD_NUMBER" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
           else
-            xcodebuild -project App.xcodeproj -scheme App -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' CONFIGURATION_BUILD_DIR="$BUILD_OUT" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+            xcodebuild -project App.xcodeproj -scheme App -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' CONFIGURATION_BUILD_DIR="$BUILD_OUT" MARKETING_VERSION="$RELEASE_SEMVER" CURRENT_PROJECT_VERSION="$BUILD_NUMBER" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
           fi
           rm -rf Payload "SanctuaryKeys88-${{ env.RELEASE_VERSION }}-Capacitor-unsigned.ipa"
           mkdir -p Payload
@@ -169,7 +276,7 @@ jobs:
           zip -qry "SanctuaryKeys88-${{ env.RELEASE_VERSION }}-Capacitor-unsigned.ipa" Payload
           shasum -a 256 "SanctuaryKeys88-${{ env.RELEASE_VERSION }}-Capacitor-unsigned.ipa" > "SanctuaryKeys88-${{ env.RELEASE_VERSION }}-Capacitor-unsigned.ipa.sha256"
       - uses: actions/upload-artifact@v7
-        if: ${{ inputs.target == 'all' || inputs.target == 'ios-capacitor-ipa' || inputs.target == '' }}
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.target == 'all' || inputs.target == 'ios-capacitor-ipa' || inputs.target == '' }}
         with:
           name: SanctuaryKeys88-${{ env.RELEASE_VERSION }}-iOS-Capacitor-IPA
           path: |
@@ -178,7 +285,7 @@ jobs:
           if-no-files-found: error
 
       - name: Build Native Swift 3ms CoreMIDI iOS IPA
-        if: ${{ inputs.target == 'all' || inputs.target == 'ios-native-swift-ipa' || inputs.target == '' }}
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.target == 'all' || inputs.target == 'ios-native-swift-ipa' || inputs.target == '' }}
         working-directory: 03-iOS-IPA-App/native-swift-coremidi
         run: |
           set -euo pipefail
@@ -192,7 +299,7 @@ jobs:
           rm -rf /tmp/SanctuaryLSCheck.storyboardc
           xcodegen generate
           BUILD_OUT="$PWD/build/Release-iphoneos"
-          xcodebuild -project SanctuaryKeys88.xcodeproj -scheme SanctuaryKeys88 -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' CONFIGURATION_BUILD_DIR="$BUILD_OUT" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+          xcodebuild -project SanctuaryKeys88.xcodeproj -scheme SanctuaryKeys88 -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' CONFIGURATION_BUILD_DIR="$BUILD_OUT" MARKETING_VERSION="$RELEASE_SEMVER" CURRENT_PROJECT_VERSION="$BUILD_NUMBER" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
           test -d "$BUILD_OUT/SanctuaryKeys88.app"
           test -d "$BUILD_OUT/SanctuaryKeys88.app/LaunchScreen.storyboardc"
           rm -rf Payload "SanctuaryKeys88-${{ env.RELEASE_VERSION }}-Native-3ms-unsigned.ipa"
@@ -201,7 +308,7 @@ jobs:
           zip -qry "SanctuaryKeys88-${{ env.RELEASE_VERSION }}-Native-3ms-unsigned.ipa" Payload
           shasum -a 256 "SanctuaryKeys88-${{ env.RELEASE_VERSION }}-Native-3ms-unsigned.ipa" > "SanctuaryKeys88-${{ env.RELEASE_VERSION }}-Native-3ms-unsigned.ipa.sha256"
       - uses: actions/upload-artifact@v7
-        if: ${{ inputs.target == 'all' || inputs.target == 'ios-native-swift-ipa' || inputs.target == '' }}
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.target == 'all' || inputs.target == 'ios-native-swift-ipa' || inputs.target == '' }}
         with:
           name: SanctuaryKeys88-${{ env.RELEASE_VERSION }}-Native-3ms-IPA
           path: |
@@ -210,7 +317,7 @@ jobs:
           if-no-files-found: error
 
       - name: Build macOS Universal VST3 Plugin (JUCE 8.0.18-security)
-        if: ${{ inputs.target == 'all' || inputs.target == 'daw-vst3' || inputs.target == '' }}
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.target == 'all' || inputs.target == 'daw-vst3' || inputs.target == '' }}
         working-directory: 05-DAW-VST3-Plugin
         run: |
           set -euo pipefail
@@ -219,19 +326,30 @@ jobs:
           cd build/SanctuaryKeys88FX_artefacts/Release/VST3
           zip -qry "../../../../SanctuaryKeys88FX-${{ env.RELEASE_VERSION }}-macOS-Universal-VST3.zip" "Sanctuary Keys 88 FX.vst3"
       - uses: actions/upload-artifact@v7
-        if: ${{ inputs.target == 'all' || inputs.target == 'daw-vst3' || inputs.target == '' }}
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.target == 'all' || inputs.target == 'daw-vst3' || inputs.target == '' }}
         with:
           name: SanctuaryKeys88FX-${{ env.RELEASE_VERSION }}-macOS-VST3
           path: 05-DAW-VST3-Plugin/SanctuaryKeys88FX-${{ env.RELEASE_VERSION }}-macOS-Universal-VST3.zip
           if-no-files-found: error
 
   build-daw-vst3-windows:
-    name: "Windows VST3 (${{ env.RELEASE_VERSION }})"
-    if: ${{ inputs.target == 'all' || inputs.target == 'daw-vst3' || inputs.target == '' }}
+    name: "Windows VST3 (${{ needs.prepare-version.outputs.tag }})"
+    needs: [ prepare-version ]
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.target == 'all' || inputs.target == 'daw-vst3' || inputs.target == '' }}
     runs-on: windows-latest
     timeout-minutes: 45
+    env:
+      RELEASE_VERSION: ${{ needs.prepare-version.outputs.tag }}
+      RELEASE_SEMVER: ${{ needs.prepare-version.outputs.semver }}
+      BUILD_NUMBER: ${{ needs.prepare-version.outputs.build_number }}
     steps:
       - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Stamp Build Version Across All Targets
+        run: node tools/bump-version.mjs --set "${{ env.RELEASE_SEMVER }}" --build "${{ env.BUILD_NUMBER }}"
       - name: Build Windows VST3 Plugin (JUCE 8.0.18-security)
         working-directory: 05-DAW-VST3-Plugin
         run: |
@@ -249,51 +367,37 @@ jobs:
           if-no-files-found: error
 
   publish-release:
-    name: "Auto-Publish GitHub Release (${{ env.RELEASE_VERSION }})"
+    name: "Auto-Publish GitHub Release (${{ needs.prepare-version.outputs.tag }})"
     needs:
+      - prepare-version
       - build-windows-exe
       - build-android-apk
       - build-apple-platforms
       - build-daw-vst3-windows
-    if: ${{ always() && !contains(needs.*.result, 'failure') && (github.event_name == 'push' || inputs.publish_release == true) }}
+    if: ${{ always() && needs.prepare-version.result == 'success' && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') && (github.event_name == 'push' || inputs.publish_release == true) }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
+    env:
+      RELEASE_VERSION: ${{ needs.prepare-version.outputs.tag }}
+      RELEASE_SEMVER: ${{ needs.prepare-version.outputs.semver }}
+      BUILD_NUMBER: ${{ needs.prepare-version.outputs.build_number }}
     steps:
-      - name: Resolve Release Version Tag
-        id: ver
-        shell: bash
-        run: |
-          set -euo pipefail
-          if [ "${{ github.ref_type }}" = "tag" ]; then
-            TAG="${{ github.ref_name }}"
-          elif [ -n "${{ inputs.release_version }}" ]; then
-            TAG="${{ inputs.release_version }}"
-          else
-            TAG="$RELEASE_VERSION"
-          fi
-          case "$TAG" in
-            v*) ;;
-            *) TAG="v$TAG" ;;
-          esac
-          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
-          echo "Publishing release tag: $TAG"
-
       - name: Download built artifacts from this run
         uses: actions/download-artifact@v8
         with:
           path: release-assets
 
-      - name: Flatten & Prefix Artifacts with Version Tag
+      - name: Normalize & Prefix Artifacts with Version Tag
         shell: bash
         run: |
           set -euo pipefail
-          TAG="${{ steps.ver.outputs.tag }}"
+          TAG="$RELEASE_VERSION"
           mkdir -p release-upload
           find release-assets -type f | while read -r f; do
             base="$(basename "$f")"
             case "$base" in
-              "$TAG-"*) cp "$f" "release-upload/$base" ;;
+              *"$TAG"*|*"$RELEASE_SEMVER"*) cp "$f" "release-upload/$base" ;;
               *) cp "$f" "release-upload/${TAG}-${base}" ;;
             esac
           done
@@ -302,8 +406,8 @@ jobs:
       - name: Create or update versioned GitHub Release
         uses: softprops/action-gh-release@v3
         with:
-          tag_name: ${{ steps.ver.outputs.tag }}
-          name: "Sanctuary Keys 88 ${{ steps.ver.outputs.tag }} — Worship Keys Workstation"
+          tag_name: ${{ needs.prepare-version.outputs.tag }}
+          name: "Sanctuary Keys 88 ${{ needs.prepare-version.outputs.tag }} (Build ${{ needs.prepare-version.outputs.build_number }}) — Worship Keys Workstation"
           generate_release_notes: true
           fail_on_unmatched_files: true
           files: |

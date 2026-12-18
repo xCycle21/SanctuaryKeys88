@@ -2,9 +2,9 @@ name: "Sanctuary Keys 88 v7.8.0 — Native Swift iOS IPA"
 run-name: "Sanctuary Keys 88 v7.8.0 | Native Swift 3ms iOS IPA"
 
 env:
-  RELEASE_VERSION: "v7.8.0"
-  RELEASE_SEMVER: "7.8.0"
-  BUILD_NUMBER: "610"
+  RELEASE_VERSION: "v7.8.2"
+  RELEASE_SEMVER: "7.8.2"
+  BUILD_NUMBER: "782"
 
 on:
   push:
@@ -16,7 +16,7 @@ on:
       release_version:
         description: "Release version tag (e.g. v7.8.0)"
         required: true
-        default: "v7.8.0"
+        default: "v7.8.2"
         type: string
       macos_runner:
         description: "Hosted macOS runner image (switch if a pool is queued)"
@@ -43,7 +43,7 @@ permissions:
 
 jobs:
   build-native-ipa:
-    name: "iOS Native Swift IPA (${{ env.RELEASE_VERSION }})"
+    name: "iOS Native Swift IPA"
     runs-on: ${{ inputs.macos_runner || 'macos-15' }}
     timeout-minutes: 45
     steps:
@@ -99,7 +99,7 @@ jobs:
           if-no-files-found: error
 
   publish-release:
-    name: "Auto-Publish Native-Swift-3ms-iOS-IPA (${{ env.RELEASE_VERSION }})"
+    name: "Auto-Publish Native Swift 3ms iOS IPA"
     needs: [ build-native-ipa ]
     if: ${{ always() && !contains(needs.*.result, 'failure') && (github.event_name == 'push' || inputs.publish_release == true) }}
     runs-on: ubuntu-latest

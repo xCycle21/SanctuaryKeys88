@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.22)
 
-project(SanctuaryKeys88FX VERSION 6.0.0)
+project(SanctuaryKeys88FX VERSION 7.8.2)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)

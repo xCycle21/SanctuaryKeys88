@@ -2,9 +2,9 @@ name: "Sanctuary Keys 88 FX v7.8.0 — VST3 Plugin"
 run-name: "Sanctuary Keys 88 FX v7.8.0 | Windows & macOS VST3"
 
 env:
-  RELEASE_VERSION: "v7.8.0"
-  RELEASE_SEMVER: "7.8.0"
-  BUILD_NUMBER: "610"
+  RELEASE_VERSION: "v7.8.2"
+  RELEASE_SEMVER: "7.8.2"
+  BUILD_NUMBER: "782"
 
 on:
   push:
@@ -16,7 +16,7 @@ on:
       release_version:
         description: "Release version tag (e.g. v7.8.0)"
         required: true
-        default: "v7.8.0"
+        default: "v7.8.2"
         type: string
       macos_runner:
         description: "Hosted macOS runner image (switch if a pool is queued)"
@@ -43,7 +43,7 @@ permissions:
 
 jobs:
   build-windows-vst3:
-    name: "Windows VST3 (${{ env.RELEASE_VERSION }})"
+    name: "Windows VST3"
     runs-on: windows-latest
     timeout-minutes: 45
     steps:
@@ -65,7 +65,7 @@ jobs:
           if-no-files-found: error
 
   build-macos-vst3:
-    name: "macOS Universal VST3 (${{ env.RELEASE_VERSION }})"
+    name: "macOS Universal VST3"
     runs-on: ${{ inputs.macos_runner || 'macos-15' }}
     timeout-minutes: 45
     steps:
@@ -86,7 +86,7 @@ jobs:
           if-no-files-found: error
 
   publish-release:
-    name: "Auto-Publish DAW-VST3 (${{ env.RELEASE_VERSION }})"
+    name: "Auto-Publish DAW VST3"
     needs: [ build-windows-vst3, build-macos-vst3 ]
     if: ${{ always() && !contains(needs.*.result, 'failure') && (github.event_name == 'push' || inputs.publish_release == true) }}
     runs-on: ubuntu-latest
