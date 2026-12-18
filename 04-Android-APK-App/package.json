@@ -1,6 +1,6 @@
 {
   "name": "sanctuary-keys-88-android",
-  "version": "8.0.2",
+  "version": "8.0.3",
   "description": "Sanctuary Keys 88 Android APK App (Capacitor 9.2.0, USB MIDI & Low-Latency Audio)",
   "scripts": {
     "android:add": "npx cap add android",

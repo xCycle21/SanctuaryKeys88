@@ -1,6 +1,6 @@
 {
   "name": "sanctuary-keys-88-ios",
-  "version": "8.0.2",
+  "version": "8.0.3",
   "description": "Sanctuary Keys 88 iOS App (Capacitor 9.2.0 Swift Package Manager)",
   "scripts": {
     "ios:add": "npx cap add ios",

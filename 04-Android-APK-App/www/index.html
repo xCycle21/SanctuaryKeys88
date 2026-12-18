@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-title" content="Sanctuary 88" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
-  <title>Sanctuary Keys 88 v8.0.2 — Worship Keys Workstation</title>
+  <title>Sanctuary Keys 88 v8.0.3 — Worship Keys Workstation</title>
   <style>
     :root {
       --bg-obsidian: #06070a;
@@ -123,7 +123,7 @@
       display: grid;
       place-items: center;
       color: var(--gold-bright);
-      box-shadow: 0 0 18px rgba(212, 175, 55, 0.14);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.32);
     }
 
     .brand-title {
@@ -191,7 +191,7 @@
       padding: 6px 14px;
       border-radius: 999px;
       transition: transform 0.08s ease, box-shadow 0.2s ease;
-      box-shadow: 0 4px 16px rgba(212, 175, 55, 0.24);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
       touch-action: manipulation;
     }
     .btn-gold:active { transform: scale(0.96); }
@@ -401,18 +401,8 @@
       flex-shrink: 0;
     }
 
-    /* Subtle crimson felt strip above keys */
-    .piano-bed::before {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 4px;
-      background: linear-gradient(90deg, #4a121b, #7f1d2d, #4a121b);
-      border-radius: 9px 9px 0 0;
-      z-index: 4;
-      pointer-events: none;
+    .piano-bed {
+      border-top: 3px solid #7f1d2d;
     }
 
     .key-white {
@@ -434,7 +424,7 @@
       font-weight: 500;
       color: #7c8394;
       box-shadow: 0 2px 3px rgba(0, 0, 0, 0.35);
-      transition: transform 0.03s linear, background 0.04s linear;
+      transition: transform 0.055s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.065s ease;
       touch-action: none;
     }
     .key-white[data-midi="60"] {
@@ -449,7 +439,7 @@
       color: #08090d;
       font-weight: 700;
       transform: translateY(2px);
-      box-shadow: 0 0 14px rgba(212, 175, 55, 0.5);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
     }
     .key-white.sustained:not(.active) {
       background: linear-gradient(180deg, #dbeafe 0%, #93c5fd 100%) !important;
@@ -470,13 +460,13 @@
         0 1px 0 rgba(255, 255, 255, 0.14) inset;
       z-index: 3;
       cursor: pointer;
-      transition: transform 0.03s linear, background 0.04s linear;
+      transition: transform 0.055s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.065s ease;
       touch-action: none;
     }
     .key-black.active {
       background: linear-gradient(180deg, #e5c158 0%, #9b7416 100%) !important;
       transform: translateY(2px);
-      box-shadow: 0 0 12px rgba(212, 175, 55, 0.55);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
     }
     .key-black.sustained:not(.active) {
       background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%) !important;
@@ -565,12 +555,11 @@
     }
     .pad-btn:hover {
       border-color: var(--border-gold);
-      transform: translateY(-1px);
     }
     .pad-btn.active {
       border-color: var(--gold-bright);
       background: linear-gradient(145deg, rgba(212, 175, 55, 0.3), rgba(180, 125, 28, 0.15));
-      box-shadow: 0 0 18px rgba(212, 175, 55, 0.25), inset 0 0 8px rgba(245, 215, 127, 0.2);
+      box-shadow: inset 0 1px 0 rgba(245, 215, 127, 0.3);
     }
     .pad-note {
       font-family: var(--font-serif);
@@ -638,7 +627,7 @@
       border-radius: 50%;
       background: var(--gold-bright);
       border: 2px solid #08090d;
-      box-shadow: 0 0 8px rgba(212, 175, 55, 0.55);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
       cursor: pointer;
     }
 
@@ -662,14 +651,14 @@
     }
     .genre-chip {
       cursor: pointer;
-      padding: 2.5px 7px;
+      padding: 3px 8px;
       border-radius: 999px;
-      font-size: 0.63rem;
+      font-size: 11px;
       font-weight: 600;
       border: 1px solid var(--border-hairline);
       background: rgba(255, 255, 255, 0.025);
       color: var(--stone);
-      transition: all 0.12s ease;
+      transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
     }
     .genre-chip:hover {
       border-color: var(--border-gold);
@@ -1231,24 +1220,18 @@
 
     .key-white.active {
       background: linear-gradient(180deg, var(--key-active-top) 0%, var(--key-active-bot) 100%) !important;
-      box-shadow: 0 0 14px var(--border-gold-strong);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
     }
     .key-black.active {
       background: linear-gradient(180deg, var(--key-active-top) 0%, var(--key-active-bot) 100%) !important;
-      box-shadow: 0 0 12px var(--border-gold-strong);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
     }
 
-    /* Smooth 60fps Entrance & Micro-Interaction Animations */
+    /* Legacy entrance choreography kept instant for Operate-mode responsiveness */
     @keyframes panelFloatIn {
-      from { opacity: 0; transform: translateY(12px) scale(0.992); }
-      to   { opacity: 1; transform: translateY(0) scale(1); }
+      from { opacity: 0.01; transform: translateY(4px); }
+      to   { opacity: 1; transform: translateY(0); }
     }
-
-    .scripture-banner, .song-ribbon, .piano-centerpiece, .card {
-      animation: panelFloatIn 0.55s var(--ease-spring) backwards;
-    }
-    .song-ribbon { animation-delay: 0.03s; }
-    .piano-centerpiece { animation-delay: 0.06s; }
     .workspace .card:nth-child(1) { animation-delay: 0.09s; }
     .workspace .card:nth-child(2) { animation-delay: 0.13s; }
     .workspace .card:nth-child(3) { animation-delay: 0.17s; }
@@ -1409,14 +1392,13 @@
     }
     .setlist-item-chip:hover {
       border-color: var(--border-gold);
-      transform: translateY(-1px);
     }
     .setlist-item-chip.current {
       border-color: var(--border-gold-strong);
       background: var(--gold-soft);
       color: var(--gold-bright);
       font-weight: 700;
-      box-shadow: 0 0 12px rgba(212, 175, 55, 0.18);
+      box-shadow: none;
     }
     .setlist-key-badge {
       padding: 1px 5px;
@@ -1589,8 +1571,9 @@
       color: var(--gold-bright);
     }
     .midi-led-flash {
-      box-shadow: 0 0 10px var(--gold-bright) !important;
+      box-shadow: none !important;
       background: var(--gold-bright) !important;
+      transform: scale(1.28);
     }
     .primary-actions {
       display: flex;
@@ -1721,7 +1704,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.65rem;
+      font-size: 11px;
       font-weight: 700;
       color: var(--stone);
       text-transform: uppercase;
@@ -1731,7 +1714,7 @@
     .mixer-ch-head strong {
       font-family: var(--font-mono) !important;
       color: var(--gold-bright);
-      font-size: 0.66rem;
+      font-size: 11px;
     }
     .mixer-ch.master-ch .mixer-ch-head span {
       color: var(--gold-bright);
@@ -2294,9 +2277,7 @@
     /* 2. Obsidian Dark — stage-ready matte dark keys with gold trim */
     [data-key-design="obsidian"] .piano-bed {
       background: linear-gradient(180deg, #050608 0%, #090b10 100%) !important;
-    }
-    [data-key-design="obsidian"] .piano-bed::before {
-      background: linear-gradient(90deg, #8a6c1e, #f5d77f, #8a6c1e) !important;
+      border-top: 3px solid #d4af37 !important;
     }
     [data-key-design="obsidian"] .key-white {
       background: linear-gradient(180deg, #272b36 0%, #1c1f28 70%, #13151d 100%) !important;
@@ -2312,8 +2293,8 @@
     }
 
     /* 3. Concert Grand — aged cream keys + deep mahogany felt rail */
-    [data-key-design="grand"] .piano-bed::before {
-      background: linear-gradient(90deg, #3c0a12, #701622, #3c0a12) !important;
+    [data-key-design="grand"] .piano-bed {
+      border-top: 3px solid #701622 !important;
     }
     [data-key-design="grand"] .key-white {
       background: linear-gradient(180deg, #e5dcc9 0%, #faf5e9 18%, #f8f1e2 85%, #d6cbb4 100%) !important;
@@ -2328,9 +2309,7 @@
     /* 4. Neon Synth — midnight slate + electric cyan & magenta glow */
     [data-key-design="neon"] .piano-bed {
       background: linear-gradient(180deg, #070614 0%, #0d0a22 100%) !important;
-    }
-    [data-key-design="neon"] .piano-bed::before {
-      background: linear-gradient(90deg, #06b6d4, #e879f9, #06b6d4) !important;
+      border-top: 3px solid #38bdf8 !important;
     }
     [data-key-design="neon"] .key-white {
       background: linear-gradient(180deg, #1c243d 0%, #11162a 85%, #090d1a 100%) !important;
@@ -2350,9 +2329,7 @@
     /* 5. Walnut Wood — warm vintage upright with espresso wood & copper */
     [data-key-design="walnut"] .piano-bed {
       background: linear-gradient(180deg, #24140a 0%, #130a04 100%) !important;
-    }
-    [data-key-design="walnut"] .piano-bed::before {
-      background: linear-gradient(90deg, #5c3317, #b87333, #5c3317) !important;
+      border-top: 3px solid #b87333 !important;
     }
     [data-key-design="walnut"] .key-white {
       background: linear-gradient(180deg, #e7d9c2 0%, #f5ecdc 20%, #f0e3cb 86%, #ccb899 100%) !important;
@@ -2370,8 +2347,8 @@
     }
 
     /* 6. Pearl Minimal — clean modern flat studio silver-white */
-    [data-key-design="pearl"] .piano-bed::before {
-      background: linear-gradient(90deg, #94a3b8, #f8fafc, #94a3b8) !important;
+    [data-key-design="pearl"] .piano-bed {
+      border-top: 3px solid #cbd5e1 !important;
     }
     [data-key-design="pearl"] .key-white {
       background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 85%, #e2e8f0 100%) !important;
@@ -2425,7 +2402,7 @@
       background: linear-gradient(135deg, rgba(245, 215, 127, 0.22), rgba(212, 175, 55, 0.14));
       border: 1px solid var(--gold-bright);
       color: var(--gold-bright);
-      box-shadow: 0 0 10px rgba(212, 175, 55, 0.18);
+      box-shadow: none;
     }
 
     .stage-shell {
@@ -2636,10 +2613,10 @@
       flex-wrap: wrap;
     }
     .piano-key.key-target-rh {
-      box-shadow: inset 0 0 0 2.5px #38bdf8, 0 0 14px rgba(56, 189, 248, 0.55) !important;
+      box-shadow: inset 0 0 0 2.5px #38bdf8 !important;
     }
     .piano-key.key-target-lh {
-      box-shadow: inset 0 0 0 2.5px #f5c542, 0 0 14px rgba(245, 197, 66, 0.55) !important;
+      box-shadow: inset 0 0 0 2.5px #f5c542 !important;
     }
     .v71-online-list {
       display: grid;
@@ -2673,7 +2650,7 @@
       content: "";
       position: absolute;
       inset: 0;
-      background: repeating-linear-gradient(to right, transparent 0 24%, rgba(0, 0, 0, 0.55) 24% 25.5%);
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.04));
       pointer-events: none;
     }
 
@@ -2688,8 +2665,8 @@
       background: linear-gradient(180deg, #fde68a 0%, #f59e0b 65%, #d97706 100%) !important;
       color: #090a0f !important;
       font-weight: 800 !important;
-      transform: translateY(3px) scaleY(0.98) !important;
-      box-shadow: 0 0 18px rgba(245, 158, 11, 0.85), inset 0 2px 4px rgba(255,255,255,0.65) !important;
+      transform: translateY(2px) scaleY(0.985) !important;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45), inset 0 2px 4px rgba(255,255,255,0.65) !important;
       border-color: #fef08a !important;
       z-index: 4 !important;
     }
@@ -2697,8 +2674,8 @@
     .key-black.pressed {
       background: linear-gradient(180deg, #fbbf24 0%, #d97706 70%, #92400e 100%) !important;
       color: #090a0f !important;
-      transform: translateY(3px) scaleY(0.97) !important;
-      box-shadow: 0 0 16px rgba(251, 191, 36, 0.9), inset 0 1px 3px rgba(255,255,255,0.5) !important;
+      transform: translateY(2px) scaleY(0.98) !important;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.55), inset 0 1px 3px rgba(255,255,255,0.5) !important;
       border-color: #fde68a !important;
       z-index: 6 !important;
     }
@@ -3118,7 +3095,7 @@
       padding: 10px 6px !important;
     }
     .v76-pad-tile.active {
-      box-shadow: inset 0 0 0 1px rgba(232, 184, 75, 0.65), 0 0 12px rgba(232, 184, 75, 0.22) !important;
+      box-shadow: inset 0 0 0 1px rgba(232, 184, 75, 0.65) !important;
     }
     @media (max-width: 767px) {
       .v76-studio-grid { gap: 8px; }
@@ -3170,22 +3147,26 @@
       --border: rgba(255, 255, 255, 0.11);
       --border-strong: rgba(255, 255, 255, 0.21);
       --text: #f5f5f7;
-      --text-muted: #a1a1a6;
-      --text-faint: #7c7c82;
-      --accent: #0a84ff;
-      --accent-bright: #409cff;
-      --accent-strong: #0066d6;
+      --text-muted: #b0b0b6;
+      --text-faint: #98989f;
+      --accent: #0066cc;
+      --accent-bright: #64b5ff;
+      --accent-strong: #0052a3;
       --accent-ink: #ffffff;
       --accent-soft: rgba(10, 132, 255, 0.18);
-      --accent-border: rgba(64, 156, 255, 0.45);
+      --accent-border: rgba(100, 181, 255, 0.45);
       --signal: #30d158;
       --signal-soft: rgba(48, 209, 88, 0.16);
       --signal-ink: #03260e;
-      --danger: #ff453a;
-      --danger-soft: rgba(255, 69, 58, 0.16);
+      --danger: #ff6961;
+      --danger-soft: rgba(255, 105, 97, 0.16);
       --success: #30d158;
       --warning: #ff9f0a;
-      --ring: #409cff;
+      --ring: #64b5ff;
+      --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+      --dur-fast: 110ms;
+      --dur-med: 200ms;
+      --dur-panel: 240ms;
       --radius-sm: 10px;
       --radius: 14px;
       --radius-lg: 20px;
@@ -3720,8 +3701,10 @@
 
     /* Status pills */
     html[data-ui="studio"] .pill-badge {
-      height: 26px;
-      padding: 0 10px;
+      min-height: 28px;
+      height: auto;
+      padding: 4px 10px;
+      line-height: 1.25;
       border-radius: 999px;
       background: var(--surface-2);
       border: 1px solid var(--border);
@@ -3937,9 +3920,10 @@
     }
     html[data-ui="studio"] .tools-switch-pill {
       font-family: var(--font-mono);
-      font-size: 10.5px;
+      font-size: 11px;
       font-weight: 700;
-      padding: 2px 7px;
+      padding: 3px 8px;
+      line-height: 1.2;
       border-radius: 999px;
       background: var(--surface-3);
       color: var(--text-muted);
@@ -4119,11 +4103,9 @@
     html[data-ui="studio"] .piano-bed {
       background: var(--bg);
       border: 1px solid var(--border-strong);
+      border-top: 3px solid var(--border-strong);
       border-radius: var(--radius-sm);
       box-shadow: none;
-    }
-    html[data-ui="studio"] .piano-bed::before {
-      display: none;
     }
     html[data-ui="studio"] .key-white.active,
     html[data-ui="studio"] .key-black.active {
@@ -5165,16 +5147,16 @@
       height: 8px;
       border-radius: 50%;
       background: var(--border-strong);
-      transition: transform 110ms ease, background 110ms ease, box-shadow 110ms ease;
+      transition: transform 110ms var(--ease-out-expo), background-color 110ms ease;
     }
     html[data-ui="studio"] .loop-beat-dot.active {
-      background: var(--accent);
-      transform: scale(1.25);
-      box-shadow: 0 0 8px var(--accent);
+      background: var(--accent-bright);
+      transform: scale(1.22);
+      box-shadow: none;
     }
     html[data-ui="studio"] .loop-beat-dot.accent-beat.active {
       background: var(--signal);
-      box-shadow: 0 0 8px var(--signal);
+      box-shadow: none;
     }
     html[data-ui="studio"] .v73-wave-wrap {
       position: relative;
@@ -5722,13 +5704,89 @@
       }
     }
 
+    /* Impeccable Animate & Craft Floor: motion choreography, browser surface tokens & containment */
+    @keyframes skFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes skPanelEnter {
+      from { opacity: 0.01; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes skPopoverIn {
+      from { opacity: 0.01; transform: translateY(-6px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes skSheetUp {
+      from { opacity: 0.01; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes skModalIn {
+      from { opacity: 0.01; transform: translateY(8px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes skRecPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.72; }
+    }
+
+    html[data-ui="studio"] ::selection {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+    html[data-ui="studio"] :is(input, textarea, select) {
+      caret-color: var(--accent-bright);
+    }
+    html[data-ui="studio"] :is(.card, .piano-centerpiece, .compact-essentials-bar, .studio-dock-grid > section) {
+      contain: layout style;
+    }
+    html[data-ui="studio"] :is(#songbook-grid, #preset-grid) {
+      content-visibility: auto;
+      contain-intrinsic-size: auto 420px;
+    }
+
+    html[data-ui="studio"] #tools-backdrop.open {
+      animation: skFadeIn 150ms ease-out;
+    }
+    html[data-ui="studio"] .tools-dropdown.open {
+      animation: skPopoverIn 200ms var(--ease-out-expo);
+      transform-origin: top right;
+    }
+    @media (max-width: 767px) {
+      html[data-ui="studio"] .tools-dropdown.open {
+        animation: skSheetUp 220ms var(--ease-out-expo);
+        transform-origin: bottom center;
+      }
+    }
+    html[data-ui="studio"] .modal-backdrop.open {
+      animation: skFadeIn 160ms ease-out;
+    }
+    html[data-ui="studio"] .modal-backdrop.open .modal-panel {
+      animation: skModalIn 210ms var(--ease-out-expo);
+    }
+    html[data-ui="studio"] body[data-view-mode="compact"] .compact-essentials-bar,
+    html[data-ui="studio"] body[data-view-mode="tabs"] .workspace .card.mobile-visible,
+    html[data-ui="studio"] body[data-view-mode="tabs"][data-active-tab="studio"] #studio-tools {
+      animation: skPanelEnter 190ms var(--ease-out-expo);
+    }
+    html[data-ui="studio"] .rec-btn-active {
+      animation: skRecPulse 1.5s ease-in-out infinite;
+    }
+    html[data-ui="studio"] :is(.pad-btn, .step-cell, .loop-slot-btn, .view-seg-btn, .btn-gold, .btn-ghost, .mini-pill) {
+      transition: transform var(--dur-fast) var(--ease-out-expo), background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+    }
+    html[data-ui="studio"] :is(.pad-btn, .step-cell, .loop-slot-btn, .view-seg-btn):active {
+      transform: scale(0.975);
+    }
+
     @media (prefers-reduced-motion: reduce) {
       html[data-ui="studio"] *,
       html[data-ui="studio"] *::before,
       html[data-ui="studio"] *::after {
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.01ms !important;
+        animation: none !important;
+        transition-property: opacity, color, background-color, border-color !important;
+        transition-duration: 120ms !important;
+        transition-timing-function: ease-out !important;
       }
     }
   </style>
@@ -5745,7 +5803,7 @@
         </svg>
       </div>
       <div>
-        <div class="brand-title">Sanctuary Keys 88 <span class="v4-badge">v8.0.2</span></div>
+        <div class="brand-title">Sanctuary Keys 88 <span class="v4-badge">v8.0.3</span></div>
         <div class="brand-sub">Worship keys workstation</div>
       </div>
     </div>
@@ -16608,23 +16666,31 @@
         }
       }
 
+      let synthRafId = null;
+      function scheduleSynthesiaRender() {
+        if (synthRafId) return;
+        synthRafId = requestAnimationFrame(renderSynthesiaFrame);
+      }
+
       function renderSynthesiaFrame(ts) {
-        if (document.hidden) {
-          setTimeout(() => requestAnimationFrame(renderSynthesiaFrame), 250);
-          return;
-        }
+        synthRafId = null;
+        if (document.hidden) return;
         drawSynthesiaCanvas(ts);
-        requestAnimationFrame(renderSynthesiaFrame);
+        if (pracPlaying && canvas && canvas.offsetParent !== null) {
+          synthRafId = requestAnimationFrame(renderSynthesiaFrame);
+        }
       }
       window.addEventListener("resize", () => drawSynthesiaCanvas(), { passive: true });
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden && pracPlaying) scheduleSynthesiaRender();
+      }, { passive: true });
       document.addEventListener("click", (e) => {
-        if (e.target && e.target.closest && e.target.closest("#view-mode-bar, .mobile-tabs, #v71-synthesia-studio")) {
-          setTimeout(() => drawSynthesiaCanvas(), 30);
+        if (e.target && e.target.closest && e.target.closest("#view-mode-bar, .mobile-tabs, #v71-synthesia-studio, #topbar-mode-toggle-btn, #compact-expand-btn")) {
+          setTimeout(() => { drawSynthesiaCanvas(); if (pracPlaying) scheduleSynthesiaRender(); }, 30);
         }
       }, { passive: true });
       rebuildPracticeTrackFromSong();
       drawSynthesiaCanvas();
-      requestAnimationFrame(renderSynthesiaFrame);
 
       if (pracBtn) {
         pracBtn.addEventListener("click", () => {
@@ -16638,6 +16704,7 @@
           } else {
             if (!pracPlaying) clearTargetKeyHighlights();
           }
+          drawSynthesiaCanvas();
         });
       }
       if (pracPlayBtn) {
@@ -16650,21 +16717,26 @@
             if (pracModeSel) pracModeSel.value = "auto";
             document.body.classList.add("v7-practice-active");
             if (pracBtn) { pracBtn.classList.add("active"); pracBtn.textContent = "Guides on"; }
+            pracLastFrame = performance.now();
+            scheduleSynthesiaRender();
+          } else {
+            drawSynthesiaCanvas();
           }
           pracPlayBtn.textContent = pracPlaying ? "Pause" : "Play practice";
         });
       }
-      if (pracPrevBtn) pracPrevBtn.addEventListener("click", () => jumpManualChord(-1));
-      if (pracNextBtn) pracNextBtn.addEventListener("click", () => jumpManualChord(1));
-      if (pracBarsSel) pracBarsSel.addEventListener("change", rebuildPracticeTrackFromSong);
-      if (pracHandsSel) pracHandsSel.addEventListener("change", updateManualTargetKeys);
-      if (pracModeSel) pracModeSel.addEventListener("change", () => { if (pracModeSel.value === "manual") { pracPlaying = false; if (pracPlayBtn) pracPlayBtn.textContent = "Play practice"; } updateManualTargetKeys(); });
+      if (pracPrevBtn) pracPrevBtn.addEventListener("click", () => { jumpManualChord(-1); drawSynthesiaCanvas(); });
+      if (pracNextBtn) pracNextBtn.addEventListener("click", () => { jumpManualChord(1); drawSynthesiaCanvas(); });
+      if (pracBarsSel) pracBarsSel.addEventListener("change", () => { rebuildPracticeTrackFromSong(); drawSynthesiaCanvas(); });
+      if (pracHandsSel) pracHandsSel.addEventListener("change", () => { updateManualTargetKeys(); drawSynthesiaCanvas(); });
+      if (pracModeSel) pracModeSel.addEventListener("change", () => { if (pracModeSel.value === "manual") { pracPlaying = false; if (pracPlayBtn) pracPlayBtn.textContent = "Play practice"; } updateManualTargetKeys(); drawSynthesiaCanvas(); });
       if (pracWaitBtn) {
         pracWaitBtn.addEventListener("click", () => {
           pracWaitMode = !pracWaitMode;
           pracWaitingHit = false;
           pracWaitBtn.classList.toggle("active", pracWaitMode);
           pracWaitBtn.textContent = pracWaitMode ? "Wait: On" : "Wait: Off";
+          drawSynthesiaCanvas();
         });
       }
       if (pracGuideBtn) {
@@ -17132,6 +17204,11 @@
           }
         }
         renderLayerPills();
+        if (loopMode === "rec" || loopMode === "play" || loopMode === "overdub" || isAudioRecActive) {
+          wakeLoopCanvas();
+        } else {
+          drawLoopCanvas();
+        }
       }
 
       function scheduleCycleFromOffset(offsetEffMs = 0) {
@@ -17715,6 +17792,7 @@
             audioRecStartMs = performance.now();
             isAudioRecActive = true;
             attachAudioCaptureTap();
+            wakeLoopCanvas();
             audioRecBtn.classList.add("rec-btn-active");
             audioRecBtn.textContent = "Rec 0s";
             if (audioMetaEl) audioMetaEl.textContent = "Audio capture: Recording live...";
@@ -17777,6 +17855,28 @@
         dots.forEach((dot, idx) => dot.classList.toggle("active", idx + 1 === b));
       }
 
+      let cachedThemeId = "";
+      let cachedThemeVars = { gridStroke: "rgba(148,163,184,0.18)", idleFill: "#94a3b8", accentFill: "#38bdf8" };
+      function getCachedLoopThemeVars() {
+        const themeId = (document.documentElement.getAttribute("data-theme") || "ios") + ":" + (document.body?.getAttribute("data-glass") || "full");
+        if (themeId !== cachedThemeId) {
+          const csRoot = getComputedStyle(document.documentElement);
+          cachedThemeVars = {
+            gridStroke: csRoot.getPropertyValue("--border").trim() || "rgba(148,163,184,0.18)",
+            idleFill: csRoot.getPropertyValue("--text-muted").trim() || "#94a3b8",
+            accentFill: csRoot.getPropertyValue("--accent-bright").trim() || csRoot.getPropertyValue("--accent").trim() || "#38bdf8"
+          };
+          cachedThemeId = themeId;
+        }
+        return cachedThemeVars;
+      }
+
+      let loopRafId = null;
+      function wakeLoopCanvas() {
+        if (loopRafId || document.hidden) return;
+        loopRafId = requestAnimationFrame(renderLoopStudioFrame);
+      }
+
       function drawLoopCanvas(now = performance.now()) {
         const bpm = getBpm();
         if (bpmDisp) bpmDisp.textContent = `${bpm} BPM`;
@@ -17814,10 +17914,7 @@
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         ctx.clearRect(0, 0, cw, ch);
 
-        const csRoot = getComputedStyle(document.documentElement);
-        const gridStroke = csRoot.getPropertyValue("--border").trim() || "rgba(148,163,184,0.18)";
-        const idleFill = csRoot.getPropertyValue("--text-muted").trim() || "#94a3b8";
-        const accentFill = csRoot.getPropertyValue("--accent").trim() || "#38bdf8";
+        const { gridStroke, idleFill, accentFill } = getCachedLoopThemeVars();
         const midY = ch * 0.52;
 
         // Bar dividers & bar numbers
@@ -17903,23 +18000,27 @@
       }
 
       function renderLoopStudioFrame(now) {
-        if (document.hidden) {
-          setTimeout(() => requestAnimationFrame(renderLoopStudioFrame), 250);
-          return;
-        }
+        loopRafId = null;
+        if (document.hidden) return;
         drawLoopCanvas(now);
-        requestAnimationFrame(renderLoopStudioFrame);
+        if (loopMode === "rec" || loopMode === "play" || loopMode === "overdub" || isAudioRecActive) {
+          loopRafId = requestAnimationFrame(renderLoopStudioFrame);
+        }
       }
       window.addEventListener("resize", () => drawLoopCanvas(), { passive: true });
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden && (loopMode === "rec" || loopMode === "play" || loopMode === "overdub" || isAudioRecActive)) {
+          wakeLoopCanvas();
+        }
+      }, { passive: true });
       document.addEventListener("click", (e) => {
-        if (e.target && e.target.closest && e.target.closest("#view-mode-bar, .mobile-tabs, #v73-loop-group, #topbar-mode-toggle-btn")) {
-          setTimeout(() => drawLoopCanvas(), 30);
+        if (e.target && e.target.closest && e.target.closest("#view-mode-bar, .mobile-tabs, #v73-loop-group, #topbar-mode-toggle-btn, #compact-expand-btn")) {
+          setTimeout(() => { drawLoopCanvas(); if (loopMode === "rec" || loopMode === "play" || loopMode === "overdub" || isAudioRecActive) wakeLoopCanvas(); }, 30);
         }
       }, { passive: true });
       loopDurationMs = getBarCycleMs();
       syncLoopUi();
       drawLoopCanvas();
-      requestAnimationFrame(renderLoopStudioFrame);
     })();
 
     /* ==========================================================================
