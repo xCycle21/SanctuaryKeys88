@@ -1,0 +1,139 @@
+name: "Sanctuary Keys 88 FX v7.8.0 — VST3 Plugin"
+run-name: "Sanctuary Keys 88 FX v7.8.0 | Windows & macOS VST3"
+
+env:
+  RELEASE_VERSION: "v7.8.0"
+  RELEASE_SEMVER: "7.8.0"
+  BUILD_NUMBER: "610"
+
+on:
+  push:
+    tags:
+      - "v*"
+    branches: [ main, master ]
+  workflow_dispatch:
+    inputs:
+      release_version:
+        description: "Release version tag (e.g. v7.8.0)"
+        required: true
+        default: "v7.8.0"
+        type: string
+      macos_runner:
+        description: "Hosted macOS runner image (switch if a pool is queued)"
+        required: false
+        default: "macos-15"
+        type: choice
+        options:
+          - macos-15
+          - macos-14
+          - macos-latest
+          - macos-15-intel
+      publish_release:
+        description: "Publish artifact to GitHub Release"
+        required: true
+        default: true
+        type: boolean
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows-vst3:
+    name: "Windows VST3 (${{ env.RELEASE_VERSION }})"
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - name: Configure CMake (JUCE 8.0.18-security + VST3)
+        run: cmake -B build -A x64 -DCMAKE_BUILD_TYPE=Release
+      - name: Compile Sanctuary Keys 88 FX (VST3)
+        run: cmake --build build --config Release --target SanctuaryKeys88FX_VST3 --parallel
+      - name: Package Windows VST3 Bundle
+        shell: pwsh
+        run: |
+          $vst3Path = "build/SanctuaryKeys88FX_artefacts/Release/VST3/Sanctuary Keys 88 FX.vst3"
+          if (-not (Test-Path $vst3Path)) { throw "VST3 bundle not found at $vst3Path" }
+          Compress-Archive -Path $vst3Path -DestinationPath "SanctuaryKeys88FX-${{ env.RELEASE_VERSION }}-Windows-x64-VST3.zip" -Force
+      - uses: actions/upload-artifact@v7
+        with:
+          name: SanctuaryKeys88FX-${{ env.RELEASE_VERSION }}-Windows-VST3
+          path: SanctuaryKeys88FX-${{ env.RELEASE_VERSION }}-Windows-x64-VST3.zip
+          if-no-files-found: error
+
+  build-macos-vst3:
+    name: "macOS Universal VST3 (${{ env.RELEASE_VERSION }})"
+    runs-on: ${{ inputs.macos_runner || 'macos-15' }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - name: Configure CMake (Universal macOS)
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release "-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64"
+      - name: Compile macOS VST3
+        run: cmake --build build --config Release --target SanctuaryKeys88FX_VST3 --parallel
+      - name: Package macOS VST3 Bundle
+        run: |
+          set -euo pipefail
+          cd build/SanctuaryKeys88FX_artefacts/Release/VST3
+          zip -qry "../../../../SanctuaryKeys88FX-${{ env.RELEASE_VERSION }}-macOS-Universal-VST3.zip" "Sanctuary Keys 88 FX.vst3"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: SanctuaryKeys88FX-${{ env.RELEASE_VERSION }}-macOS-VST3
+          path: SanctuaryKeys88FX-${{ env.RELEASE_VERSION }}-macOS-Universal-VST3.zip
+          if-no-files-found: error
+
+  publish-release:
+    name: "Auto-Publish DAW-VST3 (${{ env.RELEASE_VERSION }})"
+    needs: [ build-windows-vst3, build-macos-vst3 ]
+    if: ${{ always() && !contains(needs.*.result, 'failure') && (github.event_name == 'push' || inputs.publish_release == true) }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Resolve Release Version Tag
+        id: ver
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "${{ github.ref_type }}" = "tag" ]; then
+            TAG="${{ github.ref_name }}"
+          elif [ -n "${{ inputs.release_version }}" ]; then
+            TAG="${{ inputs.release_version }}"
+          else
+            TAG="${{ env.RELEASE_VERSION }}"
+          fi
+          case "$TAG" in
+            v*) ;;
+            *) TAG="v$TAG" ;;
+          esac
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/download-artifact@v8
+        with:
+          path: release-assets
+
+      - name: Prefix Artifacts with Version Tag
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="${{ steps.ver.outputs.tag }}"
+          mkdir -p release-upload
+          find release-assets -type f | while read -r f; do
+            base="$(basename "$f")"
+            case "$base" in
+              "$TAG-"*) cp "$f" "release-upload/$base" ;;
+              *) cp "$f" "release-upload/${TAG}-${base}" ;;
+            esac
+          done
+
+      - uses: softprops/action-gh-release@v3
+        with:
+          tag_name: ${{ steps.ver.outputs.tag }}
+          name: "Sanctuary Keys 88 ${{ steps.ver.outputs.tag }} (DAW-VST3)"
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          files: |
+            release-upload/*
