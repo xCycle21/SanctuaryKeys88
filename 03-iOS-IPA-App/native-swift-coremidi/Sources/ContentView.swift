@@ -361,7 +361,7 @@ struct ContentView: View {
                         Text("Sanctuary 88")
                             .font(.system(size: 15, weight: .bold, design: .serif))
                             .foregroundColor(ivoryText)
-                        Text("v7.1")
+                        Text("v\(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "7.8.1")")
                             .font(.system(size: 9, weight: .bold, design: .monospaced))
                             .foregroundColor(goldBright)
                             .padding(.horizontal, 5)
@@ -2110,7 +2110,7 @@ private struct StudioSettingsSheetView: View {
                     Button("Import Template (.json)") { onImportTemplate() }
                 }
             }
-            .navigationTitle("Studio Hub v7.7.1")
+            .navigationTitle("Studio Hub v\(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "7.8.1")")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {

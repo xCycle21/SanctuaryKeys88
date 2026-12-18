@@ -1,5 +1,8 @@
 const { app, BrowserWindow, session, powerSaveBlocker } = require('electron');
 const path = require('path');
+const APP_VERSION = (() => {
+  try { return require('./package.json').version || '7.8.1'; } catch { return '7.8.1'; }
+})();
 
 // Windows & Cross-Platform Zero-Jitter Low-Latency Audio & Hardware MIDI Switches
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
@@ -64,7 +67,7 @@ function createWindow() {
     minWidth: 960,
     minHeight: 680,
     backgroundColor: '#090d16',
-    title: 'Sanctuary Keys 88 v7.8.0 — Worship Keys Workstation',
+    title: `Sanctuary Keys 88 v${APP_VERSION} — Worship Keys Workstation`,
     icon: path.join(__dirname, 'build', 'icon.ico'),
     autoHideMenuBar: true,
     webPreferences: {

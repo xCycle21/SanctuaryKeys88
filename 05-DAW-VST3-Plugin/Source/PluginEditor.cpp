@@ -145,7 +145,7 @@ void SanctuaryKeys88FXAudioProcessorEditor::paint (juce::Graphics& g)
 
     g.setColour (kGoldBright);
     g.setFont (juce::FontOptions (21.0f, juce::Font::bold));
-    g.drawText ("SANCTUARY KEYS 88 FX  v6.0.0", 26, 16, 330, 24, juce::Justification::centredLeft);
+    g.drawText (juce::String ("SANCTUARY KEYS 88 FX  v") + JucePlugin_VersionString, 26, 16, 330, 24, juce::Justification::centredLeft);
 
     g.setColour (kStone);
     g.setFont (juce::FontOptions (11.5f));

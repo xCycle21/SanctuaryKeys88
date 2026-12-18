@@ -397,6 +397,7 @@ private final class SanctuaryDSPKernel: @unchecked Sendable {
         pendingQueue.deallocate()
         recBufL.deinitialize()
         recBufL.deallocate()
+        recBufR.deinitialize()
         recBufR.deallocate()
         lockPtr.deinitialize(count: 1)
         lockPtr.deallocate()
@@ -1228,12 +1229,13 @@ final class WorshipAudioEngine: ObservableObject, @unchecked Sendable {
     private var nodesAttached: Bool = false
     private var beatTask: Task<Void, Never>?
     private var padProgressionTask: Task<Void, Never>?
+    private var looperTimer: Timer?
     private var padStepIndex: Int = 0
 
     init() {
         self.kernel = SanctuaryDSPKernel(sampleRate: 48000.0)
 
-        let looperTimer = Timer.scheduledTimer(withTimeInterval: 0.025, repeats: true) { [weak self] _ in
+        self.looperTimer = Timer.scheduledTimer(withTimeInterval: 0.025, repeats: true) { [weak self] _ in
             Task { @MainActor [weak self] in
                 self?.refreshLooperStatus()
             }
@@ -1248,6 +1250,7 @@ final class WorshipAudioEngine: ObservableObject, @unchecked Sendable {
     }
 
     deinit {
+        looperTimer?.invalidate()
         beatTask?.cancel()
         padProgressionTask?.cancel()
         volumeObservation?.invalidate()

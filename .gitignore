@@ -1,5 +1,7 @@
 node_modules/
 build/
+!02-Windows-EXE-Desktop/build/
+!02-Windows-EXE-Desktop/build/**
 dist/
 Payload/
 *.xcodeproj/

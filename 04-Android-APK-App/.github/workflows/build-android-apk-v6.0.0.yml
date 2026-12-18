@@ -2,9 +2,9 @@ name: "Sanctuary Keys 88 — Android APK"
 run-name: "Sanctuary Keys 88 | Android APK"
 
 env:
-  RELEASE_VERSION: "v7.8.2"
-  RELEASE_SEMVER: "7.8.2"
-  BUILD_NUMBER: "782"
+  RELEASE_VERSION: "v7.8.3"
+  RELEASE_SEMVER: "7.8.3"
+  BUILD_NUMBER: "783"
 
 on:
   push:
@@ -16,7 +16,7 @@ on:
       release_version:
         description: "Release version tag (e.g. v7.7.1)"
         required: true
-        default: "v7.8.2"
+        default: "v7.8.3"
         type: string
       publish_release:
         description: "Publish artifact to GitHub Release"

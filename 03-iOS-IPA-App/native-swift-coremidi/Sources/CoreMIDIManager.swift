@@ -147,16 +147,22 @@ final class CoreMIDIManager: ObservableObject, @unchecked Sendable {
             MIDIPortConnectSource(inputPort, src, nil)
             var name: Unmanaged<CFString>?
             if MIDIObjectGetStringProperty(src, kMIDIPropertyDisplayName, &name) == noErr,
-               let cfStr = name?.takeRetainedValue(), !cfStr.isEmpty {
-                names.append(cfStr as String)
+               let cfStr = name?.takeRetainedValue() {
+                let displayName = cfStr as String
+                if !displayName.isEmpty {
+                    names.append(displayName)
+                }
             } else {
                 var entity: MIDIEntityRef = 0
                 if MIDIEndpointGetEntity(src, &entity) == noErr, entity != 0 {
                     var dev: MIDIDeviceRef = 0
                     if MIDIEntityGetDevice(entity, &dev) == noErr, dev != 0,
                        MIDIObjectGetStringProperty(dev, kMIDIPropertyName, &name) == noErr,
-                       let dStr = name?.takeRetainedValue(), !dStr.isEmpty {
-                        names.append(dStr as String)
+                       let dStr = name?.takeRetainedValue() {
+                        let devName = dStr as String
+                        if !devName.isEmpty {
+                            names.append(devName)
+                        }
                     }
                 }
             }

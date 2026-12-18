@@ -15,11 +15,13 @@ on:
         type: choice
         options:
           - all
-          - windows-exe
+          - windows-portable-exe
+          - windows-installer-exe
           - android-apk
           - ios-capacitor-ipa
           - ios-native-swift-ipa
-          - daw-vst3
+          - macos-vst3
+          - windows-vst3
       release_version:
         description: "Optional version tag override (leave blank for automatic revision from VERSION.json)"
         required: false
@@ -133,10 +135,10 @@ jobs:
           console.log(`Resolved build version: ${tag} (${semver}, build ${buildNumber})`);
           EOF
 
-  build-windows-exe:
-    name: "Windows EXE (${{ needs.prepare-version.outputs.tag }})"
+  build-windows-portable-exe:
+    name: "Windows Portable EXE (${{ needs.prepare-version.outputs.tag }})"
     needs: [ prepare-version ]
-    if: ${{ github.event_name != 'workflow_dispatch' || inputs.target == 'all' || inputs.target == 'windows-exe' || inputs.target == '' }}
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.target == 'all' || inputs.target == 'windows-portable-exe' || inputs.target == '' }}
     runs-on: windows-latest
     timeout-minutes: 45
     env:
@@ -153,18 +155,42 @@ jobs:
         run: node tools/bump-version.mjs --set "${{ env.RELEASE_SEMVER }}" --build "${{ env.BUILD_NUMBER }}"
       - name: Install & Package Windows Portable EXE
         working-directory: 02-Windows-EXE-Desktop
+        shell: pwsh
         run: |
           npm install --no-fund --no-audit
           npm run dist:portable
+          Get-ChildItem dist
       - uses: actions/upload-artifact@v7
         with:
           name: SanctuaryKeys88-${{ env.RELEASE_VERSION }}-Windows-Portable-EXE
           path: 02-Windows-EXE-Desktop/dist/*Portable*.exe
           if-no-files-found: error
-      - name: Package Windows NSIS Installer EXE
+
+  build-windows-installer-exe:
+    name: "Windows Installer EXE (${{ needs.prepare-version.outputs.tag }})"
+    needs: [ prepare-version ]
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.target == 'all' || inputs.target == 'windows-installer-exe' || inputs.target == '' }}
+    runs-on: windows-latest
+    timeout-minutes: 45
+    env:
+      RELEASE_VERSION: ${{ needs.prepare-version.outputs.tag }}
+      RELEASE_SEMVER: ${{ needs.prepare-version.outputs.semver }}
+      BUILD_NUMBER: ${{ needs.prepare-version.outputs.build_number }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Stamp Build Version Across All Targets
+        run: node tools/bump-version.mjs --set "${{ env.RELEASE_SEMVER }}" --build "${{ env.BUILD_NUMBER }}"
+      - name: Install & Package Windows NSIS Installer EXE
         working-directory: 02-Windows-EXE-Desktop
+        shell: pwsh
         run: |
+          npm install --no-fund --no-audit
           npm run dist:nsis
+          Get-ChildItem dist
       - uses: actions/upload-artifact@v7
         with:
           name: SanctuaryKeys88-${{ env.RELEASE_VERSION }}-Windows-Installer-EXE
@@ -203,7 +229,7 @@ jobs:
           python3 -c '
           import os, re
           mp = "android/app/src/main/AndroidManifest.xml"
-          s = open(mp).read()
+          s = open(mp, encoding="utf-8").read()
           perms = """    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
               <uses-permission android:name="android.permission.RECORD_AUDIO" />
               <uses-feature android:name="android.hardware.audio.low_latency" android:required="false" />
@@ -211,14 +237,16 @@ jobs:
           """
           if "MODIFY_AUDIO_SETTINGS" not in s:
               s = s.replace("<application", perms + "\n    <application", 1)
-              open(mp, "w").write(s)
+              open(mp, "w", encoding="utf-8").write(s)
 
           gp = "android/app/build.gradle"
           if os.path.exists(gp):
-              g = open(gp).read()
-              g = re.sub(r"versionCode\s+\d+", f"versionCode {os.environ[\"BUILD_NUMBER\"]}", g, count=1)
-              g = re.sub(r"versionName\s+\"[^\"]+\"", f"versionName \"{os.environ[\"RELEASE_SEMVER\"]}\"", g, count=1)
-              open(gp, "w").write(g)
+              g = open(gp, encoding="utf-8").read()
+              build_num = os.environ["BUILD_NUMBER"]
+              semver = os.environ["RELEASE_SEMVER"]
+              g = re.sub(r"versionCode\s+\d+", "versionCode " + build_num, g, count=1)
+              g = re.sub(r"versionName\s+\"[^\"]+\"", "versionName \"" + semver + "\"", g, count=1)
+              open(gp, "w", encoding="utf-8").write(g)
           '
           cd android
           chmod +x ./gradlew
@@ -234,12 +262,12 @@ jobs:
             04-Android-APK-App/dist/SanctuaryKeys88-${{ env.RELEASE_VERSION }}-Android.apk.sha256
           if-no-files-found: error
 
-  build-apple-platforms:
-    name: "Apple iOS & macOS Builds (${{ needs.prepare-version.outputs.tag }})"
+  build-ios-capacitor-ipa:
+    name: "iOS Capacitor IPA (${{ needs.prepare-version.outputs.tag }})"
     needs: [ prepare-version ]
-    if: ${{ github.event_name != 'workflow_dispatch' || inputs.target == 'all' || inputs.target == 'ios-capacitor-ipa' || inputs.target == 'ios-native-swift-ipa' || inputs.target == 'daw-vst3' || inputs.target == '' }}
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.target == 'all' || inputs.target == 'ios-capacitor-ipa' || inputs.target == '' }}
     runs-on: ${{ inputs.macos_runner || 'macos-15' }}
-    timeout-minutes: 60
+    timeout-minutes: 45
     env:
       RELEASE_VERSION: ${{ needs.prepare-version.outputs.tag }}
       RELEASE_SEMVER: ${{ needs.prepare-version.outputs.semver }}
@@ -253,7 +281,6 @@ jobs:
       - name: Stamp Build Version Across All Targets
         run: node tools/bump-version.mjs --set "${{ env.RELEASE_SEMVER }}" --build "${{ env.BUILD_NUMBER }}"
       - name: Build Capacitor iOS IPA
-        if: ${{ github.event_name != 'workflow_dispatch' || inputs.target == 'all' || inputs.target == 'ios-capacitor-ipa' || inputs.target == '' }}
         working-directory: 03-iOS-IPA-App/capacitor-ios
         run: |
           set -euo pipefail
@@ -276,7 +303,6 @@ jobs:
           zip -qry "SanctuaryKeys88-${{ env.RELEASE_VERSION }}-Capacitor-unsigned.ipa" Payload
           shasum -a 256 "SanctuaryKeys88-${{ env.RELEASE_VERSION }}-Capacitor-unsigned.ipa" > "SanctuaryKeys88-${{ env.RELEASE_VERSION }}-Capacitor-unsigned.ipa.sha256"
       - uses: actions/upload-artifact@v7
-        if: ${{ github.event_name != 'workflow_dispatch' || inputs.target == 'all' || inputs.target == 'ios-capacitor-ipa' || inputs.target == '' }}
         with:
           name: SanctuaryKeys88-${{ env.RELEASE_VERSION }}-iOS-Capacitor-IPA
           path: |
@@ -284,8 +310,25 @@ jobs:
             03-iOS-IPA-App/capacitor-ios/ios/App/SanctuaryKeys88-${{ env.RELEASE_VERSION }}-Capacitor-unsigned.ipa.sha256
           if-no-files-found: error
 
+  build-ios-native-swift-ipa:
+    name: "iOS Native Swift IPA (${{ needs.prepare-version.outputs.tag }})"
+    needs: [ prepare-version ]
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.target == 'all' || inputs.target == 'ios-native-swift-ipa' || inputs.target == '' }}
+    runs-on: ${{ inputs.macos_runner || 'macos-15' }}
+    timeout-minutes: 45
+    env:
+      RELEASE_VERSION: ${{ needs.prepare-version.outputs.tag }}
+      RELEASE_SEMVER: ${{ needs.prepare-version.outputs.semver }}
+      BUILD_NUMBER: ${{ needs.prepare-version.outputs.build_number }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Stamp Build Version Across All Targets
+        run: node tools/bump-version.mjs --set "${{ env.RELEASE_SEMVER }}" --build "${{ env.BUILD_NUMBER }}"
       - name: Build Native Swift 3ms CoreMIDI iOS IPA
-        if: ${{ github.event_name != 'workflow_dispatch' || inputs.target == 'all' || inputs.target == 'ios-native-swift-ipa' || inputs.target == '' }}
         working-directory: 03-iOS-IPA-App/native-swift-coremidi
         run: |
           set -euo pipefail
@@ -308,7 +351,6 @@ jobs:
           zip -qry "SanctuaryKeys88-${{ env.RELEASE_VERSION }}-Native-3ms-unsigned.ipa" Payload
           shasum -a 256 "SanctuaryKeys88-${{ env.RELEASE_VERSION }}-Native-3ms-unsigned.ipa" > "SanctuaryKeys88-${{ env.RELEASE_VERSION }}-Native-3ms-unsigned.ipa.sha256"
       - uses: actions/upload-artifact@v7
-        if: ${{ github.event_name != 'workflow_dispatch' || inputs.target == 'all' || inputs.target == 'ios-native-swift-ipa' || inputs.target == '' }}
         with:
           name: SanctuaryKeys88-${{ env.RELEASE_VERSION }}-Native-3ms-IPA
           path: |
@@ -316,8 +358,25 @@ jobs:
             03-iOS-IPA-App/native-swift-coremidi/SanctuaryKeys88-${{ env.RELEASE_VERSION }}-Native-3ms-unsigned.ipa.sha256
           if-no-files-found: error
 
+  build-macos-vst3:
+    name: "macOS Universal VST3 (${{ needs.prepare-version.outputs.tag }})"
+    needs: [ prepare-version ]
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.target == 'all' || inputs.target == 'macos-vst3' || inputs.target == '' }}
+    runs-on: ${{ inputs.macos_runner || 'macos-15' }}
+    timeout-minutes: 45
+    env:
+      RELEASE_VERSION: ${{ needs.prepare-version.outputs.tag }}
+      RELEASE_SEMVER: ${{ needs.prepare-version.outputs.semver }}
+      BUILD_NUMBER: ${{ needs.prepare-version.outputs.build_number }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Stamp Build Version Across All Targets
+        run: node tools/bump-version.mjs --set "${{ env.RELEASE_SEMVER }}" --build "${{ env.BUILD_NUMBER }}"
       - name: Build macOS Universal VST3 Plugin (JUCE 8.0.18-security)
-        if: ${{ github.event_name != 'workflow_dispatch' || inputs.target == 'all' || inputs.target == 'daw-vst3' || inputs.target == '' }}
         working-directory: 05-DAW-VST3-Plugin
         run: |
           set -euo pipefail
@@ -326,16 +385,15 @@ jobs:
           cd build/SanctuaryKeys88FX_artefacts/Release/VST3
           zip -qry "../../../../SanctuaryKeys88FX-${{ env.RELEASE_VERSION }}-macOS-Universal-VST3.zip" "Sanctuary Keys 88 FX.vst3"
       - uses: actions/upload-artifact@v7
-        if: ${{ github.event_name != 'workflow_dispatch' || inputs.target == 'all' || inputs.target == 'daw-vst3' || inputs.target == '' }}
         with:
           name: SanctuaryKeys88FX-${{ env.RELEASE_VERSION }}-macOS-VST3
           path: 05-DAW-VST3-Plugin/SanctuaryKeys88FX-${{ env.RELEASE_VERSION }}-macOS-Universal-VST3.zip
           if-no-files-found: error
 
-  build-daw-vst3-windows:
+  build-windows-vst3:
     name: "Windows VST3 (${{ needs.prepare-version.outputs.tag }})"
     needs: [ prepare-version ]
-    if: ${{ github.event_name != 'workflow_dispatch' || inputs.target == 'all' || inputs.target == 'daw-vst3' || inputs.target == '' }}
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.target == 'all' || inputs.target == 'windows-vst3' || inputs.target == '' }}
     runs-on: windows-latest
     timeout-minutes: 45
     env:
@@ -370,10 +428,13 @@ jobs:
     name: "Auto-Publish GitHub Release (${{ needs.prepare-version.outputs.tag }})"
     needs:
       - prepare-version
-      - build-windows-exe
+      - build-windows-portable-exe
+      - build-windows-installer-exe
       - build-android-apk
-      - build-apple-platforms
-      - build-daw-vst3-windows
+      - build-ios-capacitor-ipa
+      - build-ios-native-swift-ipa
+      - build-macos-vst3
+      - build-windows-vst3
     if: ${{ always() && needs.prepare-version.result == 'success' && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') && (github.event_name == 'push' || inputs.publish_release == true) }}
     runs-on: ubuntu-latest
     permissions:

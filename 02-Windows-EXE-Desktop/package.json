@@ -1,7 +1,7 @@
 {
   "name": "sanctuary-keys-88",
   "productName": "Sanctuary Keys 88",
-  "version": "7.8.2",
+  "version": "7.8.3",
   "description": "Zero-Latency 88-Key Worship Synthesizer & Atmospheric Pad Workstation",
   "main": "main.js",
   "scripts": {
@@ -42,7 +42,11 @@
       ],
       "icon": "build/icon.ico"
     },
+    "portable": {
+      "artifactName": "SanctuaryKeys88-v${version}-Windows-Portable.exe"
+    },
     "nsis": {
+      "artifactName": "SanctuaryKeys88-v${version}-Windows-Setup.exe",
       "oneClick": false,
       "perMachine": false,
       "allowToChangeInstallationDirectory": true,
